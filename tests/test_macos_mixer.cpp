@@ -153,9 +153,10 @@ void testHostedEffect(const juce::File& app, const juce::File& folder,
         verify(false, "test directory created");
         return;
     }
-    const auto scan = PluginCatalog::scanInChildProcess(app, identifier, PluginCatalog::kDefaultTimeoutMs);
+    const auto scan = PluginCatalog::scanInChildProcess(MacMixerModel::pluginScannerExecutable(app),
+                                                        identifier, PluginCatalog::kDefaultTimeoutMs);
     verify(scan.failure.isEmpty() && scan.plugins.size() == 1 && scan.plugins.front().pluginFormatName == format,
-           "signed app scan");
+           "signed scanner helper");
     if (scan.plugins.size() != 1)
         return;
     const auto description = scan.plugins.front();
@@ -505,9 +506,10 @@ int main(int argc, char** argv)
         check(imported.index >= 0 && model->removeSkin(imported.index), "imported skin removes");
 
         if (const auto pluginPath = juce::SystemStats::getEnvironmentVariable("UNL_TEST_VST3", {}); argc >= 2 && pluginPath.isNotEmpty()) {
-            const auto result = PluginCatalog::scanInChildProcess(juce::File(juce::String::fromUTF8(argv[1])),
+            const auto scanner = MacMixerModel::pluginScannerExecutable(juce::File(juce::String::fromUTF8(argv[1])));
+            const auto result = PluginCatalog::scanInChildProcess(scanner,
                 pluginPath, PluginCatalog::kDefaultTimeoutMs);
-            check(!result.plugins.empty(), "arm64 app scans a VST3 in a child process");
+            check(!result.plugins.empty(), "embedded arm64 helper scans a VST3");
             if (!result.plugins.empty()) {
                 model->addPlugin(Column::Voice, result.plugins.front());
                 auto slots = model->slots(Column::Voice);

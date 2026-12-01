@@ -59,17 +59,12 @@ public:
     bool moreThanOneInstanceAllowed() override
     {
         const auto args = getCommandLineParameterArray();
-        return args[0] == "--scan-one" || args.contains("--data");
+        return args.contains("--data");
     }
 
     void initialise(const juce::String&) override
     {
         const auto args = getCommandLineParameterArray();
-        if (args[0] == "--scan-one") {
-            setApplicationReturnValue(args.size() == 3 ? PluginHost().runScanChild(args[1], juce::File(args[2])) : 2);
-            quit();
-            return;
-        }
         const auto folder = MacMixerModel::dataFolder(args);
         lang::setCurrent(lang::chooseAtStart(args, folder));
         ui::loadImportedSkins(folder.getChildFile("skins"));

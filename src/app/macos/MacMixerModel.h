@@ -20,6 +20,7 @@ public:
     ~MacMixerModel() override;
 
     static juce::File dataFolder(const juce::StringArray& args);
+    static juce::File pluginScannerExecutable(const juce::File& hostExecutable);
     void restoreDevice();
     juce::String audioBackend() const override { return "CoreAudio"; }
     MixerEngine::Params& params() override { return monitor_.mixer().params; }

@@ -214,6 +214,16 @@ void MacMixerModel::stopScan()
     if (scanThread_.joinable())
         scanThread_.join();
 }
+
+juce::File MacMixerModel::pluginScannerExecutable(const juce::File& hostExecutable)
+{
+    const auto binaries = hostExecutable.getParentDirectory();
+    const auto contents = binaries.getParentDirectory();
+    if (binaries.getFileName() != "MacOS" || contents.getFileName() != "Contents")
+        return hostExecutable;
+    return contents.getChildFile("Helpers/Unleashing Plugin Scanner.app/Contents/MacOS/Unleashing Plugin Scanner");
+}
+
 void MacMixerModel::startScan(bool refresh)
 {
     stopScan();
@@ -230,7 +240,8 @@ void MacMixerModel::startScan(bool refresh)
         paths.removeDuplicates(false);
         if (refresh)
             catalog_.forgetAll();
-        catalog_.rescan(juce::File::getSpecialLocation(juce::File::currentExecutableFile), paths,
+        const auto scanner = pluginScannerExecutable(juce::File::getSpecialLocation(juce::File::currentExecutableFile));
+        catalog_.rescan(scanner, paths,
             2, PluginCatalog::kDefaultTimeoutMs, [this](const auto&, int done, int total) {
                 scanDone_.store(done);
                 scanTotal_.store(total);
@@ -249,7 +260,8 @@ void MacMixerModel::rescanOne(const juce::String& path)
     singleStarted_ = juce::Time::getMillisecondCounterHiRes() * 0.001;
     scanning_.store(true);
     scanThread_ = std::thread([this, path] {
-        auto e = PluginCatalog::scanInChildProcess(juce::File::getSpecialLocation(juce::File::currentExecutableFile),
+        const auto scanner = pluginScannerExecutable(juce::File::getSpecialLocation(juce::File::currentExecutableFile));
+        auto e = PluginCatalog::scanInChildProcess(scanner,
             path, PluginCatalog::kDefaultTimeoutMs, {}, {}, &cancelScan_);
         if (!cancelScan_.load()) {
             catalog_.put(e);
