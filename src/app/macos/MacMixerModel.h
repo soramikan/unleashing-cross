@@ -19,6 +19,7 @@ public:
     explicit MacMixerModel(juce::File folder, bool sendToObs = false);
     ~MacMixerModel() override;
 
+    static bool sendToObs(const juce::StringArray& args) { return !args.contains("--data") || args.contains("--obs"); }
     static juce::File dataFolder(const juce::StringArray& args);
     static juce::File pluginScannerExecutable(const juce::File& hostExecutable);
     void restoreDevice();
@@ -39,7 +40,7 @@ public:
     ui::SettingsChoice headphoneOutputs() override;
     ui::SettingsChoice headphoneMenu() override;
     void selectHeadphoneOutput(int index) override;
-    bool phonesNone() override { return !running_.load(); }
+    bool phonesNone() override { return !running_.load() || !params().phonesHeard.load(); }
     std::vector<ui::DetailLine> details() override;
 
     juce::var audioReport(); // Message thread. Contains levels and counters only.
@@ -256,13 +257,16 @@ private:
     TapeMachine tape_{engine().tapeRing(), engine().tapePlayer(), params().tapeTransport};
     std::map<std::shared_ptr<VstSlot>, std::unique_ptr<VstWindow>> pluginWindows_;
     BgmReader::Songs lastSongs_;
+    bool bgmStartAfterBreak_ = false;
     juce::StringArray vstFolders_;
     std::thread scanThread_;
-    std::atomic<bool> scanning_{false}, cancelScan_{false};
+    std::atomic<bool> scanning_{false}, cancelScan_{false}, retryMovedAfterScan_{false};
     std::atomic<int> scanDone_{0}, scanTotal_{0};
     juce::String singlePath_;
     double singleStarted_ = 0.0;
     juce::File tapeFolder_, lastTapeFolder_, saveFolder_, lastRecording_;
+    bool settingsReadable_ = false, settingsLocked_ = false;
+    juce::int64 settingsSubmittedHash_ = 0;
     juce::String skinId_{"classic"}, savedDevice_, savedInput_, savedRight_, savedExtra_, settingsError_;
     lang::Lang language_ = lang::Lang::Ja;
     double scale_ = 0.0;
@@ -272,8 +276,17 @@ private:
     int checkRun_ = -1, autoRun_ = -1;
     std::atomic<int> extraChannel_{-1};
     std::vector<int> extraMenuChannels_;
-    std::array<std::atomic<int>, kMaxSends> inputRoutes_{}; // Packed as (channel + 1) * 2 + stereo.
-    std::array<int, kMaxSends> liveRoutes_{}, liveSerials_{};
+    struct InputRoute {
+        int channel = -1;
+        bool stereo = false;
+
+        int channelForSide(int side) const { return channel < 0 ? -1 : channel + (stereo ? side : 0); }
+        bool operator==(const InputRoute&) const = default;
+    };
+    static_assert(std::atomic<InputRoute>::is_always_lock_free);
+    std::array<std::atomic<InputRoute>, kMaxSends> inputRoutes_{};
+    std::array<InputRoute, kMaxSends> liveRoutes_{};
+    std::array<int, kMaxSends> liveSerials_{};
     double rate_ = 48000.0, requestedRate_ = 0.0;
     int block_ = 128;
     std::atomic<int> rightChannel_{1};

@@ -19,6 +19,10 @@
 #include "../core/VariableResampler.h"
 #include "AppFiles.h"
 
+#if !JUCE_WINDOWS
+#include <sys/stat.h>
+#endif
+
 namespace unleashing {
 
 inline void AppLogLine(const juce::String& text) { AppLog::instance().write(text); }
@@ -57,9 +61,13 @@ public:
         {
             const std::lock_guard<std::mutex> lock(mutex_);
             folder_ = folder;
-            file_ = folder.getChildFile(kFileName);
-            if (lastTapeFolder != juce::File() && lastTapeFolder.getChildFile(kFileName).existsAsFile())
-                file_ = lastTapeFolder.getChildFile(kFileName);
+            const auto tapeIn = [](const juce::File& directory) {
+                const auto previous = directory.getChildFile(kPreviousFileName);
+                return previous.existsAsFile() ? previous : directory.getChildFile(kFileName);
+            };
+            file_ = tapeIn(folder);
+            if (lastTapeFolder != juce::File() && tapeIn(lastTapeFolder).existsAsFile())
+                file_ = tapeIn(lastTapeFolder);
         }
         startThread(juce::Thread::Priority::normal);
     }
@@ -308,11 +316,27 @@ public:
 
 private:
     static constexpr const char* kFileName = "unleashing-tape.wav";
+    static constexpr const char* kPreviousFileName = "unleashing-tape.previous.wav";
     static constexpr int kChunk = 8192;
     static constexpr double kAheadSeconds = 1.0;
     static constexpr int kKeepFree = 16384;
     static constexpr juce::uint32 kProblemShownMs = 15000;
     static constexpr juce::int64 kSaveCheckBytes = 4ll * 1024 * 1024;   // 保存で写す間に空きを見る間隔（最終チェック 1 回目の E6）
+
+    static bool sameVolume(const juce::File& oldFile, const juce::File& destinationFolder)
+    {
+#if JUCE_WINDOWS
+        wchar_t oldVolume[MAX_PATH], destinationVolume[MAX_PATH];
+        return GetVolumePathNameW(oldFile.getFullPathName().toWideCharPointer(), oldVolume, MAX_PATH)
+            && GetVolumePathNameW(destinationFolder.getFullPathName().toWideCharPointer(), destinationVolume, MAX_PATH)
+            && CompareStringOrdinal(oldVolume, -1, destinationVolume, -1, TRUE) == CSTR_EQUAL;
+#else
+        struct stat oldStat{}, destinationStat{};
+        return stat(oldFile.getFullPathName().toRawUTF8(), &oldStat) == 0
+            && stat(destinationFolder.getFullPathName().toRawUTF8(), &destinationStat) == 0
+            && oldStat.st_dev == destinationStat.st_dev;
+#endif
+    }
 
     // そのファイルを置くドライブの、このユーザーが使える空き。読めなければ −1。
     // そのときは写してみて、書けなければ今までどおり「保存できませんでした。空きと場所を確かめてください」を出す
@@ -582,12 +606,12 @@ private:
         const auto refuse = [&](const char* text) {
             setProblem(lang::tr(text));
             // 捨てたテープは読み直さない。消せなかっただけで、人は捨てた（0.31 の検査）
-            if (!discardFailed_ && reader_ == nullptr && oldFile.existsAsFile()) {
+            if (reader_ == nullptr && oldFile.existsAsFile()) {
                 {
                     const std::lock_guard<std::mutex> lock(mutex_);
                     file_ = oldFile;
                 }
-                if (openReader())
+                if (!discardFailed_ && openReader())
                     moveTo(positionBefore_.load());
             }
             if (reader_ != nullptr) {
@@ -612,47 +636,72 @@ private:
             return;
         }
         // 前のテープを消せば空く分も数える
-        auto freeBytes = newFile.getBytesFreeOnVolume();
-        if (oldFile.existsAsFile() && oldFile.getFullPathName().substring(0, 2).equalsIgnoreCase(newFile.getFullPathName().substring(0, 2)))
+        auto freeBytes = freeBytesOn(newFile);
+        if (freeBytes >= 0 && !keepFile_ && oldFile.existsAsFile() && sameVolume(oldFile, folder))
             freeBytes += oldFile.getSize();
         if (freeBytes < kMinFreeBytes) {
             refuse("ディスクの空きが少ないので録れません");
             return;
         }
-        // 書ける場所かを、前のテープを消す前に確かめる（書き込めないフォルダで前のテープだけ消えた。0.31・A7）
-        {
-            const auto probe = folder.getChildFile("unleashing-tape-probe.tmp");
-            bool writable = false;
-            {
-                juce::FileOutputStream test(probe);
-                writable = test.openedOk();
-            }
-            probe.deleteFile();
-            if (!writable) {
-                refuse("録音の一時ファイルを作れませんでした");
-                return;
-            }
+        if (newFile.isDirectory()) {
+            refuse("録音の一時ファイルを作れませんでした");
+            return;
         }
-        // 開けなかったテープを黙って消さない。名前を変えて残す（0.31）
-        if (keepFile_ && oldFile != juce::File() && oldFile.existsAsFile()) {
-            const auto kept = oldFile.getSiblingFile("unleashing-tape-kept.wav").getNonexistentSibling(true);
-            if (!oldFile.moveFileTo(kept)) {
+
+        const auto parked = folder.getChildFile(kPreviousFileName);
+        const bool replaceCurrent = newFile == oldFile && oldFile.existsAsFile();
+        if (replaceCurrent) {
+            reader_.reset();
+            if (parked.exists() || !replaceFileWith(oldFile, parked)) {
                 refuse("前の録音のファイルを動かせませんでした");
                 return;
             }
-            AppLogLine("the tape that could not be opened was kept as " + kept.getFullPathName());
-            keepFile_ = false;
-        }
-        // 置き場に残っていた古いファイルを先に消す。消せなければ前のテープは無事なまま断る
-        if (newFile != oldFile && newFile.existsAsFile() && !newFile.deleteFile()) {
+            oldFile = parked;
+        } else if (newFile.existsAsFile() && !newFile.deleteFile()) {
             refuse("前の録音のファイルを消せませんでした");
             return;
         }
+
+        auto stream = std::make_unique<juce::FileOutputStream>(newFile);
+        const auto restorePrevious = [&] {
+            writer_.reset();
+            if (newFile.existsAsFile())
+                newFile.deleteFile();
+            if (replaceCurrent && replaceFileWith(parked, newFile))
+                oldFile = newFile;
+            refuse("録音の一時ファイルを作れませんでした");
+        };
+        if (!stream->openedOk()) {
+            stream.reset();
+            restorePrevious();
+            return;
+        }
+        auto* fileStream = stream.get();
+        juce::WavAudioFormat wav;
+        auto options = juce::AudioFormatWriterOptions{}.withSampleRate(rate).withNumChannels(2).withBitsPerSample(24);
+        std::unique_ptr<juce::OutputStream> out(std::move(stream));
+        writer_ = wav.createWriterFor(out, options);
+        if (writer_ != nullptr)
+            fileStream->flush();
+        if (writer_ == nullptr || fileStream->getStatus().failed()) {
+            out.reset();
+            restorePrevious();
+            return;
+        }
+
         reader_.reset();
-        // 消せないまま開くと、FileOutputStream は前の中身の後ろへ足してしまう
-        if (oldFile != juce::File() && oldFile.existsAsFile() && !oldFile.deleteFile()) {
-            refuse("前の録音のファイルを消せませんでした");
-            return;
+        if (oldFile != newFile && oldFile.existsAsFile()) {
+            if (keepFile_) {
+                const auto kept = oldFile.getSiblingFile("unleashing-tape-kept.wav").getNonexistentSibling(true);
+                if (!replaceFileWith(oldFile, kept)) {
+                    restorePrevious();
+                    return;
+                }
+                AppLogLine("the tape that could not be opened was kept as " + kept.getFullPathName());
+            } else if (!oldFile.deleteFile()) {
+                restorePrevious();
+                return;
+            }
         }
         discardFailed_ = false;
         transport_.store(BgmPlayer::Paused);
@@ -661,20 +710,6 @@ private:
         {
             const std::lock_guard<std::mutex> lock(mutex_);
             file_ = newFile;
-        }
-        auto stream = std::make_unique<juce::FileOutputStream>(newFile);
-        if (!stream->openedOk()) {
-            refuse("録音の一時ファイルを作れませんでした");
-            return;
-        }
-        juce::WavAudioFormat wav;
-        auto options = juce::AudioFormatWriterOptions{}.withSampleRate(rate).withNumChannels(2).withBitsPerSample(24);
-        std::unique_ptr<juce::OutputStream> out(std::move(stream));
-        writer_ = wav.createWriterFor(out, options);
-        if (writer_ == nullptr) {
-            newFile.deleteFile();
-            refuse("録音の一時ファイルを作れませんでした");
-            return;
         }
         tapeRate_ = rate;
         written_ = 0;

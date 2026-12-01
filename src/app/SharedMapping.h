@@ -22,9 +22,21 @@ public:
     bool open()
     {
         close();
-        map_ = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, static_cast<DWORD>(sizeof(SharedAudio)), kMappingName);
-        if (!map_)
+        SetLastError(ERROR_SUCCESS);
+        const HANDLE writer = CreateMutexW(nullptr, FALSE, L"Local\\UnleashingMixerAudioWriter_v1");
+        const auto result = GetLastError();
+        if (writer == nullptr)
             return false;
+        if (result == ERROR_ALREADY_EXISTS) {
+            CloseHandle(writer);
+            return false;
+        }
+        writer_ = writer;
+        map_ = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, static_cast<DWORD>(sizeof(SharedAudio)), kMappingName);
+        if (!map_) {
+            close();
+            return false;
+        }
         audio_ = static_cast<SharedAudio*>(MapViewOfFile(map_, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(SharedAudio)));
         // ほかのプログラムが同じ名前を予約だけ（SEC_RESERVE）で先に作っていると、書いた所で本体ごと落ちる。そのときは OBS へ送らない（最終チェック 1 回目の D1）
         if (audio_ != nullptr && !unleashing_shared::viewIsCommitted(audio_, sizeof(SharedAudio))) {
@@ -32,7 +44,11 @@ public:
             return false;
         }
         wake_ = CreateEventW(nullptr, FALSE, FALSE, kEventName);
-        return audio_ != nullptr && wake_ != nullptr;
+        if (audio_ == nullptr || wake_ == nullptr) {
+            close();
+            return false;
+        }
+        return true;
     }
 
     void close()
@@ -43,9 +59,12 @@ public:
             CloseHandle(map_);
         if (wake_)
             CloseHandle(wake_);
+        if (writer_)
+            CloseHandle(writer_);
         audio_ = nullptr;
         map_ = nullptr;
         wake_ = nullptr;
+        writer_ = nullptr;
     }
 
     SharedAudio* audio() const { return audio_; }
@@ -57,6 +76,7 @@ public:
 private:
     HANDLE map_ = nullptr;
     HANDLE wake_ = nullptr;
+    HANDLE writer_ = nullptr;
     SharedAudio* audio_ = nullptr;
 };
 

@@ -7,8 +7,7 @@ std::vector<ui::SendInfo> MacMixerModel::sends()
     std::vector<ui::SendInfo> result;
     for (int i : controller_.slotOrder()) {
         const auto& send = controller_.send(i);
-        if (send.kind != SlotApp || supportsPcAudio())
-            result.push_back({i, send.name, send.kind, send.fromVoice, send.fromSlot});
+        result.push_back({i, send.name, send.kind, send.fromVoice, send.fromSlot});
     }
     return result;
 }
@@ -75,7 +74,7 @@ void MacMixerModel::applySlots()
         const bool input = send.exists && send.kind == SlotInput && !send.usesWindowsInput() && send.asioDriver == deviceName_;
         const int channel = input && send.asioChannel >= 0 && juce::isPositiveAndBelow(send.asioChannel + (send.asioStereo ? 1 : 0), inputNames_.size())
             ? send.asioChannel : -1;
-        const int route = channel >= 0 ? (channel + 1) * 2 + (send.asioStereo ? 1 : 0) : 0;
+        const InputRoute route{channel, channel >= 0 && send.asioStereo};
         params().slotWindows[index].store(false);
         if (inputRoutes_[index].exchange(route) != route)
             params().slotSourceSerial[index].fetch_add(1);
@@ -151,12 +150,22 @@ void MacMixerModel::setBgmTransport(int transport)
 void MacMixerModel::songsChanged(bool replaced)
 {
     const auto& songs = controller_.songs();
-    if ((replaced && songs != lastSongs_) || std::none_of(songs.begin(), songs.end(), [](const auto& s) { return s.isNotEmpty(); }))
-        params().bgmTransport.store(BgmPlayer::Stopped);
+    const bool changed = songs != lastSongs_;
+    const bool any = std::any_of(songs.begin(), songs.end(), [](const auto& song) { return song.isNotEmpty(); });
+    auto& p = params();
+    if ((replaced && changed) || !any)
+        p.bgmTransport.store(BgmPlayer::Stopped);
     lastSongs_ = songs;
     bgmReader_.setSongs(songs);
     for (const auto& path : songs)
         loudnessScanner_.request(path);
+    if (running_.load() && changed && any && p.bgmAuto.load() && p.okeMute.load()
+        && p.bgmTransport.load() == BgmPlayer::Stopped) {
+        if (p.onBreak.load())
+            bgmStartAfterBreak_ = true;
+        else
+            setBgmTransport(BgmPlayer::Playing);
+    }
 }
 
 ui::RecorderView MacMixerModel::recorder()

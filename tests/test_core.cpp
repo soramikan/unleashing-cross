@@ -10228,7 +10228,7 @@ void testAutoGain()
 void testAppColumn()
 {
     std::printf("\n[アプリのトラック（仕様書 2.114）]\n");
-    const auto impulseRun = [](bool limiterOn, bool direct, int appLatency, int& pcAt, int& appAt, bool& both) {
+    const auto impulseRun = [](bool limiterOn, bool direct, int appLatency, int& pcAt, int& appAt, bool& both, int extraExternalBuffer = 0) {
         Rig r;
         auto& p = r.engine->params;
         p.eqOn.store(false);
@@ -10242,6 +10242,8 @@ void testAppColumn()
         p.monitorOn[static_cast<size_t>(sendReturnPoint(0))].store(false);
         r.prepare(48000.0, 128, 200, 200);
         r.engine->appInput(0).prepare(48000.0, 48000.0, 128);   // PC の音の受け口と同じ形にする
+        if (extraExternalBuffer > 0)
+            r.engine->setExternalAppBufferSamples(0, r.engine->appInput(0).bufferedOutputSamples() + extraExternalBuffer);
         r.settle(0.5);   // 列の立ち上げと揃える遅れが落ち着くまで
         std::vector<float> oke(128, 0.0f);
         pcAt = appAt = -1;
@@ -10272,6 +10274,9 @@ void testAppColumn()
         bool both = false;
         impulseRun(false, true, 480, pcAt, appAt, both);
         check(both && appAt - pcAt == 20 * 128, "直接：アプリのトラックは PC の音と同じ位置に揃う", std::to_string(pcAt) + " / " + std::to_string(appAt));
+        impulseRun(false, true, 480, pcAt, appAt, both, 200);
+        check(both && appAt - pcAt == 20 * 128 - 200, "外から受け取ったアプリ音を実際のバッファ長で揃える",
+              std::to_string(pcAt) + " / " + std::to_string(appAt));
         impulseRun(true, true, 480, pcAt, appAt, both);
         check(both && appAt - pcAt == 20 * 128, "内蔵リミッター（0.5 ms）を ON にしても PC の音と揃う", std::to_string(pcAt) + " / " + std::to_string(appAt));
         impulseRun(false, false, 480, pcAt, appAt, both);

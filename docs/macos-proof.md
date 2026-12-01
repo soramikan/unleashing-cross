@@ -123,7 +123,7 @@ macOS 14.2 以降で、マイクとステレオ出力を持つ CoreAudio デバ�
 2. 「音を入れるアプリを選択」を開く。アプリが一覧に出ていなければ、そのアプリで音を再生する。「全部の音を入れる」を外すと、チェックしたアプリだけが PC 音に入る。スライダーは Unleashing Cross 内の音量を変える。
 3. アプリに個別のミュートやエフェクトを使うには、トラック追加から「アプリ」を選び、取り込み元を指定する。指定したアプリは PC 音から外れる。PC 音を「取り込まない」に切り替えても、アプリのトラックは動作する。
 
-ミキサー自身の出力は Core Audio taps の対象から除外する。各アプリは元の出力先でも鳴るため、同じヘッドホンにモニターを返すと二重に聞こえる場合がある。取り込み設定、アプリの選択と音量、アプリのトラック割り当てはセーブに保持する。 [Apple の Core Audio taps](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps)
+全体取り込みは、識別できた音声プロセスを対象にする。ミキサー自身と専用トラックへ振り分けたアプリは対象から外れる。新しいプロセスは認識後に取り込む。各アプリは元の出力先でも鳴るため、同じヘッドホンにモニターを返すと二重に聞こえる場合がある。取り込み設定、アプリの選択と音量、アプリのトラック割り当てはセーブに保持する。 [Apple の Core Audio taps](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps)
 
 Mac mini の Mikanbox 署名版で UR-22C を 48 kHz・128 フレームで開き、440 Hz と 880 Hz の合成トーンを別々のプロセスから BlackHole 2ch へ再生した。OS の既定出力は変更せず、ヘッドホンのモニターはオフ。ピークは `--audio-report` の `pcPeak` と `appTrackPeak` で、DSP 処理前の入力を測った。
 

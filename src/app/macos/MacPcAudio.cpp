@@ -8,13 +8,21 @@ struct MacPcAudio::Graph {
     struct Source {
         Route route;
         std::shared_ptr<MacProcessTap> tap;
+        std::unique_ptr<std::atomic<bool>> enabled{std::make_unique<std::atomic<bool>>(true)};
     };
     std::vector<Source> sources;
     std::array<std::vector<float>, 2> scratch;
     double rate = 0.0;
     int block = 0;
-    uint64_t revision = 0;
 };
+
+bool MacPcAudio::Plan::keeps(const Route& oldRoute) const
+{
+    return std::any_of(routes.begin(), routes.end(), [&](const Route& next) {
+        return next.destination == oldRoute.destination && next.level == oldRoute.level
+            && std::includes(next.processes.begin(), next.processes.end(), oldRoute.processes.begin(), oldRoute.processes.end());
+    });
+}
 
 MacPcAudio::Plan MacPcAudio::plan(double rate, int block, bool desktopEnabled, bool selectedOnly,
                                 const std::vector<uint32_t>& self, const std::vector<App>& apps)
@@ -22,24 +30,32 @@ MacPcAudio::Plan MacPcAudio::plan(double rate, int block, bool desktopEnabled, b
     if (self.empty())
         return {};
     Plan plan{rate, block, {}};
-    auto exclusions = self;
+    std::vector<uint32_t> desktopProcesses;
     for (const auto& app : apps) {
-        if (app.processes.empty())
+        std::vector<uint32_t> processes;
+        for (const auto process : app.processes)
+            if (std::find(self.begin(), self.end(), process) == self.end())
+                processes.push_back(process);
+        if (processes.empty())
             continue;
+        std::sort(processes.begin(), processes.end());
+        processes.erase(std::unique(processes.begin(), processes.end()), processes.end());
         const bool dedicatedTrack = app.slot != desktop;
         const bool inDesktop = desktopEnabled && (!selectedOnly || app.selected);
         const auto gain = app.level->gain.load(std::memory_order_relaxed);
-        const bool separate = selectedOnly || gain != 1.0f || app.metering;
-        if (dedicatedTrack || (inDesktop && separate)) {
-            exclusions.insert(exclusions.end(), app.processes.begin(), app.processes.end());
-            if (dedicatedTrack || gain > 0.0f)
-                plan.routes.push_back({false, app.processes, app.slot, app.level});
+        if (dedicatedTrack || (inDesktop && (selectedOnly || gain != 1.0f) && gain > 0.0f)) {
+            plan.routes.push_back({std::move(processes), app.slot, app.level});
+        } else if (inDesktop) {
+            if (!selectedOnly && gain == 1.0f)
+                desktopProcesses.insert(desktopProcesses.end(), processes.begin(), processes.end());
+            if (app.metering)
+                plan.routes.push_back({std::move(processes), meterOnly, app.level});
         }
     }
-    if (desktopEnabled && !selectedOnly) {
-        std::sort(exclusions.begin(), exclusions.end());
-        exclusions.erase(std::unique(exclusions.begin(), exclusions.end()), exclusions.end());
-        plan.routes.push_back({true, std::move(exclusions), desktop, {}});
+    if (!desktopProcesses.empty()) {
+        std::sort(desktopProcesses.begin(), desktopProcesses.end());
+        desktopProcesses.erase(std::unique(desktopProcesses.begin(), desktopProcesses.end()), desktopProcesses.end());
+        plan.routes.push_back({std::move(desktopProcesses), desktop, {}});
     }
     return plan;
 }
@@ -61,6 +77,11 @@ void MacPcAudio::configure(Plan plan)
     const std::lock_guard lock(mutex_);
     if (plan == pending_)
         return;
+    if (auto* current = publishedGraph_.load(std::memory_order_seq_cst)) {
+        const bool sameFormat = current->rate == plan.rate && current->block == plan.block;
+        for (const auto& source : current->sources)
+            source.enabled->store(sameFormat && plan.keeps(source.route), std::memory_order_relaxed);
+    }
     pending_ = std::move(plan);
     requested_.fetch_add(1);
     error_.clear();
@@ -120,7 +141,6 @@ void MacPcAudio::run()
         auto next = std::make_unique<Graph>();
         next->rate = plan.rate;
         next->block = plan.block;
-        next->revision = revision;
         for (auto& channel : next->scratch)
             channel.resize(static_cast<size_t>(plan.block));
         juce::String failure;
@@ -130,13 +150,14 @@ void MacPcAudio::run()
             std::shared_ptr<MacProcessTap> tap;
             if (current != nullptr && current->rate == plan.rate && current->block == plan.block)
                 for (const auto& source : current->sources)
-                    if (route.exclude == source.route.exclude && route.processes == source.route.processes) {
+                    if (route.processes == source.route.processes
+                        && (route.destination == meterOnly) == (source.route.destination == meterOnly)) {
                         tap = source.tap;
                         break;
                     }
             if (tap == nullptr) {
                 juce::String reason;
-                tap = MacProcessTap::start(route.exclude, route.processes, plan.rate, plan.block, reason);
+                tap = MacProcessTap::start(route.processes, plan.rate, plan.block, reason);
                 if (tap == nullptr && failure.isEmpty())
                     failure = reason;
             }
@@ -153,7 +174,8 @@ void MacPcAudio::run()
                 source.route.level->peak.store(0.0f);
                 source.route.level->activeRevision.store(revision);
             }
-        available_.store(!next->sources.empty());
+        available_.store(std::any_of(next->sources.begin(), next->sources.end(),
+            [](const auto& source) { return source.route.destination != meterOnly; }));
         publishedGraph_.store(next.get(), std::memory_order_seq_cst);
         if (current != nullptr)
             retired.push_back(std::move(current));
@@ -167,27 +189,35 @@ void MacPcAudio::render(MixerEngine& engine, int frames, double seconds) noexcep
     auto* const* desktopBuffer = engine.okeInputBuffer();
     for (int side = 0; side < 2; ++side)
         std::fill_n(desktopBuffer[side], frames, 0.0f);
-    for (int slot = 0; slot < kMaxSends; ++slot)
+    for (int slot = 0; slot < kMaxSends; ++slot) {
+        engine.setExternalAppBufferSamples(slot, 0);
         if (MixerEngine::slotFeed(engine.slotKindNow(slot), engine.params.slotKind[static_cast<size_t>(slot)].load())
             == MixerEngine::SlotFeed::App)
             for (int side = 0; side < 2; ++side)
                 std::fill_n(engine.slotInputBuffer(slot)[side], frames, 0.0f);
+    }
 
     renderInProgress_.store(true, std::memory_order_seq_cst);
     auto* graph = publishedGraph_.load(std::memory_order_seq_cst);
-    if (graph != nullptr && graph->revision == requested_.load() && frames <= graph->block) {
+    if (graph != nullptr && frames <= graph->block) {
         auto* left = graph->scratch[0].data();
         auto* right = graph->scratch[1].data();
         for (auto& source : graph->sources) {
+            if (!source.enabled->load(std::memory_order_relaxed))
+                continue;
             const auto& route = source.route;
-            source.tap->pull(left, right, frames, seconds);
             if (route.level != nullptr)
                 route.level->peak.store(source.tap->peak(), std::memory_order_relaxed);
+            if (route.destination == meterOnly)
+                continue;
+            const int buffered = source.tap->pull(left, right, frames, seconds);
             if (route.destination != desktop
                 && MixerEngine::slotFeed(engine.slotKindNow(route.destination),
                                          engine.params.slotKind[static_cast<size_t>(route.destination)].load())
                    != MixerEngine::SlotFeed::App)
                 continue;
+            if (route.destination != desktop)
+                engine.setExternalAppBufferSamples(route.destination, buffered);
             auto* const* out = route.destination == desktop ? desktopBuffer : engine.slotInputBuffer(route.destination);
             const float gain = route.destination == desktop && route.level != nullptr
                 ? route.level->gain.load(std::memory_order_relaxed) : 1.0f;

@@ -17,7 +17,9 @@
 #include <fcntl.h>
 #include <io.h>
 
+#include <algorithm>
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -214,37 +216,49 @@ struct Value {
     std::vector<BYTE> data;
 };
 
-std::vector<Value> readValues(HKEY key)
+std::optional<std::vector<Value>> readValues(HKEY key)
 {
+    DWORD maxName = 0, maxData = 0;
+    if (RegQueryInfoKeyW(key, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+                         nullptr, &maxName, &maxData, nullptr, nullptr) != ERROR_SUCCESS)
+        return std::nullopt;
+    std::vector<wchar_t> name(maxName + 1);
+    std::vector<BYTE> data(maxData);
     std::vector<Value> values;
     for (DWORD i = 0;; ++i) {
-        wchar_t name[512];
-        DWORD nameLen = 512, type = 0, size = 0;
-        LSTATUS s = RegEnumValueW(key, i, name, &nameLen, nullptr, &type, nullptr, &size);
-        if (s == ERROR_NO_MORE_ITEMS)
-            break;
-        // 名前が長すぎる値だけを飛ばす。ほかのエラー（鍵が消された・開けていない鍵）は続けても同じエラーが続くので抜ける。
-        // 前はどのエラーでも次へ進んだので、管理者のまま 1 コアを使い続けて終わらなかった（最終チェック 1 回目の E5）
-        if (s == ERROR_MORE_DATA)
-            continue;
-        if (s != ERROR_SUCCESS)
-            break;
-        Value v;
-        v.name.assign(name, nameLen);
-        v.type = type;
-        v.data.resize(size);
-        nameLen = 512;
-        s = RegEnumValueW(key, i, name, &nameLen, nullptr, &type, v.data.empty() ? nullptr : v.data.data(), &size);
-        if (s == ERROR_SUCCESS)
-            values.push_back(std::move(v));
+        DWORD nameLen = static_cast<DWORD>(name.size()), size = maxData, type = 0;
+        const auto status = RegEnumValueW(key, i, name.data(), &nameLen, nullptr, &type, data.data(), &size);
+        if (status == ERROR_NO_MORE_ITEMS)
+            return values;
+        if (status != ERROR_SUCCESS || size > maxData)
+            return std::nullopt;
+        values.push_back({std::wstring(name.data(), nameLen), type, {data.begin(), data.begin() + size}});
     }
-    return values;
 }
 
-void writeValues(HKEY key, const std::vector<Value>& values)
+bool writeValues(HKEY key, const std::vector<Value>& values)
 {
     for (const auto& v : values)
-        RegSetValueExW(key, v.name.c_str(), 0, v.type, v.data.empty() ? nullptr : v.data.data(), static_cast<DWORD>(v.data.size()));
+        if (RegSetValueExW(key, v.name.c_str(), 0, v.type, v.data.data(), static_cast<DWORD>(v.data.size())) != ERROR_SUCCESS)
+            return false;
+    return true;
+}
+
+bool saveBackup(const std::wstring& path, const std::vector<Value>& values)
+{
+    const auto staging = path + L"." + std::to_wstring(GetCurrentProcessId()) + L".pending";
+    const auto removed = RegDeleteTreeW(HKEY_LOCAL_MACHINE, staging.c_str());
+    if (removed != ERROR_SUCCESS && removed != ERROR_FILE_NOT_FOUND && removed != ERROR_PATH_NOT_FOUND)
+        return false;
+    HKEY key = nullptr;
+    if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, staging.c_str(), 0, nullptr, 0, KEY_WRITE | DELETE, nullptr, &key, nullptr) != ERROR_SUCCESS)
+        return false;
+    const auto leaf = path.substr(path.find_last_of(L'\\') + 1);
+    const bool saved = writeValues(key, values) && RegRenameKey(key, nullptr, leaf.c_str()) == ERROR_SUCCESS;
+    RegCloseKey(key);
+    if (!saved)
+        RegDeleteTreeW(HKEY_LOCAL_MACHINE, staging.c_str());
+    return saved;
 }
 
 // --- Windows Audio の入れ直し（SCM）------------------------------------------
@@ -276,9 +290,8 @@ bool stopOne(SC_HANDLE scm, const std::wstring& name)
         return false;
     SERVICE_STATUS_PROCESS status = {};
     DWORD need = 0;
-    QueryServiceStatusEx(svc, SC_STATUS_PROCESS_INFO, reinterpret_cast<LPBYTE>(&status), sizeof(status), &need);
-    bool ok = true;
-    if (status.dwCurrentState != SERVICE_STOPPED) {
+    bool ok = QueryServiceStatusEx(svc, SC_STATUS_PROCESS_INFO, reinterpret_cast<LPBYTE>(&status), sizeof(status), &need) != FALSE;
+    if (ok && status.dwCurrentState != SERVICE_STOPPED) {
         SERVICE_STATUS st = {};
         ControlService(svc, SERVICE_CONTROL_STOP, &st);
         ok = waitState(svc, SERVICE_STOPPED, 30000);
@@ -287,13 +300,26 @@ bool stopOne(SC_HANDLE scm, const std::wstring& name)
     return ok;
 }
 
+bool startService(SC_HANDLE svc)
+{
+    SERVICE_STATUS_PROCESS status = {};
+    DWORD need = 0;
+    if (!QueryServiceStatusEx(svc, SC_STATUS_PROCESS_INFO, reinterpret_cast<LPBYTE>(&status), sizeof(status), &need))
+        return false;
+    if (status.dwCurrentState == SERVICE_RUNNING)
+        return true;
+    if (status.dwCurrentState == SERVICE_STOP_PENDING && !waitState(svc, SERVICE_STOPPED, 30000))
+        return false;
+    StartServiceW(svc, 0, nullptr);
+    return waitState(svc, SERVICE_RUNNING, 30000);
+}
+
 bool startOne(SC_HANDLE scm, const std::wstring& name)
 {
     SC_HANDLE svc = OpenServiceW(scm, name.c_str(), SERVICE_START | SERVICE_QUERY_STATUS);
     if (svc == nullptr)
         return false;
-    StartServiceW(svc, 0, nullptr);
-    const bool ok = waitState(svc, SERVICE_RUNNING, 30000);
+    const bool ok = startService(svc);
     CloseServiceHandle(svc);
     return ok;
 }
@@ -303,7 +329,8 @@ bool startOne(SC_HANDLE scm, const std::wstring& name)
 struct AudioStopper {
     SC_HANDLE scm = nullptr;
     SC_HANDLE audio = nullptr;
-    std::vector<std::wstring> dependents;
+    std::vector<std::wstring> stoppedDependents;
+    bool restoreAudio = false;
 
     // audiosrv とその依存を止める。DLL のロックが外れ、効果の欄の変更が次の起動で効く
     bool stop()
@@ -314,39 +341,55 @@ struct AudioStopper {
         audio = OpenServiceW(scm, L"Audiosrv", SERVICE_STOP | SERVICE_START | SERVICE_QUERY_STATUS | SERVICE_ENUMERATE_DEPENDENTS);
         if (audio == nullptr)
             return false;
-        DWORD need = 0, count = 0;
-        EnumDependentServicesW(audio, SERVICE_ACTIVE, nullptr, 0, &need, &count);
+        SERVICE_STATUS_PROCESS status = {};
+        DWORD need = 0;
+        if (!QueryServiceStatusEx(audio, SC_STATUS_PROCESS_INFO, reinterpret_cast<LPBYTE>(&status), sizeof(status), &need))
+            return false;
+        if (status.dwCurrentState == SERVICE_STOPPED)
+            return true;
+
+        DWORD count = 0;
+        need = 0;
+        if (!EnumDependentServicesW(audio, SERVICE_ACTIVE, nullptr, 0, &need, &count) && GetLastError() != ERROR_MORE_DATA)
+            return false;
         if (need > 0) {
             std::vector<BYTE> buffer(need);
             auto* list = reinterpret_cast<LPENUM_SERVICE_STATUSW>(buffer.data());
-            if (EnumDependentServicesW(audio, SERVICE_ACTIVE, list, need, &need, &count))
-                for (DWORD i = 0; i < count; ++i)
-                    dependents.push_back(list[i].lpServiceName);
+            if (!EnumDependentServicesW(audio, SERVICE_ACTIVE, list, need, &need, &count))
+                return false;
+            for (DWORD i = 0; i < count; ++i) {
+                stoppedDependents.emplace_back(list[i].lpServiceName);
+                if (!stopOne(scm, stoppedDependents.back()))
+                    return false;
+            }
         }
-        for (const auto& d : dependents)
-            stopOne(scm, d);
-        SERVICE_STATUS st = {};
-        SERVICE_STATUS_PROCESS status = {};
-        QueryServiceStatusEx(audio, SC_STATUS_PROCESS_INFO, reinterpret_cast<LPBYTE>(&status), sizeof(status), &need);
-        bool ok = true;
-        if (status.dwCurrentState != SERVICE_STOPPED) {
-            ControlService(audio, SERVICE_CONTROL_STOP, &st);
-            ok = waitState(audio, SERVICE_STOPPED, 30000);
-        }
-        return ok;
+
+        restoreAudio = true;
+        SERVICE_STATUS control = {};
+        ControlService(audio, SERVICE_CONTROL_STOP, &control);
+        return waitState(audio, SERVICE_STOPPED, 30000);
     }
 
-    // audiosrv を動かし、止めた順の逆で依存を戻す
     bool start()
     {
         bool ok = true;
-        if (audio != nullptr) {
-            StartServiceW(audio, 0, nullptr);
-            ok = waitState(audio, SERVICE_RUNNING, 30000);
-            for (auto it = dependents.rbegin(); it != dependents.rend(); ++it)
-                startOne(scm, *it);
+        if (restoreAudio) {
+            ok = startService(audio);
+            restoreAudio = false;
         }
+        for (auto it = stoppedDependents.rbegin(); it != stoppedDependents.rend(); ++it)
+            ok = startOne(scm, *it) && ok;
+        stoppedDependents.clear();
         return ok;
+    }
+
+    bool stopOrRestore()
+    {
+        if (stop())
+            return true;
+        if (!start())
+            setupLog(L"audio: could not restore one or more stopped services");
+        return false;
     }
 
     ~AudioStopper()
@@ -431,26 +474,26 @@ void turnRawOff(const std::wstring& guid)
         return;
     }
     DWORD type = 0, size = 0;
-    const bool exists = RegQueryValueExW(props, kRawSupported, nullptr, &type, nullptr, &size) == ERROR_SUCCESS;
+    const auto original = RegQueryValueExW(props, kRawSupported, nullptr, &type, nullptr, &size);
+    const bool exists = original == ERROR_SUCCESS;
     std::vector<BYTE> before(size);
-    if (exists && size > 0)
-        RegQueryValueExW(props, kRawSupported, nullptr, &type, before.data(), &size);
-    // 控えは最初の 1 回だけ（付け直しで「切った値」を控えないように）
+    if ((exists && size > 0 && RegQueryValueExW(props, kRawSupported, nullptr, &type, before.data(), &size) != ERROR_SUCCESS)
+        || (!exists && original != ERROR_FILE_NOT_FOUND)) {
+        RegCloseKey(props);
+        return;
+    }
+    before.resize(size);
     if (!keyExists(rawBackupPath(guid))) {
-        HKEY backup = nullptr;
-        if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, rawBackupPath(guid).c_str(), 0, nullptr, 0, KEY_SET_VALUE, nullptr, &backup, nullptr) != ERROR_SUCCESS) {
+        const DWORD stored = exists ? type : 1;
+        const auto* bytes = reinterpret_cast<const BYTE*>(&stored);
+        std::vector<Value> values{{exists ? L"type" : L"missing", REG_DWORD, {bytes, bytes + sizeof(stored)}}};
+        if (exists)
+            values.push_back({L"value", REG_BINARY, before});
+        if (!saveBackup(rawBackupPath(guid), values)) {
             RegCloseKey(props);
             setupLog(L"raw: cannot keep the original value, left as is");
             return;
         }
-        if (exists) {
-            RegSetValueExW(backup, L"value", 0, REG_BINARY, before.data(), static_cast<DWORD>(before.size()));
-            RegSetValueExW(backup, L"type", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&type), sizeof(type));
-        } else {
-            const DWORD one = 1;
-            RegSetValueExW(backup, L"missing", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&one), sizeof(one));
-        }
-        RegCloseKey(backup);
     }
     // 保存の形は VT_BOOL（0x0B）・1・値。false は 0
     static const BYTE kFalse[12] = {0x0b, 0, 0, 0, 0x01, 0, 0, 0, 0, 0, 0, 0};
@@ -459,29 +502,31 @@ void turnRawOff(const std::wstring& guid)
     setupLog(L"raw: turned off for %s (%ld, was %s)", guid.c_str(), static_cast<long>(s), exists && before.size() >= 10 && before[8] != 0 ? L"on" : L"off or missing");
 }
 
-void restoreRaw(const std::wstring& guid)
+bool restoreRaw(const std::wstring& guid)
 {
     HKEY backup = nullptr;
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, rawBackupPath(guid).c_str(), 0, KEY_READ, &backup) != ERROR_SUCCESS)
-        return;   // 0.28 より前の控え（RAW を触っていない）
+    const auto opened = RegOpenKeyExW(HKEY_LOCAL_MACHINE, rawBackupPath(guid).c_str(), 0, KEY_READ, &backup);
+    if (opened != ERROR_SUCCESS)
+        return opened == ERROR_FILE_NOT_FOUND || opened == ERROR_PATH_NOT_FOUND;
     DWORD missing = 0, size = sizeof(missing);
     const bool wasMissing = RegQueryValueExW(backup, L"missing", nullptr, nullptr, reinterpret_cast<BYTE*>(&missing), &size) == ERROR_SUCCESS && missing != 0;
-    DWORD type = REG_BINARY;
+    DWORD type = REG_BINARY, valueSize = 0;
     size = sizeof(type);
-    RegQueryValueExW(backup, L"type", nullptr, nullptr, reinterpret_cast<BYTE*>(&type), &size);
-    std::vector<BYTE> value(64);
-    DWORD valueSize = static_cast<DWORD>(value.size());
-    const bool hasValue = RegQueryValueExW(backup, L"value", nullptr, nullptr, value.data(), &valueSize) == ERROR_SUCCESS;
+    bool hasValue = RegQueryValueExW(backup, L"type", nullptr, nullptr, reinterpret_cast<BYTE*>(&type), &size) == ERROR_SUCCESS
+        && RegQueryValueExW(backup, L"value", nullptr, nullptr, nullptr, &valueSize) == ERROR_SUCCESS;
+    std::vector<BYTE> value(valueSize);
+    if (hasValue && valueSize > 0)
+        hasValue = RegQueryValueExW(backup, L"value", nullptr, nullptr, value.data(), &valueSize) == ERROR_SUCCESS;
     RegCloseKey(backup);
+    if (!wasMissing && !hasValue)
+        return false;
     HKEY props = nullptr;
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, propsPath(guid).c_str(), 0, KEY_READ | KEY_SET_VALUE, &props) != ERROR_SUCCESS)
-        return;
-    if (wasMissing)
-        RegDeleteValueW(props, kRawSupported);
-    else if (hasValue)
-        RegSetValueExW(props, kRawSupported, 0, type, value.data(), valueSize);
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, propsPath(guid).c_str(), 0, KEY_SET_VALUE, &props) != ERROR_SUCCESS)
+        return false;
+    const auto status = wasMissing ? RegDeleteValueW(props, kRawSupported)
+                                   : RegSetValueExW(props, kRawSupported, 0, type, value.data(), valueSize);
     RegCloseKey(props);
-    setupLog(L"raw: restored for %s", guid.c_str());
+    return status == ERROR_SUCCESS || (wasMissing && status == ERROR_FILE_NOT_FOUND);
 }
 
 // --- 効果の欄の書き換え（audiosrv を止めている間に呼ぶ）----------------------
@@ -496,13 +541,10 @@ ExitCode writeFx(const std::wstring& guid)
     // 前の値を控える（上書きしない）。控えられないときは付けない
     if (!keyExists(backupPath(guid))) {
         const auto before = readValues(key);
-        HKEY backup = nullptr;
-        if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, backupPath(guid).c_str(), 0, nullptr, 0, KEY_SET_VALUE, nullptr, &backup, nullptr) != ERROR_SUCCESS) {
+        if (!before || !saveBackup(backupPath(guid), *before)) {
             RegCloseKey(key);
             return ExitCode::kRegistryFailed;
         }
-        writeValues(backup, before);
-        RegCloseKey(backup);
     }
     // 置き場ごとに別の番号を書く。中身は同じ部品（仕様書 2.33）
     const auto put = [key](const wchar_t* name, const wchar_t* clsid) {
@@ -529,46 +571,64 @@ ExitCode writeFx(const std::wstring& guid)
     return (a == ERROR_SUCCESS && b == ERROR_SUCCESS && c == ERROR_SUCCESS) ? ExitCode::kOk : ExitCode::kRegistryFailed;
 }
 
-// 控えた値に戻す。今の値を全部消してから書き戻し、控えを消す
 ExitCode restoreFx(const std::wstring& guid)
 {
-    if (!keyExists(backupPath(guid)))
-        return ExitCode::kNothingToRestore;
     HKEY backup = nullptr;
-    // 開けなければ書き戻さない（前は結果を見ずに、開けていない鍵で数え続けた・最終チェック 1 回目の E5）
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, backupPath(guid).c_str(), 0, KEY_READ, &backup) != ERROR_SUCCESS)
+    const auto opened = RegOpenKeyExW(HKEY_LOCAL_MACHINE, backupPath(guid).c_str(), 0, KEY_READ, &backup);
+    if (opened == ERROR_FILE_NOT_FOUND || opened == ERROR_PATH_NOT_FOUND)
+        return ExitCode::kNothingToRestore;
+    if (opened != ERROR_SUCCESS)
         return ExitCode::kRegistryFailed;
     const auto saved = readValues(backup);
     RegCloseKey(backup);
+    if (!saved)
+        return ExitCode::kRegistryFailed;
     const std::wstring fx = fxPath(guid);
     HKEY key = nullptr;
     if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, fx.c_str(), 0, nullptr, 0, KEY_READ | KEY_SET_VALUE, nullptr, &key, nullptr) != ERROR_SUCCESS)
         return ExitCode::kRegistryFailed;
-    for (const auto& v : readValues(key))
-        RegDeleteValueW(key, v.name.c_str());
-    writeValues(key, saved);
+    const auto current = readValues(key);
+    bool restored = current && writeValues(key, *saved);
+    if (restored) {
+        for (const auto& v : *current) {
+            if (std::any_of(saved->begin(), saved->end(), [&](const Value& original) {
+                    return _wcsicmp(v.name.c_str(), original.name.c_str()) == 0;
+                }))
+                continue;
+            const auto status = RegDeleteValueW(key, v.name.c_str());
+            restored = (status == ERROR_SUCCESS || status == ERROR_FILE_NOT_FOUND) && restored;
+        }
+    }
     RegCloseKey(key);
-    restoreRaw(guid);
-    RegDeleteTreeW(HKEY_LOCAL_MACHINE, backupPath(guid).c_str());
-    return ExitCode::kOk;
+    if (!restored || !restoreRaw(guid))
+        return ExitCode::kRegistryFailed;
+    return RegDeleteTreeW(HKEY_LOCAL_MACHINE, backupPath(guid).c_str()) == ERROR_SUCCESS
+        ? ExitCode::kOk : ExitCode::kRegistryFailed;
 }
 
 // 控えのある録音デバイスの guid を全部集める
-std::vector<std::wstring> backedUp()
+std::optional<std::vector<std::wstring>> backedUp()
 {
     std::vector<std::wstring> guids;
     HKEY key = nullptr;
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, (std::wstring(micrelay::kStateKey) + L"\\Backup").c_str(), 0, KEY_READ, &key) != ERROR_SUCCESS)
+    const auto opened = RegOpenKeyExW(HKEY_LOCAL_MACHINE, (std::wstring(micrelay::kStateKey) + L"\\Backup").c_str(), 0, KEY_READ, &key);
+    if (opened == ERROR_FILE_NOT_FOUND || opened == ERROR_PATH_NOT_FOUND)
         return guids;
+    if (opened != ERROR_SUCCESS)
+        return std::nullopt;
+    LSTATUS status;
     for (DWORD i = 0;; ++i) {
         wchar_t name[256];
         DWORD len = 256;
-        if (RegEnumKeyExW(key, i, name, &len, nullptr, nullptr, nullptr, nullptr) != ERROR_SUCCESS)
+        status = RegEnumKeyExW(key, i, name, &len, nullptr, nullptr, nullptr, nullptr);
+        if (status != ERROR_SUCCESS)
             break;
-        guids.push_back(name);
+        const std::wstring guid(name, len);
+        if (!guid.ends_with(L".pending"))
+            guids.push_back(guid);
     }
     RegCloseKey(key);
-    return guids;
+    return status == ERROR_NO_MORE_ITEMS ? std::make_optional(std::move(guids)) : std::nullopt;
 }
 
 // --- それぞれの命令 ----------------------------------------------------------
@@ -584,7 +644,8 @@ ExitCode attach(const std::wstring& id)
         return ExitCode::kInstallFailed;
     makeLogFolder();
     AudioStopper audio;
-    audio.stop();   // audiodg を止めて DLL のロックを外す（止めている間に書く）
+    if (!audio.stopOrRestore())
+        return ExitCode::kAudioStopFailed;
     const bool installed = placeDll() && registerApo();
     const ExitCode fx = installed ? writeFx(guid) : ExitCode::kInstallFailed;
     const bool restarted = audio.start();
@@ -603,7 +664,8 @@ ExitCode detach(const std::wstring& id)
     if (!keyExists(backupPath(guid)))
         return ExitCode::kNothingToRestore;
     AudioStopper audio;
-    audio.stop();
+    if (!audio.stopOrRestore())
+        return ExitCode::kAudioStopFailed;
     const ExitCode restored = restoreFx(guid);
     const bool restarted = audio.start();
     if (restored != ExitCode::kOk)
@@ -623,12 +685,18 @@ ExitCode switchDevice(const std::wstring& oldId, const std::wstring& newId)
         return ExitCode::kInstallFailed;
     makeLogFolder();
     AudioStopper audio;
-    audio.stop();   // 入れ直しは 1 回
+    if (!audio.stopOrRestore())
+        return ExitCode::kAudioStopFailed;
     const bool installed = placeDll() && registerApo();
     // 古いのは控えがあれば戻す（なければ何もしない）
-    if (installed && keyExists(backupPath(oldGuid)))
-        restoreFx(oldGuid);
-    const ExitCode fx = installed ? writeFx(newGuid) : ExitCode::kInstallFailed;
+    auto fx = installed ? ExitCode::kOk : ExitCode::kInstallFailed;
+    if (fx == ExitCode::kOk && oldGuid != newGuid) {
+        const auto restored = restoreFx(oldGuid);
+        if (restored != ExitCode::kNothingToRestore)
+            fx = restored;
+    }
+    if (fx == ExitCode::kOk)
+        fx = writeFx(newGuid);
     const bool restarted = audio.start();
     if (!installed)
         return ExitCode::kInstallFailed;
@@ -640,9 +708,20 @@ ExitCode switchDevice(const std::wstring& oldId, const std::wstring& newId)
 ExitCode uninstall()
 {
     AudioStopper audio;
-    audio.stop();   // audiodg を止めて DLL のロックを外す
-    for (const auto& guid : backedUp())
-        restoreFx(guid);
+    if (!audio.stopOrRestore())
+        return ExitCode::kAudioStopFailed;
+    const auto backups = backedUp();
+    if (!backups) {
+        audio.start();
+        return ExitCode::kRegistryFailed;
+    }
+    for (const auto& guid : *backups) {
+        const auto restored = restoreFx(guid);
+        if (restored != ExitCode::kOk) {
+            audio.start();
+            return restored;
+        }
+    }
     unregisterApo();
     const std::wstring dll = installedDll();
     if (!micrelay::removeInstalledFiles(dll, installFolder(), installParent())) {

@@ -3378,6 +3378,15 @@ public:
     // 選んだアプリの名前をボタンに出す。二重のときは VST の欄の上に注意の札
     void sync()
     {
+        if (!model_.supportsPcAudio()) {
+            const auto unavailable = ja("PC 音の取り込みには macOS 14.2 以降が必要です");
+            for (auto* control : std::initializer_list<juce::Component*>{&apps_, &eq_, &limiter_, &slots(), &fader(), &mute()})
+                control->setEnabled(false);
+            apps_.setText(ja("取り込み非対応"));
+            apps_.setTooltip(unavailable);
+            shown_ = ja("取り込み非対応");
+            return;
+        }
         const bool direct = model_.okeDirect();
         if (direct != tipDirect_) {
             tipDirect_ = direct;

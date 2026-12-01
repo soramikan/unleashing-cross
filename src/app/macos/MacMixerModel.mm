@@ -2,6 +2,7 @@
 
 #include "MacMixerModel.h"
 #include "../ui/Controls.h"
+#include "../ui/MixerReadouts.h"
 
 #include <time.h>
 
@@ -30,6 +31,17 @@ MacMixerModel::MacMixerModel(juce::File folder, bool sendToObs)
     controller_.onPcSourceLoaded = [this](const auto& source) { restorePcMix(source); };
     controller_.onSongsChanged = [this](bool replaced) { songsChanged(replaced); };
     controller_.mutesToKeep = [this] { return mutesToKeep(); };
+    controller_.onSaveResult = [this](const SaveWriter::Result& result) {
+        if (result.file != folder_.getChildFile("settings.xml"))
+            return;
+        if (result.ok)
+            settingsReadable_ = true;
+        if (result.tag == settingsSubmittedHash_) {
+            if (!result.ok)
+                settingsSubmittedHash_ = 0;
+            settingsError_ = result.ok ? juce::String() : ui::ja("保存できませんでした");
+        }
+    };
     controller_.load(safeLoad_ ? MixerController::LoadMode::Safe : MixerController::LoadMode::Load);
     applySlots();
     for (auto& monitor : params().monitorOn)
@@ -54,7 +66,15 @@ MacMixerModel::~MacMixerModel()
 void MacMixerModel::timerCallback()
 {
     const auto now = juce::Time::getMillisecondCounterHiRes() * 0.001;
+    if (!scanning_.load() && retryMovedAfterScan_.exchange(false))
+        controller_.retryMovedSlots();
     controller_.pump(now);
+    if (bgmStartAfterBreak_ && !params().onBreak.load()) {
+        bgmStartAfterBreak_ = false;
+        if (params().bgmAuto.load() && params().okeMute.load()
+            && params().bgmTransport.load() == BgmPlayer::Stopped)
+            setBgmTransport(BgmPlayer::Playing);
+    }
     padBank_.collect(now);
     updateObsConnection(now);
     if (now >= pcRefreshAt_) {
@@ -339,7 +359,7 @@ juce::String MacMixerModel::extraOutputProblem()
 
 ui::SettingsChoice MacMixerModel::headphoneOutputs()
 {
-    if (deviceName_.isEmpty())
+    if (deviceName_.isEmpty() || !params().phonesHeard.load())
         return {{ui::ja("なし")}, 0};
     return {{deviceName_}, 0};
 }
@@ -348,42 +368,22 @@ ui::SettingsChoice MacMixerModel::headphoneMenu()
 {
     headphoneMenuItems_ = drivers();
     headphoneMenuItems_.insert(0, ui::ja("なし"));
-    return {headphoneMenuItems_, deviceName_.isEmpty() ? 0 : headphoneMenuItems_.indexOf(deviceName_)};
+    return {headphoneMenuItems_, deviceName_.isEmpty() || !params().phonesHeard.load() ? 0 : headphoneMenuItems_.indexOf(deviceName_)};
 }
 
 void MacMixerModel::selectHeadphoneOutput(int index)
 {
-    if (index == 0) {
-        closeDevice();
-        savedDevice_.clear();
-        savedExtra_.clear();
-        saveSettings();
-    }
-    else if (juce::isPositiveAndBelow(index, headphoneMenuItems_.size()))
+    if (!juce::isPositiveAndBelow(index, headphoneMenuItems_.size()) && index != 0)
+        return;
+    params().phonesHeard.store(index != 0);
+    if (index != 0)
         selectDriver(headphoneMenuItems_[index]);
+    saveSettings();
 }
 
 ui::MeterPeaks MacMixerModel::readMeters()
 {
-    auto& mixer = monitor_.mixer();
-    ui::MeterPeaks peaks;
-    for (size_t i = 0; i < peaks.voice.size(); ++i) {
-        peaks.voiceIn[i] = mixer.meterVoiceIn[i].readAndReset();
-        peaks.voice[i] = mixer.meterVoice[i].readAndReset();
-        peaks.voiceRight[i] = mixer.meterVoiceRight[i].readAndReset();
-    }
-    for (size_t i = 0; i < peaks.sendL.size(); ++i) {
-        peaks.sendL[i] = mixer.meterSendL[i].readAndReset();
-        peaks.sendR[i] = mixer.meterSendR[i].readAndReset();
-        peaks.slotIn[i] = mixer.meterSlotIn[i].readAndReset();
-    }
-    peaks.okeL = mixer.meterOkeL.readAndReset();
-    peaks.okeR = mixer.meterOkeR.readAndReset();
-    peaks.bgmL = mixer.meterBgmL.readAndReset();
-    peaks.bgmR = mixer.meterBgmR.readAndReset();
-    peaks.masterL = mixer.meterMasterL.readAndReset();
-    peaks.masterR = mixer.meterMasterR.readAndReset();
-    return peaks;
+    return ui::collectMeterPeaks(engine());
 }
 
 ui::TopInfo MacMixerModel::topInfo()
@@ -612,11 +612,10 @@ void MacMixerModel::audioDeviceIOCallbackWithContext(const float* const* inputs,
             }
             if (feed != MixerEngine::SlotFeed::Input)
                 continue;
-            const int route = liveRoutes_[index];
-            const int channel = route / 2 - 1;
+            const auto route = liveRoutes_[index];
             auto* const* buffer = engine().slotInputBuffer(i);
             for (int side = 0; side < 2; ++side) {
-                if (const auto* source = inputAt(channel < 0 ? -1 : channel + (route % 2) * side))
+                if (const auto* source = inputAt(route.channelForSide(side)))
                     std::copy_n(source, frames, buffer[side]);
                 else
                     std::fill_n(buffer[side], frames, 0.0f);
@@ -625,6 +624,10 @@ void MacMixerModel::audioDeviceIOCallbackWithContext(const float* const* inputs,
     }
     const bool processed = monitor_.process(input, stereoRight != nullptr ? stereoRight : input, left, right, frames, obsSeconds, true);
     if (processed) {
+        if (!params().phonesHeard.load(std::memory_order_relaxed)) {
+            std::fill_n(left, frames, 0.0f);
+            std::fill_n(right, frames, 0.0f);
+        }
         diagnosticInput_.update(input, frames);
         diagnosticOutput_.update(left, frames);
         diagnosticOutput_.update(right, frames);

@@ -19,11 +19,11 @@ class MacProcessTap {
 public:
     static bool supported();
     static std::optional<std::vector<MacAudioProcess>> processes();
-    static std::unique_ptr<MacProcessTap> start(bool exclude, const std::vector<uint32_t>& processObjects,
+    static std::unique_ptr<MacProcessTap> start(const std::vector<uint32_t>& processObjects,
                                                 double mixerRate, int mixerBlock, juce::String& error);
 
     ~MacProcessTap();
-    void pull(float* left, float* right, int frames, double hostSeconds) noexcept;
+    int pull(float* left, float* right, int frames, double hostSeconds) noexcept;
     float peak() const;
 
 private:

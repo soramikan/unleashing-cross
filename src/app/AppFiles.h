@@ -205,8 +205,14 @@ private:
         if (!writeTextFile(temp, job.text))
             return false;
         // 読めた中身だけを控えに残す（読めたかは呼ぶ側が決めて backup を渡す）
-        if (job.backup != juce::File() && job.file.existsAsFile())
-            job.file.copyFileTo(job.backup);
+        if (job.backup != juce::File() && job.file.existsAsFile()) {
+            const auto pending = job.backup.getSiblingFile(job.backup.getFileName() + ".tmp");
+            if (!job.file.copyFileTo(pending) || !replaceFileWith(pending, job.backup)) {
+                pending.deleteFile();
+                temp.deleteFile();
+                return false;
+            }
+        }
         return replaceFileWith(temp, job.file);
     }
 

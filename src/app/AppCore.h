@@ -38,6 +38,7 @@
 #include "KeyHook.h"
 #include "ui/Controls.h"
 #include "ui/MixerModel.h"
+#include "ui/MixerReadouts.h"
 
 namespace unleashing {
 
@@ -283,24 +284,7 @@ public:
 
     ui::MeterPeaks readMeters() override
     {
-        ui::MeterPeaks m;
-        for (size_t s = 0; s < m.voice.size(); ++s) {
-            m.voiceIn[s] = engine_->meterVoiceIn[s].readAndReset();
-            m.voice[s] = engine_->meterVoice[s].readAndReset();
-            m.voiceRight[s] = engine_->meterVoiceRight[s].readAndReset();
-        }
-        for (size_t i = 0; i < m.sendL.size(); ++i) {
-            m.sendL[i] = engine_->meterSendL[i].readAndReset();
-            m.sendR[i] = engine_->meterSendR[i].readAndReset();
-            m.slotIn[i] = engine_->meterSlotIn[i].readAndReset();
-        }
-        m.bgmL = engine_->meterBgmL.readAndReset();
-        m.bgmR = engine_->meterBgmR.readAndReset();
-        m.okeL = engine_->meterOkeL.readAndReset();
-        m.okeR = engine_->meterOkeR.readAndReset();
-        m.masterL = engine_->meterMasterL.readAndReset();
-        m.masterR = engine_->meterMasterR.readAndReset();
-        return m;
+        return ui::collectMeterPeaks(*engine_);
     }
 
     ui::TopInfo topInfo() override
@@ -1775,28 +1759,10 @@ public:
     {
         std::vector<ui::SlotView> out;
         for (const auto& s : controller_.slots(col)) {
-            ui::SlotView v;
-            v.name = s->description.name;
-            v.mono = s->isMonoOnly();
-            v.hasSide = s->hasSideInput();
-            if (v.hasSide)
-                v.keyText = keyName(s->keySource.load());
-            using State = ui::SlotView::State;
-            if (s->status == VstSlot::Status::LoadFailed) {
-                v.state = State::Failed;
-                v.message = ui::ja("読み込めませんでした");
-            } else if (s->status == VstSlot::Status::NotLoaded) {
-                v.state = State::NotLoaded;
-            } else if (s->rateBlocked.load()) {
-                v.state = State::RateBlocked;
-                v.message = ui::ja("このレートでは使えません");
-            } else if (s->isolated.load()) {
-                v.state = State::Isolated;
-                v.message = ui::ja("音の異常で止めました");
-            } else if (!s->on.load()) {
-                v.state = State::Off;
-            }
-            out.push_back(v);
+            auto view = ui::describeSlot(*s);
+            if (view.hasSide)
+                view.keyText = keyName(s->keySource.load());
+            out.push_back(std::move(view));
         }
         return out;
     }
@@ -3914,8 +3880,9 @@ private:
             case micrelay::kCancelled: return ui::ja("許可されなかったので、何も変えていません");
             case micrelay::kEndpointNotFound: return ui::ja("録音デバイスが見つかりません");
             case micrelay::kInstallFailed: return ui::ja("部品を置けませんでした。ウイルス対策ソフトが止めていないか確かめてください");
-            case micrelay::kRegistryFailed: return ui::ja("Windows の設定を書けませんでした。何も変えていません");
+            case micrelay::kRegistryFailed: return ui::ja("Windows の設定を変更できませんでした");
             case micrelay::kNothingToRestore: return ui::ja("元の設定の控えがありません");
+            case micrelay::kAudioStopFailed: return ui::ja("Windows の音声サービスを停止できなかったため、操作を中止しました");
             case micrelay::kAudioRestartFailed: return ui::ja("Windows の音を入れ直せませんでした。PC の音が出ないときは PC を再起動してください");
             case -1: return ui::ja("つなぐ係（UnleashingMicRelay.exe）が見つかりません。zip の中身を全部同じフォルダーに置いてください");
             case -2: return ui::ja("前の操作がまだ終わっていません");

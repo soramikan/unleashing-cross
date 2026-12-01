@@ -14,7 +14,19 @@ juce::File MacMixerModel::dataFolder(const juce::StringArray& args)
 void MacMixerModel::loadSettings()
 {
     language_ = lang::fromWindows();
-    const auto xml = MixerController::readCompleteXml(folder_.getChildFile("settings.xml"), "SETTINGS");
+    const auto file = folder_.getChildFile("settings.xml");
+    settingsLocked_ = file.isDirectory() || !MixerController::fileCanBeOpened(file);
+    auto xml = settingsLocked_ ? nullptr : MixerController::readCompleteXml(file, "SETTINGS");
+    settingsReadable_ = xml != nullptr;
+    if (xml == nullptr) {
+        if (!settingsLocked_ && file.existsAsFile()) {
+            const auto copy = folder_.getNonexistentChildFile("settings.broken", ".xml", false);
+            settingsLocked_ = !file.copyFileTo(copy);
+        }
+        xml = MixerController::readCompleteXml(folder_.getChildFile("settings.backup.xml"), "SETTINGS");
+    }
+    if (settingsLocked_)
+        settingsError_ = ui::ja("保存できませんでした");
     if (xml == nullptr)
         return;
     lang::parse(xml->getStringAttribute(lang::kSettingsAttribute), language_);
@@ -24,6 +36,7 @@ void MacMixerModel::loadSettings()
     savedRight_ = xml->getStringAttribute("rightInput");
     stereoVoice_.store(xml->getBoolAttribute("stereoInput"));
     savedExtra_ = xml->getStringAttribute("extraOutput");
+    params().phonesHeard.store(!xml->getBoolAttribute("phonesNone"));
     requestedRate_ = xml->getDoubleAttribute("rate");
     if (!std::isfinite(requestedRate_) || requestedRate_ < 8000.0 || requestedRate_ > 768000.0)
         requestedRate_ = 0.0;
@@ -60,6 +73,7 @@ void MacMixerModel::saveSettings()
     xml.setAttribute("rightInput", savedRight_);
     xml.setAttribute("stereoInput", stereoVoice_.load());
     xml.setAttribute("extraOutput", savedExtra_);
+    xml.setAttribute("phonesNone", !params().phonesHeard.load());
     xml.setAttribute("rate", requestedRate_);
     xml.setAttribute("scale", scale_);
     xml.setAttribute("alwaysOnTop", alwaysOnTop_);
@@ -73,8 +87,16 @@ void MacMixerModel::saveSettings()
     xml.setAttribute("lastRecording", lastRecording_.getFullPathName());
     for (const auto& path : vstFolders_)
         xml.createNewChildElement("VST_FOLDER")->setAttribute("path", path);
-    settingsError_ = writeTextAtomically(folder_.getChildFile("settings.xml"), xml.toString())
-        ? juce::String() : ui::ja("保存できませんでした");
+    if (settingsLocked_)
+        return;
+    const auto file = folder_.getChildFile("settings.xml");
+    const auto text = xml.toString();
+    const auto hash = text.hashCode64();
+    auto& writer = controller_.saveWriter();
+    if (settingsSubmittedHash_ == hash && (writer.busyWith(file) || file.existsAsFile()))
+        return;
+    writer.submit({file, text, settingsReadable_ ? folder_.getChildFile("settings.backup.xml") : juce::File(), hash});
+    settingsSubmittedHash_ = hash;
 }
 
 bool MacMixerModel::isFolded(int id) { return controller_.isFolded(id); }

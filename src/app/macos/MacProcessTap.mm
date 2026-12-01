@@ -5,6 +5,7 @@
 #import <Foundation/Foundation.h>
 
 #include "MacProcessTap.h"
+#include "../Lang.h"
 #include "../../core/PcInput.h"
 
 #include <array>
@@ -257,7 +258,7 @@ std::optional<std::vector<MacAudioProcess>> MacProcessTap::processes()
     }
 }
 
-std::unique_ptr<MacProcessTap> MacProcessTap::start(bool exclude, const std::vector<uint32_t>& processObjects,
+std::unique_ptr<MacProcessTap> MacProcessTap::start(const std::vector<uint32_t>& processObjects,
                                                     double mixerRate, int mixerBlock, juce::String& error)
 {
     error.clear();
@@ -268,24 +269,19 @@ std::unique_ptr<MacProcessTap> MacProcessTap::start(bool exclude, const std::vec
                 return {};
             };
             if (!validRate(mixerRate) || mixerBlock <= 0 || mixerBlock > 32768 || processObjects.empty())
-                return fail("Invalid system audio route");
+                return fail(lang::tr("PC 音の経路が無効です"));
             const auto self = currentProcessObject();
             const bool containsSelf = self != kAudioObjectUnknown
                 && std::find(processObjects.begin(), processObjects.end(), self) != processObjects.end();
-            if (exclude && self == kAudioObjectUnknown)
-                return fail("Could not identify the mixer audio process");
-            if (!exclude && containsSelf)
-                return fail("The mixer cannot capture itself");
-            auto* ids = [NSMutableArray<NSNumber*> arrayWithCapacity:processObjects.size() + 1];
+            if (containsSelf)
+                return fail(lang::tr("ミキサー自身の音は取り込めません"));
+            auto* ids = [NSMutableArray<NSNumber*> arrayWithCapacity:processObjects.size()];
             for (const auto object : processObjects)
                 if (object != kAudioObjectUnknown)
                     [ids addObject:@(object)];
-            if (exclude && !containsSelf)
-                [ids addObject:@(self)];
             if (ids.count == 0)
-                return fail("No audio processes selected");
-            auto* description = exclude ? [[CATapDescription alloc] initStereoGlobalTapButExcludeProcesses:ids]
-                                        : [[CATapDescription alloc] initStereoMixdownOfProcesses:ids];
+                return fail(lang::tr("取り込む音声プロセスが選ばれていません"));
+            auto* description = [[CATapDescription alloc] initStereoMixdownOfProcesses:ids];
 #if !__has_feature(objc_arc)
             [description autorelease];
 #endif
@@ -297,11 +293,11 @@ std::unique_ptr<MacProcessTap> MacProcessTap::start(bool exclude, const std::vec
             auto& state = *capture->state_;
             auto status = AudioHardwareCreateProcessTap(description, &state.tap);
             if (status != noErr)
-                return fail("Core Audio tap creation failed", status);
+                return fail(lang::tr("Core Audio のタップを作れませんでした"), status);
             const auto format = readProperty<AudioStreamBasicDescription>(state.tap, kAudioTapPropertyFormat);
             const auto uid = readStringProperty(state.tap, kAudioTapPropertyUID);
             if (!format || !supportedStereoFormat(*format) || uid.isEmpty())
-                return fail("Unsupported Core Audio tap format");
+                return fail(lang::tr("Core Audio タップの形式に対応していません"));
             NSDictionary* settings = @{
                 @kAudioAggregateDeviceNameKey: @"Unleashing Cross Capture",
                 @kAudioAggregateDeviceUIDKey: NSUUID.UUID.UUIDString,
@@ -313,33 +309,34 @@ std::unique_ptr<MacProcessTap> MacProcessTap::start(bool exclude, const std::vec
             };
             status = AudioHardwareCreateAggregateDevice((__bridge CFDictionaryRef)settings, &state.aggregate);
             if (status != noErr)
-                return fail("Core Audio capture device creation failed", status);
+                return fail(lang::tr("Core Audio の取り込みデバイスを作れませんでした"), status);
             state.mixerBlock = mixerBlock;
             state.input.prepare(format->mSampleRate, mixerRate, mixerBlock);
             status = AudioDeviceCreateIOProcID(state.aggregate, State::receive, &state, &state.proc);
             if (status != noErr)
-                return fail("Core Audio capture callback creation failed", status);
+                return fail(lang::tr("Core Audio の取り込みコールバックを作れませんでした"), status);
             status = AudioDeviceStart(state.aggregate, state.proc);
             if (status != noErr)
-                return fail("Core Audio capture start failed", status);
+                return fail(lang::tr("Core Audio で取り込みを開始できませんでした"), status);
             state.started = true;
             return capture;
         }
     }
-    error = "System audio capture requires macOS 14.2 or later";
+    error = lang::tr("PC 音の取り込みには macOS 14.2 以降が必要です");
     return {};
 }
 
-void MacProcessTap::pull(float* left, float* right, int frames, double hostSeconds) noexcept
+int MacProcessTap::pull(float* left, float* right, int frames, double hostSeconds) noexcept
 {
     if (frames <= 0)
-        return;
+        return 0;
     if (frames <= state_->mixerBlock) {
         state_->input.pull(left, right, frames, hostSeconds);
-        return;
+        return state_->input.bufferedOutputSamples();
     }
     std::fill_n(left, frames, 0.0f);
     std::fill_n(right, frames, 0.0f);
+    return 0;
 }
 
 float MacProcessTap::peak() const

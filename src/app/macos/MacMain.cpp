@@ -68,7 +68,11 @@ public:
         const auto folder = MacMixerModel::dataFolder(args);
         lang::setCurrent(lang::chooseAtStart(args, folder));
         ui::loadImportedSkins(folder.getChildFile("skins"));
-        model_ = std::make_shared<MacMixerModel>(folder, true);
+        model_ = std::make_shared<MacMixerModel>(folder, MacMixerModel::sendToObs(args));
+        lang::Lang overrideLanguage;
+        const int languageAt = args.indexOf("--lang");
+        if (languageAt < 0 || !lang::parse(args[languageAt + 1], overrideLanguage))
+            lang::setCurrent(static_cast<lang::Lang>(model_->languageChoice()));
         ui::applySkin(model_->skin());
         look_.applyColours();
         juce::LookAndFeel::setDefaultLookAndFeel(&look_);

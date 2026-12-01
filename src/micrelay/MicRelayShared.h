@@ -61,6 +61,7 @@ enum ExitCode : int {
     kAudioRestartFailed = 6,  // Windows Audio を入れ直せない（値は書けている）
     kNothingToRestore = 7,    // 外そうとしたが控えがない
     kCancelled = 8,           // ダイアログで「いいえ」
+    kAudioStopFailed = 9,
 };
 
 } // namespace micrelay

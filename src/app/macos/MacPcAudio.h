@@ -18,8 +18,8 @@ public:
     };
 
     static constexpr int desktop = -1;
+    static constexpr int meterOnly = -2;
     struct Route {
-        bool exclude = false;
         std::vector<uint32_t> processes;
         int destination = desktop;
         std::shared_ptr<Level> level;
@@ -31,6 +31,7 @@ public:
         int block = 0;
         std::vector<Route> routes;
         bool operator==(const Plan&) const = default;
+        bool keeps(const Route&) const;
     };
 
     struct App {

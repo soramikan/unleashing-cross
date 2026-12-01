@@ -1,7 +1,9 @@
 #include "../src/app/macos/MacMixerModel.h"
+#include "../src/app/ui/DemoModel.h"
 #include "../src/app/ui/MainComponent.h"
 
 #include <cstdio>
+#include <sys/stat.h>
 
 namespace unleashing {
 
@@ -65,6 +67,11 @@ struct MacMixerTest {
     bool padReady() const { return model.padBank_.idle(); }
     bool songReady() const { return model.bgmReader_.songStatus(0) == BgmReader::Status::Ready; }
     bool recording() const { return model.tape_.recordingStarted(); }
+    static SaveWriter& saveWriter(MacMixerModel& model) { return model.controller_.saveWriter(); }
+    void setRecordingFreeSpace(std::function<juce::int64(const juce::File&)> bytes)
+    {
+        model.tape_.freeBytesForTest = std::move(bytes);
+    }
     juce::AudioPluginInstance* voiceEffect() const
     {
         const auto& slots = model.controller_.slots(Column::Voice);
@@ -218,6 +225,41 @@ void testHostedEffect(const juce::File& app, const juce::File& folder,
                "restored audio matches the saved setting after restart");
         audio.stop();
     }
+    if (format == "VST") {
+        const auto data = folder.getChildFile("moved-effect");
+        const juce::File source(identifier);
+        const auto oldDir = folder.getChildFile("old-location");
+        const auto newDir = folder.getChildFile("new-location");
+        const auto oldPath = oldDir.getChildFile(source.getFileName());
+        const auto newPath = newDir.getChildFile(source.getFileName());
+        const bool copied = oldDir.createDirectory().wasOk() && newDir.createDirectory().wasOk()
+            && source.copyDirectoryTo(oldPath);
+        verify(copied, "fixture copied to the old scan location");
+        if (!copied)
+            return;
+        {
+            auto model = std::make_shared<MacMixerModel>(data);
+            auto oldDescription = description;
+            oldDescription.fileOrIdentifier = oldPath.getFullPathName();
+            model->addPlugin(Column::Voice, oldDescription);
+            verify(model->slots(Column::Voice).size() == 1
+                   && model->slots(Column::Voice).front().state == ui::SlotView::State::Normal,
+                   "session saved with the original VST2 path");
+        }
+        const bool moved = oldPath.moveFileTo(newPath);
+        verify(moved, "fixture moved to a different scan location");
+        if (!moved)
+            return;
+        auto model = std::make_shared<MacMixerModel>(data);
+        const auto initial = model->slots(Column::Voice);
+        verify(initial.size() == 1 && initial.front().state == ui::SlotView::State::Failed,
+               "session initially reports the missing VST2");
+        model->addVstFolder(newDir);
+        verify(waitFor([&] {
+            const auto slots = model->slots(Column::Voice);
+            return slots.size() == 1 && slots.front().state == ui::SlotView::State::Normal;
+        }, 15000), "scan reconnects the moved VST2 without reopening the session");
+    }
 }
 
 } // namespace
@@ -246,6 +288,10 @@ int main(int argc, char** argv)
     check(decodeAac(tone, folder.getChildFile("tone.m4a"), "m4af"), "CoreAudio decodes AAC-LC in M4A");
     check(decodeAac(tone, folder.getChildFile("tone.aac"), "adts"), "CoreAudio decodes ADTS AAC-LC");
 
+    check(MacMixerModel::sendToObs({}) && !MacMixerModel::sendToObs({"--data", "/tmp/test"})
+          && MacMixerModel::sendToObs({"--data", "/tmp/test", "--obs"}),
+          "diagnostic instances require explicit OBS opt-in");
+
     {
         const auto ipc = folder.getChildFile("obs-ipc");
         const auto config = folder.getChildFile("obs-mixer");
@@ -259,6 +305,10 @@ int main(int argc, char** argv)
         if (isolated) {
             MacObsMapping reader;
             check(!reader.openReader(), "OBS can start before the mixer creates shared memory");
+            {
+                auto diagnostic = std::make_shared<MacMixerModel>(config, MacMixerModel::sendToObs({"--data", config.getFullPathName()}));
+                check(!reader.openReader(), "diagnostic instance leaves the OBS mapping unused");
+            }
             uint64_t previousFrame = 0, previousGeneration = 0;
             {
                 auto model = std::make_shared<MacMixerModel>(config, true);
@@ -284,6 +334,19 @@ int main(int argc, char** argv)
                     };
                     const auto level = peak(previousFrame - 1024, previousFrame);
                     check(level > 0.04f, "master audio reaches OBS PCM");
+                    model->params().monitorOn[MasterOut].store(true);
+                    model->selectHeadphoneOutput(0);
+                    model->recorderRecord();
+                    const bool recording = waitFor([&] { return audio.recording(); });
+                    audio.runFor(0.12);
+                    model->recorderStop();
+                    const auto end = shared->header.writeFrame.load();
+                    check(model->phonesNone() && audio.peak(0) == 0.0f && end > previousFrame
+                          && peak(end - 1024, end) > 0.04f,
+                          "headphones off silences playback and OBS keeps receiving microphone audio");
+                    check(recording && waitFor([&] {
+                        return model->recorder().state == ui::RecorderView::Stopped && model->recorder().length > 0.0;
+                    }), "headphones off keeps the master recorder running");
                     model->params().masterMute.store(true);
                     audio.settled(0.1f);
                     previousFrame = shared->header.writeFrame.load();
@@ -326,28 +389,66 @@ int main(int argc, char** argv)
         const auto plan = [&](bool desktop, bool only) {
             return Capture::plan(48000.0, 128, desktop, only, self, apps).routes;
         };
-        check(plan(true, false) == std::vector<Capture::Route>{{true, self, Capture::desktop, {}}},
-              "whole system uses one tap excluding the mixer");
+        check(plan(true, false) == std::vector<Capture::Route>{{{10, 11, 20}, Capture::desktop, {}}},
+              "desktop tap admits only identified non-mixer processes");
+        const auto withoutPanel = Capture::plan(48000.0, 128, true, false, self, apps);
+        apps[0].metering = true;
+        const auto withPanel = Capture::plan(48000.0, 128, true, false, self, apps);
+        check(withoutPanel != withPanel && withPanel.keeps(withoutPanel.routes.front())
+              && !withoutPanel.keeps(withPanel.routes.front()) && withPanel.routes.front() == Capture::Route{{10, 11}, Capture::meterOnly, first},
+              "opening the app panel adds a meter without changing the audible graph");
+        apps[0].metering = false;
         first->gain.store(0.5f);
         check(plan(true, false) == std::vector<Capture::Route>{
-                  {false, {10, 11}, Capture::desktop, first}, {true, {1, 2, 10, 11}, Capture::desktop, {}}},
-              "custom app gain takes the whole app group out of the global tap");
-        check(plan(true, true) == std::vector<Capture::Route>{{false, {10, 11}, Capture::desktop, first}},
+                  {{10, 11}, Capture::desktop, first}, {{20}, Capture::desktop, {}}},
+              "custom app gain separates the app from the desktop tap");
+        check(plan(true, true) == std::vector<Capture::Route>{{{10, 11}, Capture::desktop, first}},
               "only checked apps enter the PC mix");
         first->gain.store(0.0f);
-        check(plan(true, false) == std::vector<Capture::Route>{{true, {1, 2, 10, 11}, Capture::desktop, {}}},
-              "muted app stays excluded from whole-system audio");
+        check(plan(true, false) == std::vector<Capture::Route>{{{20}, Capture::desktop, {}}},
+              "muted app stays excluded from desktop audio");
+        apps[0].processes = {21, 22};
+        check(plan(true, false) == std::vector<Capture::Route>{{{20}, Capture::desktop, {}}},
+              "a restarted app still stays out of the desktop tap");
         apps[0].slot = 3;
         check(plan(true, false) == std::vector<Capture::Route>{
-                  {false, {10, 11}, 3, first}, {true, {1, 2, 10, 11}, Capture::desktop, {}}},
+                  {{21, 22}, 3, first}, {{20}, Capture::desktop, {}}},
               "dedicated app track is removed from the desktop mix");
-        check(plan(false, true) == std::vector<Capture::Route>{{false, {10, 11}, 3, first}},
+        const auto previouslyLive = Capture::plan(48000.0, 128, true, false, self, apps);
+        apps[0].processes = {23};
+        const auto afterRestart = Capture::plan(48000.0, 128, true, false, self, apps);
+        check(!afterRestart.keeps(previouslyLive.routes.front()) && afterRestart.keeps(previouslyLive.routes.back()),
+              "replacing one app allows the unaffected desktop tap to keep playing");
+        check(plan(false, true) == std::vector<Capture::Route>{{{23}, 3, first}},
               "desktop capture off leaves dedicated app track running");
         check(Capture::plan(48000.0, 128, true, false, {}, apps).routes.empty(),
               "no taps start if the mixer cannot identify itself");
     }
 
+    {
+        struct UnsupportedCaptureModel final : ui::DemoModel {
+            UnsupportedCaptureModel() : ui::DemoModel(false) {}
+            bool supportsPcAudio() const override { return false; }
+        };
+        auto model = std::make_unique<UnsupportedCaptureModel>();
+        ui::AppStrip strip(*model, 0);
+        check(!strip.apps().isEnabled() && !strip.slots().isEnabled() && strip.isEnabled(),
+              "unsupported app track keeps its strip and disables audio controls");
+    }
+
     if (MacProcessTap::supported()) {
+        const auto originalLanguage = lang::current();
+        const std::array expected{
+            "PC 音の経路が無効です", "Invalid system audio route", "시스템 오디오 경로가 잘못되었습니다"
+        };
+        for (size_t i = 0; i < expected.size(); ++i) {
+            lang::setCurrent(static_cast<lang::Lang>(i));
+            juce::String error;
+            check(!MacProcessTap::start({}, 48000.0, 128, error) && error == juce::String::fromUTF8(expected[i]),
+                  "system audio error is translated");
+        }
+        lang::setCurrent(originalLanguage);
+
         const auto settings = folder.getChildFile("pc-mix");
         const auto key = "mac.bundle.example.player";
         check(settings.createDirectory().wasOk() &&
@@ -455,7 +556,17 @@ int main(int argc, char** argv)
         check(audio.settled() > 0.01f, "pad reaches master monitor");
         model->togglePad(sends[2].index, 0);
         audio.settled();
+        if (MacProcessTap::supported()) {
+            model->params().bgmAuto.store(true);
+            model->params().okeMute.store(true);
+        }
         model->setSong(0, tone.getFullPathName());
+        if (MacProcessTap::supported()) {
+            check(model->params().bgmTransport.load() == BgmPlayer::Playing,
+                  "first song starts when PC audio is already muted and autoplay is enabled");
+            model->params().bgmAuto.store(false);
+            model->params().okeMute.store(false);
+        }
         check(waitFor([&] { return audio.songReady(); }), "BGM WAV decoded");
         model->setBgmTransport(BgmPlayer::Playing);
         audio.runFor(0.2);
@@ -471,7 +582,9 @@ int main(int argc, char** argv)
         model->recorderSave(target);
         check(waitFor([&] { return model->recorder().saved; }), "WAV save completes");
         juce::WavAudioFormat wav;
-        std::unique_ptr<juce::AudioFormatReader> recorded(wav.createReaderFor(target.createInputStream().release(), true));
+        auto recordedStream = target.createInputStream();
+        std::unique_ptr<juce::AudioFormatReader> recorded(recordedStream != nullptr
+            ? wav.createReaderFor(recordedStream.release(), true) : nullptr);
         juce::AudioBuffer<float> captured(2, 8192);
         const bool decoded = recorded != nullptr && recorded->numChannels == 2 && recorded->sampleRate == 48000.0
             && recorded->lengthInSamples >= 8192 && recorded->read(&captured, 0, 8192, 0, true, true);
@@ -484,6 +597,23 @@ int main(int argc, char** argv)
         audio.runFor(0.12, 0.0f);
         check(model->recorder().state == ui::RecorderView::Playing && audio.peak(0) > 0.01f,
               "recorded tape plays through the monitor");
+        model->recorderStop();
+
+        const auto oldTape = model->recorder();
+        const auto blockedFolder = folder.getChildFile("blocked-recording");
+        check(blockedFolder.getChildFile("unleashing-tape.wav").createDirectory().wasOk(),
+              "directory occupies new tape filename");
+        model->setRecordingFolder(blockedFolder);
+        model->recorderRecord();
+        check(waitFor([&] {
+            const auto tape = model->recorder();
+            return tape.state == ui::RecorderView::Stopped && tape.length == oldTape.length && tape.saved;
+        }), "failed restart keeps the previous tape and its saved status");
+        model->recorderSeek(-5.0);
+        model->recorderPlay();
+        audio.runFor(0.12, 0.0f);
+        check(model->recorder().state == ui::RecorderView::Playing && audio.peak(0) > 0.01f,
+              "previous PCM still plays after a failed restart");
         model->recorderStop();
 
         model->setLanguageChoice(static_cast<int>(lang::Lang::Ko));
@@ -538,12 +668,86 @@ int main(int argc, char** argv)
             check(model->slots(Column::Voice).size() == 1 &&
                   model->slots(Column::Voice).front().state == ui::SlotView::State::Normal, "VST3 restored from session");
     }
+    {
+        const auto data = folder.getChildFile("settings-recovery");
+        const auto settings = data.getChildFile("settings.xml");
+        const auto backup = data.getChildFile("settings.backup.xml");
+        const juce::String broken = "<SETTINGS scale=\"0.9\"><VST_FOLDER";
+        {
+            auto model = std::make_shared<MacMixerModel>(data);
+            auto& writer = MacMixerTest::saveWriter(*model);
+            writer.setDelayForTest(1000);
+            model->setDisplayScale(0.75);
+            check(writer.busyWith(settings) && !settings.existsAsFile(),
+                  "settings setter returns while the disk write is pending");
+            writer.setDelayForTest(0);
+        }
+        {
+            auto model = std::make_shared<MacMixerModel>(data);
+            model->setDisplayScale(1.25);
+        }
+        check(backup.loadFileAsString().contains("scale=\"0.75\"") && settings.replaceWithText(broken),
+              "settings save keeps the previous readable version");
+        {
+            auto model = std::make_shared<MacMixerModel>(data);
+            check(model->displayScale() == 0.75, "settings recover from a truncated XML file");
+            model->setDisplayScale(1.0);
+        }
+        check(data.getChildFile("settings.broken.xml").loadFileAsString() == broken
+              && backup.loadFileAsString().contains("scale=\"0.75\""),
+              "saving recovered settings preserves the broken file and the valid backup");
+    }
+    {
+        const auto data = folder.getChildFile("settings-backup-failure");
+        const auto settings = data.getChildFile("settings.xml");
+        check(data.getChildFile("settings.backup.xml").createDirectory().wasOk()
+              && settings.replaceWithText("<SETTINGS scale=\"0.75\"/>"), "backup path is occupied");
+        {
+            auto model = std::make_shared<MacMixerModel>(data);
+            model->setDisplayScale(1.25);
+            check(waitFor([&] { return model->topInfo().problem == lang::tr("保存できませんでした"); }),
+                  "failed generation backup reports a settings save failure");
+        }
+        check(settings.loadFileAsString().contains("scale=\"0.75\""),
+              "failed generation backup leaves the readable settings untouched");
+    }
     if (argc >= 2) {
         const juce::File app(juce::String::fromUTF8(argv[1]));
         testHostedEffect(app, folder.getChildFile("au"), "AudioUnit", "AudioUnit:Effects/aufx,lpas,appl", check);
         const auto vst2 = juce::SystemStats::getEnvironmentVariable("UNL_TEST_VST2", {});
         if (vst2.isNotEmpty())
             testHostedEffect(app, folder.getChildFile("vst2"), "VST", vst2, check);
+    }
+    if (const auto volume = juce::SystemStats::getEnvironmentVariable("UNL_TEST_RECORDING_VOLUME", {}); volume.isNotEmpty()) {
+        const juce::File mount(volume);
+        struct stat homeStat{}, mountStat{};
+        const bool separateVolume = stat(folder.getFullPathName().toRawUTF8(), &homeStat) == 0
+            && stat(mount.getFullPathName().toRawUTF8(), &mountStat) == 0 && homeStat.st_dev != mountStat.st_dev;
+        check(separateVolume, "second recording volume is a distinct filesystem");
+        if (separateVolume) {
+            const auto destination = mount.getNonexistentChildFile("unleashing-tape-test", {}, false);
+            auto model = std::make_shared<MacMixerModel>(folder.getChildFile("different-volume"));
+            MacMixerTest audio(*model);
+            audio.setRecordingFreeSpace([destination](const juce::File& path) {
+                return path.isAChildOf(destination) ? TapeMachine::kMinFreeBytes - 1 : 2 * TapeMachine::kMinFreeBytes;
+            });
+            model->recorderRecord();
+            check(waitFor([&] { return audio.recording(); }), "record a tape on the first volume");
+            audio.runFor(0.12);
+            model->recorderStop();
+            check(waitFor([&] { return model->recorder().state == ui::RecorderView::Stopped; }),
+                  "stop the tape on the first volume");
+            const auto previous = model->recorder();
+            model->setRecordingFolder(destination);
+            model->recorderRecord();
+            check(waitFor([&] {
+                const auto tape = model->recorder();
+                return tape.state == ui::RecorderView::Stopped && tape.problem.isNotEmpty()
+                    && tape.length == previous.length && !destination.getChildFile("unleashing-tape.wav").exists();
+            }), "disk space on the old volume cannot start a new tape on a low-space volume");
+            audio.stop();
+            destination.deleteRecursively();
+        }
     }
     folder.deleteRecursively();
     std::printf("%d checks, %d failures\n", checks, failures);

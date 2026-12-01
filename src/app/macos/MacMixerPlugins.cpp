@@ -1,4 +1,5 @@
 #include "MacMixerModel.h"
+#include "../ui/MixerReadouts.h"
 
 namespace unleashing {
 
@@ -37,28 +38,10 @@ std::vector<ui::SlotView> MacMixerModel::slots(Column col)
     const auto& source = controller_.slots(col);
     for (size_t i = 0; i < source.size(); ++i) {
         const auto& slot = source[i];
-        ui::SlotView view;
-        view.name = slot->description.name;
-        view.mono = slot->isMonoOnly();
-        view.hasSide = slot->hasSideInput();
+        auto view = ui::describeSlot(*slot, slot->failReason);
         if (view.hasSide) {
             const auto keys = slotKeys(col, static_cast<int>(i));
             view.keyText = keys.items[keys.selected];
-        }
-        using State = ui::SlotView::State;
-        if (slot->status == VstSlot::Status::LoadFailed) {
-            view.state = State::Failed;
-            view.message = slot->failReason.isNotEmpty() ? slot->failReason : ui::ja("読み込めませんでした");
-        } else if (slot->status == VstSlot::Status::NotLoaded) {
-            view.state = State::NotLoaded;
-        } else if (slot->rateBlocked.load()) {
-            view.state = State::RateBlocked;
-            view.message = ui::ja("このレートでは使えません");
-        } else if (slot->isolated.load()) {
-            view.state = State::Isolated;
-            view.message = ui::ja("音の異常で止めました");
-        } else if (!slot->on.load()) {
-            view.state = State::Off;
         }
         result.push_back(std::move(view));
     }
@@ -247,6 +230,8 @@ void MacMixerModel::startScan(bool refresh)
                 scanTotal_.store(total);
             }, &cancelScan_);
         catalog_.save(folder_.getChildFile("plugins.xml"));
+        if (!cancelScan_.load())
+            retryMovedAfterScan_.store(true);
         scanning_.store(false);
     });
 }
@@ -266,6 +251,7 @@ void MacMixerModel::rescanOne(const juce::String& path)
         if (!cancelScan_.load()) {
             catalog_.put(e);
             catalog_.save(folder_.getChildFile("plugins.xml"));
+            retryMovedAfterScan_.store(true);
         }
         scanning_.store(false);
     });

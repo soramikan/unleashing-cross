@@ -522,6 +522,7 @@ public:
     int slotSourceNow(int i) const { return slotSerialNow_[idx(i)]; }   // 音のスレッドから。入力の列の受け取り先の番号。この番号が変わったら新しい先へ替える
     // 音のスレッドから。左右別のときの右の声の入力。切り替えは処理の中で決まるので、前もって渡す（0.31・B4）
     void setSplitRightInput(const float* right) { splitRightIn_ = right; }
+    void setExternalAppBufferSamples(int slot, int samples) { externalAppBufferSamples_[idx(slot)] = samples; }
     // 音のスレッドから。受け口が音切れで増やした分の入力の遅れ（0.31・B6）
     void setInputLatencyExtra(int samples) { inputExtra_ = samples; }
     int inputLatencyNow() const { return cfg_.inputLatency + inputExtra_; }
@@ -1619,8 +1620,10 @@ private:
     int appA(int i) const
     {
         const int e = columnLatency(sendColumn(i)) + stripLimiterLatency(stripFxOfSlot(i));
+        const int external = externalAppBufferSamples_[idx(i)];
+        const int buffered = external >= 0 ? external : appIn_[idx(i)]->bufferedOutputSamples();
         return params.appDirectLatency.load(std::memory_order_relaxed) + params.pcTrim.load(std::memory_order_relaxed) + inputLatencyNow() + kInputSide() + alignedVoiceLatency() - e -
-               appIn_[idx(i)]->bufferedOutputSamples() - params.appDrift[idx(i)].load(std::memory_order_relaxed);
+               buffered - params.appDrift[idx(i)].load(std::memory_order_relaxed);
     }
 
     // 別の入力を声の位置からずらす量（仕様書 2.142）。ずれ調整と、Windows の入力デバイスなら「声が届くまで（Li ＋ K/2）」と
@@ -2147,6 +2150,11 @@ private:
     std::array<BuiltInEq, kMaxSends> padEq_;
     std::array<GainRamp, kMonitorPointCount> gMonitor_;
     PcInput pcInput_;
+    std::array<int, kMaxSends> externalAppBufferSamples_ = [] {
+        std::array<int, kMaxSends> samples;
+        samples.fill(-1);
+        return samples;
+    }();
     std::array<std::unique_ptr<PcInput>, kMaxSends> appIn_;   // アプリの列の受け口（仕様書 2.114）。大きいので外に置く
     // 別の入力の Windows の入力デバイスの受け口（仕様書 2.142）。アプリの列の受け口とは分ける。
     // 同じ置き場でアプリの列から別の入力へ替えると、絞っている間は両方の受け取りが動いているため
