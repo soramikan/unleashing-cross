@@ -95,10 +95,8 @@ public:
         monitor_.recorder().onRecord = [this] { requestRecord(); };
         monitor_.recorder().onDiscard = [this] { requestDiscard(); };
         monitor_.recorder().onSave = [this] { showRecordingSaver(); };
-        if (model_.microphoneAndMonitorOnly()) {
-            disableControl(addSend_);
-            disableControl(saveBar_);
-        }
+        if (model_.audioBackend().isNotEmpty())
+            addSend_.allowApp = false;
         setSize(kMinWidth, kHeight);
         syncStructure(true);
         lastTick_ = juce::Time::getMillisecondCounterHiRes();
@@ -236,6 +234,9 @@ public:
     void showSettings()
     {
         auto panel = std::make_unique<SettingsPanel>(model_, getLocalBounds());
+        if (model_.audioBackend().isNotEmpty())
+            panel->licensesFolder = juce::File::getSpecialLocation(juce::File::currentExecutableFile)
+                .getParentDirectory().getSiblingFile("Resources").getChildFile("licenses");
         panel->onSkinChanged = [this] { skinApplied(); };
         panel->onDetails = [this] {
             juce::Component::SafePointer<MainComponent> self(this);
@@ -251,14 +252,11 @@ public:
     // スキンのファイルを窓のどこへ落としても読み込む（仕様書 2.69）。効果音や BGM の行に落としても音としては読まない
     bool isInterestedInFileDrag(const juce::StringArray& files) override
     {
-        return !model_.microphoneAndMonitorOnly()
-            && std::any_of(files.begin(), files.end(), [](const juce::String& f) { return isSkinFileName(f); });
+        return std::any_of(files.begin(), files.end(), [](const juce::String& f) { return isSkinFileName(f); });
     }
 
     void filesDropped(const juce::StringArray& files, int, int) override
     {
-        if (model_.microphoneAndMonitorOnly())
-            return;
         for (const auto& f : files)
             if (isSkinFileName(f)) {
                 importDroppedSkin(juce::File(f), false);

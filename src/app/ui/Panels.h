@@ -731,7 +731,7 @@ public:
 
     void mouseUp(const juce::MouseEvent& e) override
     {
-        if (e.mouseWasClicked() && getLocalBounds().contains(e.getPosition())) {
+        if (isEnabled() && e.mouseWasClicked() && getLocalBounds().contains(e.getPosition())) {
             state_.store(!state_.load(std::memory_order_relaxed), std::memory_order_relaxed);
             repaint();
         }
@@ -1266,11 +1266,8 @@ public:
         limiter_.setHelp(help::limiter());
         fader_.setHelp(ja("マイクの音量（配信に流す分）"));
         input_.setTooltip(inputTip(false));
-        if (model_.microphoneAndMonitorOnly()) {
+        if (model_.audioBackend().isNotEmpty())
             input_.setTooltip(ja("マイクの入力チャンネルを選びます"));
-            for (auto* c : std::initializer_list<juce::Component*>{&swatch_, &slots_, &reverb_, &limiter_})
-                disableControl(*c);
-        }
         pan_.onChange = [this] { model_.changed(); repaint(); };
         fold_.onClick = [this] {
             model_.setFolded(foldIdOfVoice(strip_), !model_.isFolded(foldIdOfVoice(strip_)));
@@ -2309,6 +2306,8 @@ public:
     TargetRow(MixerModel& model, int slot) : model_(model), slot_(slot), box_(10.5f, 5.0f)
     {
         addAndMakeVisible(box_);
+        if (model_.audioBackend().isNotEmpty())
+            disableControl(box_);
         box_.items = [this] { return model_.slotTargets(slot_).items; };
         box_.onSelect = [this](int i) {
             model_.selectSlotTarget(slot_, i);
@@ -3036,6 +3035,7 @@ public:
 
     std::function<void(int kind)> onChoose;
     std::function<bool()> hasJukebox;
+    bool allowApp = true;
 
     void paint(juce::Graphics& g) override
     {
@@ -3057,14 +3057,14 @@ public:
     }
 
     // 試験でも使う。番号は種類 + 1
-    static juce::PopupMenu buildMenu(bool jukeboxExists)
+    static juce::PopupMenu buildMenu(bool jukeboxExists, bool allowApp = true)
     {
         juce::PopupMenu menu;
         menu.addItem(SlotSend + 1, ja("センド"));
         menu.addItem(SlotInput + 1, ja("別の入力"));   // 仕様書 2.80
         menu.addItem(SlotPad + 1, ja("効果音"));   // 2.88。前は「ポン出し」
         menu.addItem(SlotJukebox + 1, "BGM", !jukeboxExists);   // 1 本だけ（仕様書 5.7）。v0.29 までは「ジュークボックス」（2.48）
-        menu.addItem(SlotApp + 1, ja("アプリ"));   // 仕様書 2.114
+        menu.addItem(SlotApp + 1, ja("アプリ"), allowApp);   // 仕様書 2.114
         return menu;
     }
 
@@ -3073,7 +3073,7 @@ public:
         if (!e.mouseWasClicked() || !getLocalBounds().contains(e.getPosition()))
             return;
         juce::Component::SafePointer<AddSendButton> self(this);
-        buildMenu(hasJukebox && hasJukebox()).showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this), [self](int chosen) {
+        buildMenu(hasJukebox && hasJukebox(), allowApp).showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this), [self](int chosen) {
             if (self != nullptr && chosen > 0 && self->onChoose)
                 self->onChoose(chosen - 1);
         });
@@ -3135,7 +3135,7 @@ public:
                 drawDashedBox(g, r, 8.0f, colour::addEdge);
             g.setColour(colour::addText);
             g.setFont(uiFont(13.0f, true));
-            fitFittedText(g, ja("＋ OBS 以外の出力を増やす"), r.reduced(6.0f, 0.0f).toNearestInt(), juce::Justification::centred, 1, 0.8f);
+            fitFittedText(g, model_.audioBackend().isEmpty() ? ja("＋ OBS 以外の出力を増やす") : ja("出力を増やす"), r.reduced(6.0f, 0.0f).toNearestInt(), juce::Justification::centred, 1, 0.8f);
             return;
         }
         drawWhiteBox(g, r, 8.0f);
@@ -3154,7 +3154,7 @@ public:
     {
         const auto outputs = model_.extraOutputs();
         juce::PopupMenu menu;
-        menu.addSectionHeader(ja("OBS と同時に出す先"));
+        menu.addSectionHeader(model_.audioBackend().isEmpty() ? ja("OBS と同時に出す先") : ja("出力する場所"));
         for (int i = 0; i < outputs.items.size(); ++i)
             menu.addItem(kFirstOutput + i, outputs.items[i], true, i == outputs.selected);
         const auto mics = model_.micOutputs();
@@ -3590,10 +3590,9 @@ public:
             return model_.okeInputs().items;
         };
         endpoint_.onSelect = [this](int i) { model_.selectOkeInput(i); };
-        if (model_.microphoneAndMonitorOnly()) {
+        if (model_.audioBackend().isNotEmpty()) {
             for (auto* c : std::initializer_list<juce::Component*>{&mode_, &endpoint_, &apps_, &okeSwatch_, &okeSlots_, &eq_,
-                    &okeFader_, &okeValue_, &okeMute_, &obsLamp_, &masterSwatch_, &masterLock_, &masterSlots_,
-                    &limiter_, &loudness_, &loudnessReset_, &autoGain_})
+                    &okeFader_, &okeValue_, &okeMute_, &okeFold_, &obsLamp_})
                 disableControl(*c);
         }
         syncMode();
@@ -4299,12 +4298,8 @@ public:
         addAndMakeVisible(phonesValue_);
         phones_.onChange = [this] { model_.changed(); };
         phones_.setHelp(ja("ヘッドホン全体の音量"));   // 説明文（仕様書 2.105）
-        if (model_.microphoneAndMonitorOnly()) {
+        if (model_.audioBackend().isNotEmpty())
             output_.setTooltip(ja("ヘッドホンをつないだ音声デバイスを選びます"));
-            disableControl(swatch_);
-            disableControl(recorder_);
-            disableControl(extra_);
-        }
     }
 
     SelectBox& output() { return output_; }
@@ -4377,7 +4372,12 @@ public:
             extra_.update();
         }
         const auto note = wantedNote();
-        const bool outputUnavailable = model_.microphoneAndMonitorOnly() && model_.phonesNone();
+        const bool outputUnavailable = model_.audioBackend().isNotEmpty() && model_.phonesNone();
+        if (model_.audioBackend().isNotEmpty()) {
+            const bool canOutput = !outputUnavailable && model_.canSelectExtraOutput();
+            extra_.setEnabled(canOutput);
+            extra_.setAlpha(canOutput ? 1.0f : 0.4f);
+        }
         if (note != noteKind_ || outputUnavailable != outputUnavailable_)
             layoutAll();
         if (slowUpdate) {
@@ -4447,7 +4447,7 @@ private:
 
     Note wantedNote() const
     {
-        if (model_.microphoneAndMonitorOnly())
+        if (model_.audioBackend().isNotEmpty())
             return Note::None;
         if (model_.okeDirect())
             return Note::Direct;
@@ -4459,8 +4459,8 @@ private:
     {
         groups_.clear();
         const bool direct = model_.okeDirect();
-        const bool microphoneOnly = model_.microphoneAndMonitorOnly();
-        outputUnavailable_ = microphoneOnly && model_.phonesNone();
+        const bool coreAudio = model_.audioBackend().isNotEmpty();
+        outputUnavailable_ = coreAudio && model_.phonesNone();
         int y = 0;
         std::array<bool, kMonitorPointCount> shown{};
         const int step = 34;
@@ -4470,7 +4470,7 @@ private:
             row.button->setBounds(0, y, 84, 28);
             row.slider->setBounds(90, y + 6, w - 84 - 6 - 36, 16);
             row.value->setBounds(w - 30, y + 6, 30, 16);
-            const bool blocked = microphoneOnly ? point != MasterOut || outputUnavailable_
+            const bool blocked = coreAudio ? point == OkePre || point == OkePost || outputUnavailable_
                 : direct && (point == OkePre || point == OkePost || point == MasterOut);
             row.button->setBlocked(blocked);
             row.slider->setEnabled(!blocked);
@@ -4586,8 +4586,6 @@ public:
             driver_.setTooltip(ja("マイクとヘッドホンに使う音声デバイスを選びます"));
             asioPanel_.setVisible(false);
         }
-        if (model_.microphoneAndMonitorOnly())
-            disableControl(settings_);
     }
 
     std::function<void()> onSettings;
@@ -4883,8 +4881,6 @@ public:
             topMost_.setAccent(model_.alwaysOnTop());
         };
         topMost_.setAccent(model_.alwaysOnTop());
-        if (model_.microphoneAndMonitorOnly())
-            disableControl(topMost_);
         button_.owner = this;
         // 配信前の音合わせ（仕様書 2.66）。休憩中は押せない
         check_.setFontSize(11.0f);
@@ -4995,7 +4991,7 @@ public:
         }
         if (topMost_.accent() != model_.alwaysOnTop())
             topMost_.setAccent(model_.alwaysOnTop());
-        const bool canCheck = !breakOn && !model_.microphoneAndMonitorOnly();
+        const bool canCheck = !breakOn && (model_.audioBackend().isEmpty() || !model_.phonesNone());
         if (check_.isEnabled() != canCheck) {
             check_.setEnabled(canCheck);
             check_.setAlpha(canCheck ? 1.0f : 0.4f);

@@ -433,6 +433,10 @@ public:
             row.key->onClick = [this, p] { beginCapture(p); };
             row.key->setTooltip(keyTip());
             row.clear->setTooltip(clearKeyTip());
+            if (model_.audioBackend().isNotEmpty()) {
+                disableControl(*row.key);
+                disableControl(*row.clear);
+            }
             row.clear->onClick = [this, p] {
                 model_.clearPadKey(slot_, p);
                 problem_.clear();
@@ -700,6 +704,8 @@ public:
         when_.setTooltip(ja("PC の音ミュートで再生：PC の音のミュートで流れ始めて、解除すると止まります\n常に：再生ボタンを押すと、PC 音声の状態に関係なく再生し続けます"));
         loop_.sync();
         when_.sync();
+        if (model_.audioBackend().isNotEmpty())
+            disableControl(when_);
         crossfade_.sync();
         addAndMakeVisible(close_);
         close_.setFontSize(11.0f);
@@ -721,6 +727,10 @@ public:
             row.key->onClick = [this, k] { beginCapture(k); };
             row.key->setTooltip(keyTip());
             row.clear->setTooltip(clearKeyTip());
+            if (model_.audioBackend().isNotEmpty()) {
+                disableControl(*row.key);
+                disableControl(*row.clear);
+            }
             row.clear->onClick = [this, k] {
                 model_.clearHotkeyFor(kHotkeyBgm + k);
                 problem_.clear();
@@ -2755,6 +2765,12 @@ public:
         excludedView_.setViewedComponent(&excludedList_, false);
         excludedView_.setScrollBarsShown(true, false);
 
+        if (model_.audioBackend().isNotEmpty()) {
+            for (auto* c : std::initializer_list<juce::Component*>{tabs_[kHotkeys].get(), &closeToTray_,
+                    &startupOff_, &startupOn_, &alertFlash_, &measureControl_})
+                disableControl(*c);
+            rate_.setTooltip(ja("サンプルレートを選びます"));
+        }
         showTab(kBasic);
         startTimerHz(4);
     }
@@ -3344,6 +3360,10 @@ private:
         }
         const auto rates = model_.sampleRates();
         rate_.setText(juce::isPositiveAndBelow(rates.selected, rates.items.size()) ? rates.items[rates.selected] : juce::String());
+        if (model_.audioBackend().isNotEmpty()) {
+            rate_.setEnabled(!rates.items.isEmpty());
+            rate_.setAlpha(rates.items.isEmpty() ? 0.4f : 1.0f);
+        }
         static const double scales[] = {0.75, 1.0, 1.25, 1.5};
         for (size_t i = 0; i < scaleButtons_.size(); ++i)
             scaleButtons_[i]->setAccent(std::abs(model_.displayScale() - scales[i]) < 0.01);

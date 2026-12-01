@@ -316,7 +316,6 @@ class MixerModel {
 public:
     virtual ~MixerModel() = default;
 
-    virtual bool microphoneAndMonitorOnly() const { return false; }
     virtual juce::String audioBackend() const { return {}; }
 
     virtual MixerEngine::Params& params() = 0;
@@ -424,6 +423,7 @@ public:
     virtual void endKeyCapture() {}
 
     // マスターの別の出力（仕様書 8.4）。items の先頭は「なし」
+    virtual bool canSelectExtraOutput() { return true; }
     virtual SettingsChoice extraOutputs() = 0;              // 選ぶ欄を開く直前に呼ぶ
     virtual void selectExtraOutput(int index) = 0;
     // 送る音（仕様書 8.4・2.71）。「声と入力の列」は前の版の「声だけ」と同じ

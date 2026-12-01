@@ -5,18 +5,14 @@ namespace unleashing {
 
 class MacWindow final : public juce::DocumentWindow {
 public:
-    explicit MacWindow(ui::MixerModel& model)
+    explicit MacWindow(MacMixerModel& model)
         : juce::DocumentWindow("Unleashing Cross", ui::colour::window, closeButton | minimiseButton),
-          main_(model), content_(main_)
+          model_(model), main_(model), content_(main_)
     {
         setUsingNativeTitleBar(true);
-        if (const auto* display = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()) {
-            const auto area = display->userBounds;
-            const double scale = juce::jlimit(0.5, 1.0, (area.getHeight() - 48.0) / ui::MainComponent::kHeight);
-            main_.setMaxWidth(juce::roundToInt(area.getWidth() / scale));
-            content_.setDisplayScale(scale);
-        }
+        applyWindowSettings();
         setContentNonOwned(&content_, true);
+        model_.onWindowSettings = [this] { applyWindowSettings(); };
         content_.onSizeChanged = [this] { setContentComponentSize(content_.getWidth(), content_.getHeight()); };
         centreWithSize(getWidth(), getHeight());
         main_.startUpdates();
@@ -25,6 +21,7 @@ public:
 
     ~MacWindow() override
     {
+        model_.onWindowSettings = {};
         main_.stopUpdates();
         clearContentComponent();
     }
@@ -32,6 +29,25 @@ public:
     void closeButtonPressed() override { juce::JUCEApplication::quit(); }
 
 private:
+    void applyWindowSettings()
+    {
+        setAlwaysOnTop(model_.alwaysOnTop());
+        setAlpha(model_.translucent() ? ui::kTranslucentAlpha : 1.0f);
+        if (const auto* display = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()) {
+            const auto area = display->userBounds;
+            const double fit = juce::jmax(0.5, (area.getHeight() - 48.0) / ui::MainComponent::kHeight);
+            const double wanted = model_.displayScale() > 0.0 ? model_.displayScale() : 1.0;
+            const double scale = std::min(fit, wanted);
+            main_.setMaxWidth(juce::roundToInt(area.getWidth() / scale));
+            content_.setDisplayScale(scale);
+            if (getContentComponent() == &content_)
+                setContentComponentSize(content_.getWidth(), content_.getHeight());
+            if (isVisible())
+                centreWithSize(getWidth(), getHeight());
+        }
+    }
+
+    MacMixerModel& model_;
     ui::MainComponent main_;
     ui::ScaledContent content_;
 };
@@ -40,16 +56,29 @@ class MacApplication final : public juce::JUCEApplication, private juce::Timer {
 public:
     const juce::String getApplicationName() override { return "Unleashing Cross"; }
     const juce::String getApplicationVersion() override { return UNLEASHING_VERSION; }
-    bool moreThanOneInstanceAllowed() override { return false; }
+    bool moreThanOneInstanceAllowed() override
+    {
+        const auto args = getCommandLineParameterArray();
+        return args[0] == "--scan-one" || args.contains("--data");
+    }
 
     void initialise(const juce::String&) override
     {
-        lang::setCurrent(lang::fromWindows());
-        ui::applySkin(ui::skinIndexOf("classic"));
-        juce::LookAndFeel::setDefaultLookAndFeel(&look_);
-        model_ = std::make_shared<MacMixerModel>();
-        window_ = std::make_unique<MacWindow>(*model_);
         const auto args = getCommandLineParameterArray();
+        if (args[0] == "--scan-one") {
+            setApplicationReturnValue(args.size() == 3 ? PluginHost().runScanChild(args[1], juce::File(args[2])) : 2);
+            quit();
+            return;
+        }
+        const auto folder = MacMixerModel::dataFolder(args);
+        lang::setCurrent(lang::chooseAtStart(args, folder));
+        ui::loadImportedSkins(folder.getChildFile("skins"));
+        model_ = std::make_shared<MacMixerModel>(folder);
+        ui::applySkin(model_->skin());
+        look_.applyColours();
+        juce::LookAndFeel::setDefaultLookAndFeel(&look_);
+        window_ = std::make_unique<MacWindow>(*model_);
+        model_->restoreDevice();
         const int reportAt = args.indexOf("--audio-report");
         if (reportAt >= 0 && reportAt + 1 < args.size()) {
             auto file = juce::File::getCurrentWorkingDirectory().getChildFile(args[reportAt + 1]);
