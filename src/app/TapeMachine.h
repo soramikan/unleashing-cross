@@ -320,11 +320,15 @@ private:
     {
         if (freeBytesForTest)
             return freeBytesForTest(file);
+#if JUCE_WINDOWS
         auto folder = file.getParentDirectory().getFullPathName();
         if (!folder.endsWithChar('\\'))
             folder << '\\';   // ネットワークの場所は最後に「\」が要る
         ULARGE_INTEGER available{};
         return GetDiskFreeSpaceExW(folder.toWideCharPointer(), &available, nullptr, nullptr) ? static_cast<juce::int64>(available.QuadPart) : -1;
+#else
+        return file.getParentDirectory().getBytesFreeOnVolume();
+#endif
     }
 
     class Saver final : public juce::Thread {

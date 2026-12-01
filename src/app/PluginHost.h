@@ -475,7 +475,11 @@ public:
         for (auto& arg : storage)
             argv.push_back(arg.data());
         argv.push_back(nullptr);
-        return posix_spawn(&pid_, argv.front(), nullptr, nullptr, argv.data(), environ) == 0;
+        pid_t child = 0;
+        if (posix_spawn(&child, argv.front(), nullptr, nullptr, argv.data(), environ) != 0)
+            return false;
+        pid_ = child;
+        return true;
     }
 
     bool waitFor(int milliseconds) const
@@ -704,7 +708,11 @@ public:
                 auto entry = scanInChildProcess(thisExe, path, timeoutMs, childWatcher, [&onCount, path](int count) {
                     if (onCount)
                         onCount(path, count);
-                });
+                }
+#if !JUCE_WINDOWS
+                , cancel
+#endif
+                );
                 // やめた分は調べ終えていない。失敗として残さず、次の回に調べ直す
                 if (cancel != nullptr && cancel->load())
                     return;

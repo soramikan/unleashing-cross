@@ -1275,8 +1275,12 @@ public:
     // JUCE の File は相対の場所を今のフォルダーから探すので、File を作る前に字で見る
     static bool isLocalAbsolutePath(const juce::String& path)
     {
+#if JUCE_WINDOWS
         const auto drive = path[0];
         return path.length() >= 3 && ((drive >= 'A' && drive <= 'Z') || (drive >= 'a' && drive <= 'z')) && path[1] == ':' && (path[2] == '\\' || path[2] == '/');
+#else
+        return path.startsWithChar('/') && !path.startsWith("//");
+#endif
     }
 
     // \\ か // で始まる場所か（ネットワークの場所と \\?\ の形）

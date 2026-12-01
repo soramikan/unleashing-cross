@@ -300,10 +300,15 @@ public:
         std::lock_guard<std::mutex> lock(mutex_);
         if (stream_ == nullptr)
             return;
+#if JUCE_WINDOWS
         LARGE_INTEGER v, f;
         QueryPerformanceCounter(&v);
         QueryPerformanceFrequency(&f);
-        stream_->writeText(juce::String(static_cast<double>(v.QuadPart) / static_cast<double>(f.QuadPart), 3) + " " + text + "\n", false, false, "\n");
+        const double seconds = static_cast<double>(v.QuadPart) / static_cast<double>(f.QuadPart);
+#else
+        const double seconds = juce::Time::getMillisecondCounterHiRes() * 0.001;
+#endif
+        stream_->writeText(juce::String(seconds, 3) + " " + text + "\n", false, false, "\n");
     }
 
 private:
