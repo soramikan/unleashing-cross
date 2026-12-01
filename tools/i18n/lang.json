@@ -4993,5 +4993,45 @@
   "ja": "出力する場所",
   "en": "Destination",
   "ko": "출력 대상"
+ },
+ {
+  "ja": "＋ VST / AU",
+  "en": "+ VST / AU",
+  "ko": "+ VST / AU"
+ },
+ {
+  "ja": "VST または AU をこのトラックに追加します",
+  "en": "Add a VST or AU to this track",
+  "ko": "이 트랙에 VST 또는 AU를 추가합니다"
+ },
+ {
+  "ja": " に VST / AU を追加",
+  "en": " · Add VST / AU",
+  "ko": "에 VST / AU 추가"
+ },
+ {
+  "ja": "VST2 と VST3 を探すフォルダを追加します",
+  "en": "Add a folder to scan for VST2 and VST3 plug-ins",
+  "ko": "VST2 및 VST3 플러그인을 검색할 폴더를 추가합니다"
+ },
+ {
+  "ja": "VST のフォルダと macOS の登録済みの AU を調べ直します",
+  "en": "Rescan VST folders and Audio Units registered with macOS",
+  "ko": "VST 폴더와 macOS에 등록된 Audio Unit을 다시 검색합니다"
+ },
+ {
+  "ja": "VST2 と VST3 を探すフォルダです。AU は macOS に登録されたものを検索します",
+  "en": "Folders scanned for VST2 and VST3. Audio Units are discovered through macOS.",
+  "ko": "VST2 및 VST3를 검색하는 폴더입니다. Audio Unit은 macOS에서 검색합니다."
+ },
+ {
+  "ja": "VST のフォルダを選ぶ",
+  "en": "Choose a VST folder",
+  "ko": "VST 폴더 선택"
+ },
+ {
+  "ja": "一覧から外した VST / AU",
+  "en": "Excluded VST / AU",
+  "ko": "제외된 VST / AU"
  }
 ]

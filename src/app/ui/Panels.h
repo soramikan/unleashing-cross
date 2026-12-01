@@ -276,8 +276,11 @@ class SlotList final : public juce::Component {
 public:
     static constexpr int kGap = 4;
 
-    SlotList(MixerModel& model, Column column, const juce::String& addText) : model_(model), column_(column), add_(addText)
+    SlotList(MixerModel& model, Column column, const juce::String& addText)
+        : model_(model), column_(column), add_(model.audioBackend().isEmpty() ? addText : ja("＋ VST / AU"))
     {
+        if (model.audioBackend().isNotEmpty())
+            add_.setTooltip(ja("VST または AU をこのトラックに追加します"));
         addAndMakeVisible(viewport_);
         viewport_.setViewedComponent(&content_, false);
         viewport_.setScrollBarsShown(true, false, true, false);

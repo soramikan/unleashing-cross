@@ -1316,10 +1316,11 @@ private:
 class PluginPicker final : public Overlay, private juce::ListBoxModel, private juce::TextEditor::Listener, private juce::Timer {
 public:
     PluginPicker(MixerModel& model, Column column, const juce::String& columnName, juce::Rectangle<int> area)
-        : Overlay(juce::Rectangle<int>(0, 0, 380, 520).withCentre(area.getCentre())), model_(model), column_(column), title_(columnName + ja(" に VST を追加"))
+        : Overlay(juce::Rectangle<int>(0, 0, 380, 520).withCentre(area.getCentre())), model_(model), column_(column), title_(columnName + (model.audioBackend().isEmpty() ? ja(" に VST を追加") : ja(" に VST / AU を追加")))
     {
         filter_.setTextToShowWhenEmpty(ja("名前の最初の文字で絞り込む"), colour::muted);
-        filter_.setTooltip(ja("VST の名前の最初の文字を打つと、一覧を絞り込みます"));
+        filter_.setTooltip(model_.audioBackend().isEmpty() ? ja("VST の名前の最初の文字を打つと、一覧を絞り込みます")
+                                                           : ja("名前の最初の文字で絞り込む"));
         filter_.setFont(uiFont(13.0f));
         filter_.setIndents(8, 6);
         filter_.addListener(this);
@@ -1356,7 +1357,13 @@ public:
         }
         const auto vendorFont = uiFont(10.5f);
         // 同じ VST が VST3 と両方あることが多いので見分けられるようにする（仕様書 9.2）
-        const auto vendor = d.pluginFormatName == "VST" ? ja("旧形式・") + d.manufacturerName : d.manufacturerName;
+        auto vendor = d.manufacturerName;
+        if (model_.audioBackend().isNotEmpty()) {
+            const auto format = d.pluginFormatName == "VST" ? "VST2" : d.pluginFormatName == "AudioUnit" ? "AU" : d.pluginFormatName;
+            vendor = vendor.isEmpty() ? format : format + " / " + vendor;
+        } else if (d.pluginFormatName == "VST") {
+            vendor = ja("旧形式・") + vendor;
+        }
         const float vendorWidth = juce::jmin(rawTextWidth(vendor, vendorFont) + 2.0f, static_cast<float>(width) * 0.4f);
         g.setColour(colour::text);
         g.setFont(uiFont(12.5f, true));
@@ -2544,9 +2551,10 @@ public:
 
         static const char* const names[] = {"基本設定", "音と録音", "ホットキー", "VST", "制作者について"};
         for (int i = 0; i < kTabCount; ++i) {
-            tabs_[static_cast<size_t>(i)] = std::make_unique<BoxButton>(ja(names[i]));
+            const auto name = i == kVst && model_.audioBackend().isNotEmpty() ? juce::String("VST / AU") : ja(names[i]);
+            tabs_[static_cast<size_t>(i)] = std::make_unique<BoxButton>(name);
             tabs_[static_cast<size_t>(i)]->onClick = [this, i] { showTab(i); };
-            tabs_[static_cast<size_t>(i)]->setTooltip(ja("「") + ja(names[i]) + ja("」のページを開きます"));
+            tabs_[static_cast<size_t>(i)]->setTooltip(ja("「") + name + ja("」のページを開きます"));
             tabs_[static_cast<size_t>(i)]->setSkinParts("tab", "tabOn");   // プレミアムスキンパック（仕様書 2.106）
             addAndMakeVisible(*tabs_[static_cast<size_t>(i)]);
         }
@@ -2578,6 +2586,11 @@ public:
         copyDiscord_.setTooltip(ja("Discord の招待 URL を写します"));
         rate_.setTooltip(ja("ASIO のサンプルレートを選びます"));
         folders_.setTooltip(ja("VST3 を探すフォルダの一覧です"));
+        if (model_.audioBackend().isNotEmpty()) {
+            addFolder_.setTooltip(ja("VST2 と VST3 を探すフォルダを追加します"));
+            rescan_.setTooltip(ja("VST のフォルダと macOS の登録済みの AU を調べ直します"));
+            folders_.setTooltip(ja("VST2 と VST3 を探すフォルダです。AU は macOS に登録されたものを検索します"));
+        }
         addAndMakeVisible(closeButton_);
         for (auto* c : std::initializer_list<juce::Component*>{&rate_, &details_, &addFolder_, &removeFolder_, &rescan_, &folders_, &cancelSingle_, &hotkeyView_, &excludedView_})
             addChildComponent(c);
@@ -2729,7 +2742,8 @@ public:
         }
 
         addFolder_.onClick = [this] {
-            chooser_ = std::make_unique<juce::FileChooser>(ja("VST3 のフォルダを選ぶ"));
+            const auto title = model_.audioBackend().isEmpty() ? ja("VST3 のフォルダを選ぶ") : ja("VST のフォルダを選ぶ");
+            chooser_ = std::make_unique<juce::FileChooser>(title);
             chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories, [this](const juce::FileChooser& c) {
                 if (c.getResult().isDirectory())
                     model_.addVstFolder(c.getResult());
@@ -3466,7 +3480,8 @@ private:
             label(top, "VST のフォルダ");
             g.setColour(colour::muted);
             g.setFont(uiFont(12.0f));
-            fitText(g, ja("一覧から外した VST"), juce::Rectangle<float>(r.getX() + 20.0f, static_cast<float>(excludedTop_) - 22.0f, 300.0f, 20.0f), juce::Justification::centredLeft, false);
+            const auto excluded = model_.audioBackend().isEmpty() ? ja("一覧から外した VST") : ja("一覧から外した VST / AU");
+            fitText(g, excluded, juce::Rectangle<float>(r.getX() + 20.0f, static_cast<float>(excludedTop_) - 22.0f, 300.0f, 20.0f), juce::Justification::centredLeft, false);
             g.setColour(singleWarn_ ? colour::warnText : colour::muted);
             g.setFont(uiFont(11.0f, singleWarn_));
             const int noteRight = cancelSingle_.isVisible() ? cancelSingle_.getX() - 8 : excludedView_.getRight();

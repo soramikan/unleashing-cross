@@ -1193,7 +1193,7 @@ public:
             const auto copies = columns_[static_cast<size_t>(c)].slots;
             for (const auto& slot : copies) {
                 juce::PluginDescription moved;
-                if (slot->status == VstSlot::Status::LoadFailed && !juce::File(slot->description.fileOrIdentifier).exists() && findMovedPlugin(slot->description, moved)) {
+                if (slot->status == VstSlot::Status::LoadFailed && !PluginHost::sourceExists(slot->description) && findMovedPlugin(slot->description, moved)) {
                     const auto& now = columns_[static_cast<size_t>(c)].slots;
                     const auto at = std::find(now.begin(), now.end(), slot);
                     if (at == now.end())
@@ -1339,7 +1339,13 @@ public:
                 juce::PluginDescription wanted;
                 if (plugin == nullptr || !wanted.loadFromXml(*plugin))
                     continue;
-                if (!isLocalAbsolutePath(wanted.fileOrIdentifier))
+                const bool registeredAudioUnit =
+#if JUCE_INTERNAL_HAS_AU
+                    wanted.pluginFormatName == "AudioUnit" && PluginHost::isAudioUnitIdentifier(wanted.fileOrIdentifier);
+#else
+                    false;
+#endif
+                if (!registeredAudioUnit && !isLocalAbsolutePath(wanted.fileOrIdentifier))
                     wanted.fileOrIdentifier.clear();
                 juce::PluginDescription listed;
                 if (findMovedPlugin && findMovedPlugin(wanted, listed)) {
@@ -2013,7 +2019,7 @@ private:
     bool loadInto(VstSlot& slot, juce::String& error)
     {
         // VST を別のフォルダへ動かしたときや、版の更新でファイルの名前が変わったとき（0.31・E2）
-        if (findMovedPlugin && !juce::File(slot.description.fileOrIdentifier).exists()) {
+        if (findMovedPlugin && !PluginHost::sourceExists(slot.description)) {
             juce::PluginDescription moved;
             if (findMovedPlugin(slot.description, moved)) {
                 AppLog::instance().write("plugin moved: " + slot.description.fileOrIdentifier + " -> " + moved.fileOrIdentifier);

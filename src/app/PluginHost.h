@@ -50,8 +50,31 @@ public:
 
     juce::AudioPluginFormat* vst3Format() const { return formatNamed("VST3"); }
     juce::AudioPluginFormat* vst2Format() const { return formatNamed("VST"); }
+    juce::AudioPluginFormat* audioUnitFormat() const { return formatNamed("AudioUnit"); }
 
-    static bool isVst2Path(const juce::String& path) { return path.endsWithIgnoreCase(".dll"); }
+    static bool isVst2Path(const juce::String& path)
+    {
+#if JUCE_MAC
+        return path.endsWithIgnoreCase(".vst");
+#else
+        return path.endsWithIgnoreCase(".dll");
+#endif
+    }
+
+    static bool isAudioUnitIdentifier(const juce::String& source)
+    {
+        return source.startsWithIgnoreCase("AudioUnit:");
+    }
+
+    static bool sourceExists(const juce::PluginDescription& description)
+    {
+#if JUCE_INTERNAL_HAS_AU
+        if (description.pluginFormatName == "AudioUnit")
+            return isAudioUnitIdentifier(description.fileOrIdentifier)
+                && juce::AudioUnitPluginFormat{}.doesPluginStillExist(description);
+#endif
+        return description.fileOrIdentifier.isNotEmpty() && juce::File(description.fileOrIdentifier).exists();
+    }
 
     // 画面のスレッドから呼ぶ
     std::unique_ptr<juce::AudioPluginInstance> create(const juce::PluginDescription& d, double sampleRate, int block, juce::String& error)
@@ -67,9 +90,13 @@ public:
         _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
        #endif
         auto* format = isVst2Path(pluginPath) ? vst2Format() : vst3Format();
+#if JUCE_INTERNAL_HAS_AU
+        if (isAudioUnitIdentifier(pluginPath))
+            format = audioUnitFormat();
+#endif
         if (!format)
             return 3;
-        if (!isVst2Path(pluginPath)) {
+        if (format == vst3Format()) {
             const auto listing = listVst3(pluginPath);
             // 中の VST の数を先に書く。親はこれを見て待つ時間を延ばす（仕様書 2.31。Waves のシェルは 1 本ずつ作るので時間が掛かる）
             if (listing.effects > 0)
@@ -319,13 +346,42 @@ public:
         return format->searchPathsForPlugins(juce::FileSearchPath(folder.getFullPathName()), true, false);
     }
 
+#if JUCE_MAC
+    juce::StringArray defaultVstFolders() const
+    {
+        juce::StringArray folders;
+        for (auto* format : {vst3Format(), vst2Format()}) {
+            if (format == nullptr)
+                continue;
+            const auto paths = format->getDefaultLocationsToSearch();
+            for (int i = 0; i < paths.getNumPaths(); ++i)
+                folders.addIfNotAlreadyThere(paths[i].getFullPathName());
+        }
+        return folders;
+    }
+
+    juce::StringArray findAudioUnits() const
+    {
+        juce::StringArray effects;
+        if (auto* format = audioUnitFormat())
+            for (const auto& id : format->searchPathsForPlugins({}, false, false))
+                if (id.startsWithIgnoreCase("AudioUnit:Effects/"))
+                    effects.add(id);
+        return effects;
+    }
+#endif
+
     // VST3 と旧形式の両方を探す
     juce::StringArray findPluginFiles(const juce::File& folder) const
     {
         auto files = findVst3Files(folder);
         if (auto* format = vst2Format())
             for (const auto& path : format->searchPathsForPlugins(juce::FileSearchPath(folder.getFullPathName()), true, false))
+#if JUCE_MAC
+                if (isVst2Path(path))
+#else
                 if (!path.containsIgnoreCase(".vst3") && isVst2File(path))
+#endif
                     files.add(path);
         return files;
     }
@@ -573,7 +629,7 @@ private:
     {
         Entry e;
         e.path = pluginPath;
-        e.modified = changedAt(juce::File(pluginPath));
+        e.modified = sourceChangedAt(pluginPath);
         // 4 つのスレッドから作るので、同じ乱数で同じ名前になることがある。プロセスの番号と通し番号で必ず別の名前にする（検査・2026-11-12）
 #if JUCE_WINDOWS
         static std::atomic<juce::uint32> serial{0};
@@ -689,9 +745,9 @@ public:
                     ++it;
             }
             for (const auto& f : files) {
-                const auto modified = changedAt(juce::File(f));
+                const auto modified = sourceChangedAt(f);
                 auto it = entries_.find(f);
-                if (it == entries_.end() || it->second.modified != modified)
+                if (it == entries_.end() || it->second.modified != modified || needsAudioUnitRescan(it->second))
                     todo.add(f);
             }
         }
@@ -758,6 +814,28 @@ public:
         entries_.clear();
     }
 
+private:
+    static juce::int64 sourceChangedAt(const juce::String& source)
+    {
+#if JUCE_INTERNAL_HAS_AU
+        if (PluginHost::isAudioUnitIdentifier(source))
+            return 0;
+#endif
+        return changedAt(juce::File(source));
+    }
+
+    static bool needsAudioUnitRescan(const Entry& entry)
+    {
+#if JUCE_INTERNAL_HAS_AU
+        if (PluginHost::isAudioUnitIdentifier(entry.path) && !entry.plugins.empty())
+            return juce::AudioUnitPluginFormat{}.pluginNeedsRescanning(entry.plugins.front());
+#else
+        juce::ignoreUnused(entry);
+#endif
+        return false;
+    }
+
+public:
     // フォルダ形式の VST3 は、中の DLL を入れ替えてもフォルダの日付が変わらない。中の新しい方を見る（0.31・C8）
     static juce::int64 changedAt(const juce::File& file)
     {
@@ -791,7 +869,7 @@ public:
                 // 1 つのファイルに何本も入っている VST（Waves のシェル）は番号で分かれる
                 if (!same && d.name != wanted.name)
                     continue;
-                if ((!same && other != nullptr) || !juce::File(d.fileOrIdentifier).exists())
+                if ((!same && other != nullptr) || !PluginHost::sourceExists(d))
                     continue;
                 if (same) {
                     found = d;

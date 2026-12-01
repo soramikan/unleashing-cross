@@ -1005,6 +1005,14 @@ inline constexpr Entry kTable[] = {
     {"サンプルレートを選びます", "Choose the sample rate", "샘플 레이트를 선택합니다"},
     {"出力を増やす", "Add output", "출력 추가"},
     {"出力する場所", "Destination", "출력 대상"},
+    {"＋ VST / AU", "+ VST / AU", "+ VST / AU"},
+    {"VST または AU をこのトラックに追加します", "Add a VST or AU to this track", "이 트랙에 VST 또는 AU를 추가합니다"},
+    {" に VST / AU を追加", " · Add VST / AU", "에 VST / AU 추가"},
+    {"VST2 と VST3 を探すフォルダを追加します", "Add a folder to scan for VST2 and VST3 plug-ins", "VST2 및 VST3 플러그인을 검색할 폴더를 추가합니다"},
+    {"VST のフォルダと macOS の登録済みの AU を調べ直します", "Rescan VST folders and Audio Units registered with macOS", "VST 폴더와 macOS에 등록된 Audio Unit을 다시 검색합니다"},
+    {"VST2 と VST3 を探すフォルダです。AU は macOS に登録されたものを検索します", "Folders scanned for VST2 and VST3. Audio Units are discovered through macOS.", "VST2 및 VST3를 검색하는 폴더입니다. Audio Unit은 macOS에서 검색합니다."},
+    {"VST のフォルダを選ぶ", "Choose a VST folder", "VST 폴더 선택"},
+    {"一覧から外した VST / AU", "Excluded VST / AU", "제외된 VST / AU"},
 };
 
 }  // namespace unleashing::lang

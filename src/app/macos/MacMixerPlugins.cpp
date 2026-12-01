@@ -2,6 +2,17 @@
 
 namespace unleashing {
 
+namespace {
+
+juce::String scanSourceName(const juce::String& source)
+{
+    if (PluginHost::isAudioUnitIdentifier(source))
+        return juce::AudioUnitPluginFormat{}.getNameOfPluginFromIdentifier(source);
+    return juce::File(source).getFileName();
+}
+
+}
+
 std::vector<std::pair<int, juce::String>> MacMixerModel::keySources()
 {
     std::vector<std::pair<int, juce::String>> keys{
@@ -146,7 +157,7 @@ ui::ScanProgress MacMixerModel::scanProgress()
 }
 void MacMixerModel::addPlugin(Column col, const juce::PluginDescription& description)
 {
-    if (col != Column::Oke && description.pluginFormatName == "VST3") {
+    if (col != Column::Oke && host_.formatNamed(description.pluginFormatName) != nullptr) {
         juce::String error;
         controller_.addPlugin(col, description, error);
         changed();
@@ -154,10 +165,7 @@ void MacMixerModel::addPlugin(Column col, const juce::PluginDescription& descrip
 }
 juce::StringArray MacMixerModel::vstFolders()
 {
-    juce::StringArray folders;
-    const auto defaults = host_.vst3Format()->getDefaultLocationsToSearch();
-    for (int i = 0; i < defaults.getNumPaths(); ++i)
-        folders.add(defaults[i].getFullPathName());
+    auto folders = host_.defaultVstFolders();
     folders.addArray(vstFolders_);
     return folders;
 }
@@ -171,13 +179,13 @@ void MacMixerModel::addVstFolder(const juce::File& folder)
 }
 bool MacMixerModel::canRemoveVstFolder(int index)
 {
-    const int custom = index - host_.vst3Format()->getDefaultLocationsToSearch().getNumPaths();
+    const int custom = index - host_.defaultVstFolders().size();
     return juce::isPositiveAndBelow(custom, vstFolders_.size());
 }
 void MacMixerModel::removeVstFolder(int index)
 {
     if (canRemoveVstFolder(index)) {
-        const int custom = index - host_.vst3Format()->getDefaultLocationsToSearch().getNumPaths();
+        const int custom = index - host_.defaultVstFolders().size();
         vstFolders_.remove(custom);
         saveSettings();
         startScan(false);
@@ -195,7 +203,7 @@ std::vector<ui::ExcludedPlugin> MacMixerModel::excludedList()
 {
     std::vector<ui::ExcludedPlugin> result;
     for (const auto& e : catalog_.failures())
-        result.push_back({e.path, juce::File(e.path).getFileName(), lang::tr(e.failure)});
+        result.push_back({e.path, scanSourceName(e.path), lang::tr(e.failure)});
     return result;
 }
 void MacMixerModel::stopScan()
@@ -214,9 +222,9 @@ void MacMixerModel::startScan(bool refresh)
     scanTotal_.store(0);
     scanning_.store(true);
     scanThread_ = std::thread([this, folders, refresh] {
-        juce::StringArray paths;
+        auto paths = host_.findAudioUnits();
         for (const auto& folder : folders)
-            paths.addArray(host_.findVst3Files(juce::File(folder)));
+            paths.addArray(host_.findPluginFiles(juce::File(folder)));
         paths.removeDuplicates(false);
         if (refresh)
             catalog_.forgetAll();
@@ -253,7 +261,7 @@ ui::SingleScan MacMixerModel::singleScan()
     ui::SingleScan view;
     if (singlePath_.isEmpty())
         return view;
-    view.file = juce::File(singlePath_).getFileName();
+    view.file = scanSourceName(singlePath_);
     view.running = scanning_.load();
     view.seconds = juce::Time::getMillisecondCounterHiRes() * 0.001 - singleStarted_;
     if (!view.running) {

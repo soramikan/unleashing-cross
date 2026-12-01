@@ -65,6 +65,11 @@ struct MacMixerTest {
     bool padReady() const { return model.padBank_.idle(); }
     bool songReady() const { return model.bgmReader_.songStatus(0) == BgmReader::Status::Ready; }
     bool recording() const { return model.tape_.recordingStarted(); }
+    juce::AudioPluginInstance* voiceEffect() const
+    {
+        const auto& slots = model.controller_.slots(Column::Voice);
+        return slots.empty() ? nullptr : slots.front()->instance();
+    }
 
     void setSendChain(int slot, AudioChain* chain) { model.engine().setChainBeforeStart(sendColumn(slot), chain); }
 
@@ -137,6 +142,82 @@ bool writeTone(const juce::File& file)
     return writer != nullptr && writer->writeFromAudioSampleBuffer(tone, 0, frames);
 }
 
+void testHostedEffect(const juce::File& app, const juce::File& folder,
+                      const juce::String& format, const juce::String& identifier,
+                      const std::function<void(bool, const juce::String&)>& check)
+{
+    using namespace unleashing;
+    const auto verify = [&](bool result, const char* behavior) { check(result, format + " " + behavior); };
+    if (folder.createDirectory().failed()) {
+        verify(false, "test directory created");
+        return;
+    }
+    const auto scan = PluginCatalog::scanInChildProcess(app, identifier, PluginCatalog::kDefaultTimeoutMs);
+    verify(scan.failure.isEmpty() && scan.plugins.size() == 1 && scan.plugins.front().pluginFormatName == format,
+           "signed app scan");
+    if (scan.plugins.size() != 1)
+        return;
+    const auto description = scan.plugins.front();
+    float processed = 0.0f;
+    {
+        auto model = std::make_shared<MacMixerModel>(folder);
+        if (format == "VST")
+            model->addVstFolder(juce::File(identifier).getParentDirectory());
+        const bool scanned = waitFor([&] { return !model->scanProgress().running; }, 20000);
+        const auto catalog = model->plugins();
+        const auto found = std::find_if(catalog.begin(), catalog.end(), [&](const auto& candidate) {
+            return candidate.pluginFormatName == format && candidate.fileOrIdentifier == description.fileOrIdentifier;
+        });
+        verify(scanned && found != catalog.end(), "listed by the mixer");
+        if (found == catalog.end())
+            return;
+
+        MacMixerTest audio(*model);
+        model->params().monitorOn[MasterOut].store(true);
+        const float dry = audio.settled(0.1f);
+        model->addPlugin(Column::Voice, *found);
+        auto* effect = audio.voiceEffect();
+        verify(effect != nullptr, "loaded into the microphone chain");
+        if (effect == nullptr)
+            return;
+        if (format == "VST") {
+            constexpr char config[] = "gain=0.5";
+            auto* vst = effect->getVSTClient();
+            verify(vst != nullptr && vst->setChunkData({reinterpret_cast<const std::byte*>(config), sizeof config}, false),
+                   "loaded gain setting");
+        } else {
+            const auto& parameters = effect->getParameters();
+            const auto cutoff = std::find_if(parameters.begin(), parameters.end(), [](auto* parameter) {
+                return parameter->getName(128).containsIgnoreCase("cutoff");
+            });
+            verify(cutoff != parameters.end(), "exposes filter cutoff");
+            if (cutoff != parameters.end())
+                (*cutoff)->setValueNotifyingHost(0.0f);
+        }
+        audio.runFor(0.25);
+        processed = audio.settled(0.1f);
+        verify(dry > 0.04f && processed > 0.0f &&
+                   (format == "VST" ? std::abs(processed / dry - 0.5f) < 0.01f : processed < dry * 0.25f),
+               "changes the monitored signal");
+        model->toggleSlot(Column::Voice, 0);
+        verify(std::abs(audio.settled(0.1f) - dry) < 0.0005f, "bypass restores dry signal");
+        model->toggleSlot(Column::Voice, 0);
+        const auto backup = folder.getChildFile("effect.unleashing");
+        verify(model->saveAs("Effect") && model->backupSettings(backup) && model->installBackup(backup, "Imported")
+                   && model->switchSave("Imported") && audio.voiceEffect() != nullptr, "backup restores the installed effect");
+        audio.stop();
+    }
+    {
+        auto model = std::make_shared<MacMixerModel>(folder);
+        MacMixerTest audio(*model);
+        model->params().monitorOn[MasterOut].store(true);
+        const float reopened = audio.settled(0.1f);
+        verify(audio.voiceEffect() != nullptr && processed > 0.0f && std::abs(reopened - processed) < 0.0005f,
+               "restored audio matches the saved setting after restart");
+        audio.stop();
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -144,8 +225,8 @@ int main(int argc, char** argv)
     using namespace unleashing;
     int failures = 0;
     int checks = 0;
-    const auto check = [&](bool pass, const char* name) {
-        std::printf("%s  %s\n", pass ? "ok  " : "FAIL", name);
+    const auto check = [&](bool pass, const juce::String& name) {
+        std::printf("%s  %s\n", pass ? "ok  " : "FAIL", name.toRawUTF8());
         ++checks;
         failures += pass ? 0 : 1;
     };
@@ -317,6 +398,13 @@ int main(int argc, char** argv)
         if (juce::SystemStats::getEnvironmentVariable("UNL_TEST_VST3", {}).isNotEmpty())
             check(model->slots(Column::Voice).size() == 1 &&
                   model->slots(Column::Voice).front().state == ui::SlotView::State::Normal, "VST3 restored from session");
+    }
+    if (argc >= 2) {
+        const juce::File app(juce::String::fromUTF8(argv[1]));
+        testHostedEffect(app, folder.getChildFile("au"), "AudioUnit", "AudioUnit:Effects/aufx,lpas,appl", check);
+        const auto vst2 = juce::SystemStats::getEnvironmentVariable("UNL_TEST_VST2", {});
+        if (vst2.isNotEmpty())
+            testHostedEffect(app, folder.getChildFile("vst2"), "VST", vst2, check);
     }
     folder.deleteRecursively();
     std::printf("%d checks, %d failures\n", checks, failures);
