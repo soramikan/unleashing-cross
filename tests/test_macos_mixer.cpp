@@ -45,10 +45,10 @@ struct MacMixerTest {
         return result;
     }
 
-    void runFor(double seconds)
+    void runFor(double seconds, float mic = 0.1f)
     {
         for (int i = 0; i * block < seconds * rate; ++i) {
-            tick(0.1f);
+            tick(mic);
             if (i % 10 == 0) {
                 model.timerCallback();
                 juce::MessageManager::getInstance()->runDispatchLoopUntil(3);
@@ -102,6 +102,21 @@ void click(juce::Component& c)
     c.mouseUp(e);
 }
 
+bool decodeAac(const juce::File& tone, const juce::File& encoded, const juce::String& container)
+{
+    juce::ChildProcess encode;
+    if (!encode.start({"/usr/bin/afconvert", tone.getFullPathName(), encoded.getFullPathName(),
+                       "-f", container, "-d", "aac"}, 0) ||
+        !encode.waitForProcessToFinish(5000) || encode.getExitCode() != 0)
+        return false;
+    juce::AudioFormatManager formats;
+    unleashing::BgmReader::registerFormats(formats);
+    std::unique_ptr<juce::AudioFormatReader> reader(formats.createReaderFor(encoded));
+    juce::AudioBuffer<float> pcm(1, 4096);
+    return reader != nullptr && reader->sampleRate == 48000.0 &&
+        reader->read(&pcm, 0, 4096, 0, true, false) && pcm.getMagnitude(0, 4096) > 0.04f;
+}
+
 class Passthrough final : public unleashing::AudioChain {
 public:
     void process(float* const*, int) override {}
@@ -145,6 +160,8 @@ int main(int argc, char** argv)
         return 1;
     const auto tone = folder.getChildFile("tone.wav");
     check(writeTone(tone), "WAV fixture");
+    check(decodeAac(tone, folder.getChildFile("tone.m4a"), "m4af"), "CoreAudio decodes AAC-LC in M4A");
+    check(decodeAac(tone, folder.getChildFile("tone.aac"), "adts"), "CoreAudio decodes ADTS AAC-LC");
 
     {
         auto model = std::make_shared<MacMixerModel>(folder);
@@ -243,6 +260,13 @@ int main(int argc, char** argv)
         if (decoded)
             std::printf("recorded %lld frames at %.0f Hz\n", static_cast<long long>(recorded->lengthInSamples), recorded->sampleRate);
 
+        model->recorderSeek(-5.0);
+        model->recorderPlay();
+        audio.runFor(0.12, 0.0f);
+        check(model->recorder().state == ui::RecorderView::Playing && audio.peak(0) > 0.01f,
+              "recorded tape plays through the monitor");
+        model->recorderStop();
+
         model->setLanguageChoice(static_cast<int>(lang::Lang::Ko));
         model->setDisplayScale(0.75);
         const int classic = ui::skinIndexOf("classic");
@@ -256,6 +280,11 @@ int main(int argc, char** argv)
         check(model->renameSave("Renamed") && model->saves().current == "Renamed", "named session renamed");
         check(model->deleteSave() && model->saves().current.isEmpty(), "named session deleted");
         check(model->skin() != classic, "selected skin changed");
+        const auto sampleSkin = juce::File(__FILE__).getParentDirectory().getParentDirectory()
+            .getChildFile(juce::String::fromUTF8("docs/skins/サンプル.unleashing-skin"));
+        const auto imported = model->importSkin(sampleSkin, false);
+        check(imported.error.isEmpty() && imported.index >= 0, "bundled sample skin imports");
+        check(imported.index >= 0 && model->removeSkin(imported.index), "imported skin removes");
 
         if (const auto pluginPath = juce::SystemStats::getEnvironmentVariable("UNL_TEST_VST3", {}); argc >= 2 && pluginPath.isNotEmpty()) {
             const auto result = PluginCatalog::scanInChildProcess(juce::File(juce::String::fromUTF8(argv[1])),
