@@ -1,6 +1,5 @@
 // OBS 専用プラグイン。本体が共有メモリへ書いたマスターの音を、OBS の音声ソースとして渡す（仕様書 8 章）。
-// OBS 32.2.2 のヘッダーで作る。OBS は新しい libobs で作ったプラグインを読まないので、
-// 古い方に揃えておけば 32.2.2 でも 33 系でも読み込める。
+// OBS は新しい API のプラグインを読まないため、同梱の libobs 32.0.0 ヘッダーを使う。
 // Copyright (C) 2026 Yuruico Vaisravana
 // This program is free software: you can redistribute it and/or modify it under the terms of the
 // GNU General Public License as published by the Free Software Foundation, either version 2 of the
@@ -8,18 +7,27 @@
 #include <obs-module.h>
 #include <util/platform.h>
 
+#if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <avrt.h>
+#include "../shared/committed_view.h"
+#elif defined(__APPLE__)
+#include <chrono>
+#include <pthread.h>
+#include <time.h>
+#include "../shared/MacObsMapping.h"
+#endif
 
 #include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <memory>
+#include <mutex>
 #include <thread>
 #include <vector>
 
-#include "../shared/committed_view.h"
 #include "../shared/unleashing_shared.h"
 
 OBS_DECLARE_MODULE()
@@ -41,7 +49,13 @@ namespace {
 using namespace unleashing;
 
 constexpr const char* kPluginVersion = "1.00";   // 本体と同じ版（仕様書の版）
+#if defined(_WIN32)
 constexpr int kWakeTimeoutMs = 20;
+#else
+constexpr std::chrono::milliseconds kActivePoll{3};
+constexpr std::chrono::milliseconds kInactivePoll{20};
+constexpr std::chrono::milliseconds kMappingRetry{100};
+#endif
 constexpr int64_t kBeatTimeoutMs = 200;
 constexpr int64_t kBeatTimeoutMaxMs = 1500;
 constexpr double kXResyncNs = 15.0e6;   // 映像との差がこれより変わったら置き直す
@@ -70,30 +84,60 @@ struct Source {
     std::atomic<bool> resyncRequested{true};
 };
 
-int64_t qpcNow()
+struct ReaderRegistry {
+    std::mutex mutex;
+    std::vector<Source*> sources;
+    bool stopping = false;
+};
+
+ReaderRegistry readers;
+
+// libobs calls this before shutting down its audio output. Source destruction and module unload can run later.
+void stopReaders(void* data)
 {
+    auto& registry = *static_cast<ReaderRegistry*>(data);
+    const std::lock_guard lock(registry.mutex);
+    registry.stopping = true;
+    for (auto* reader : registry.sources)
+        reader->running.store(false);
+    for (auto* reader : registry.sources)
+        if (reader->thread.joinable())
+            reader->thread.join();
+}
+
+int64_t sharedClockNow()
+{
+#if defined(_WIN32)
     LARGE_INTEGER v;
     QueryPerformanceCounter(&v);
     return v.QuadPart;
+#else
+    return static_cast<int64_t>(clock_gettime_nsec_np(CLOCK_UPTIME_RAW));
+#endif
 }
 
-int64_t qpcFrequency()
+int64_t sharedClockFrequency()
 {
+#if defined(_WIN32)
     LARGE_INTEGER v;
     QueryPerformanceFrequency(&v);
     return v.QuadPart;
+#else
+    return 1'000'000'000;
+#endif
 }
 
 // 本体が書いた基準点を、書き換えの途中でない形で読む
-bool readAnchor(const SharedHeader& h, uint64_t& frame, int64_t& qpc)
+bool readAnchor(const SharedHeader& h, uint64_t& frame, int64_t& ticks)
 {
     for (int i = 0; i < 8; ++i) {
         const uint32_t a = h.anchorSeq.load(std::memory_order_acquire);
         if (a & 1u)
             continue;
         frame = h.anchorFrame.load(std::memory_order_relaxed);
-        qpc = h.anchorQpc.load(std::memory_order_relaxed);
-        if (h.anchorSeq.load(std::memory_order_acquire) == a)
+        ticks = h.anchorQpc.load(std::memory_order_relaxed);
+        std::atomic_thread_fence(std::memory_order_acquire);
+        if (h.anchorSeq.load(std::memory_order_relaxed) == a)
             return a != 0;
     }
     return false;
@@ -131,6 +175,7 @@ void outputSilence(obs_source_t* source, const std::vector<float>& silence, uint
 
 void readerLoop(Source* s)
 {
+#if defined(_WIN32)
     SetThreadDescription(GetCurrentThread(), L"unleashing-reader");
     // 普通の優先度だと、他のアプリが動いている間は 30 ms ほど待たされて（Windows の割り当て時間）、OBS のバッファの余裕を超える。
     // OBS 標準の音声取得と同じ音声用の扱いにする。1 回の仕事は短いので他を止めることはない
@@ -139,10 +184,14 @@ void readerLoop(Source* s)
     if (!mmcss)
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
 
-    const int64_t freq = qpcFrequency();
-
     HANDLE mapping = nullptr;
     HANDLE wake = nullptr;
+#else
+    pthread_setname_np("unleashing-reader");
+    MacObsMapping mapping;
+#endif
+
+    const int64_t freq = sharedClockFrequency();
     SharedAudio* shared = nullptr;
 
     std::vector<float> left(kMaxChunkFrames), right(kMaxChunkFrames);
@@ -150,7 +199,7 @@ void readerLoop(Source* s)
     uint64_t readFrame = 0;
     uint64_t seenGeneration = 0;
     uint64_t seenBeat = 0;
-    int64_t lastBeatChange = qpcNow();
+    int64_t lastBeatChange = sharedClockNow();
     int64_t beatTimeoutMs = kBeatTimeoutMs;
     double appliedXNs = -1.0;
     bool writerAlive = false;
@@ -160,6 +209,7 @@ void readerLoop(Source* s)
 
     while (s->running.load(std::memory_order_acquire)) {
         if (!shared) {
+#if defined(_WIN32)
             mapping = OpenFileMappingW(FILE_MAP_READ | FILE_MAP_WRITE, FALSE, kMappingName);
             if (mapping)
                 shared = static_cast<SharedAudio*>(MapViewOfFile(mapping, FILE_MAP_READ | FILE_MAP_WRITE, 0, 0, sizeof(SharedAudio)));
@@ -184,10 +234,20 @@ void readerLoop(Source* s)
                 Sleep(200);
                 continue;
             }
+#else
+            if (!mapping.openReader()) {
+                std::this_thread::sleep_for(kMappingRetry);
+                continue;
+            }
+            shared = mapping.audio();
+            seenBeat = shared->header.writerBeat.load(std::memory_order_acquire);
+            lastBeatChange = sharedClockNow();
+#endif
             seenGeneration = 0;
             blog(LOG_INFO, "[unleashing-obs] found the mixer");
         }
 
+#if defined(_WIN32)
         // 本体がイベントを作る前に開いた場合に備えて、開けるまで試す
         if (!wake)
             wake = OpenEventW(SYNCHRONIZE, FALSE, kEventName);
@@ -199,11 +259,16 @@ void readerLoop(Source* s)
             WaitForSingleObject(wake, kWakeTimeoutMs);
         else
             Sleep(5);
+#else
+        std::this_thread::sleep_for(s->active.load(std::memory_order_acquire) ? kActivePoll : kInactivePoll);
+#endif
 
         SharedHeader& h = shared->header;
+#if defined(_WIN32)
         // ソースが無効（どのシーンにも出ていない）なら配信にこの音は入らないので、ランプを点けない（0.31・C13）
         if (s->active.load(std::memory_order_acquire))
             h.readerBeat.fetch_add(1, std::memory_order_relaxed);
+#endif
 
         const uint32_t cap = xCapMicros();
         h.readerXCapMicros.store(cap, std::memory_order_relaxed);
@@ -214,7 +279,7 @@ void readerLoop(Source* s)
 
         // 本体の動作の合図が止まったら何も渡さない。OBS 側では無音になる
         const uint64_t beat = h.writerBeat.load(std::memory_order_acquire);
-        const int64_t now = qpcNow();
+        const int64_t now = sharedClockNow();
         if (beat != seenBeat) {
             // 合図の間隔の 3 倍まで待つ。341 ms のブロックでは 200 ms で毎回止まったと見て、音を 1 度も渡せなかった（0.31 の検査）
             beatTimeoutMs = std::clamp<int64_t>((now - lastBeatChange) * 1000 / freq * 3, kBeatTimeoutMs, kBeatTimeoutMaxMs);
@@ -230,14 +295,28 @@ void readerLoop(Source* s)
                 writerAlive = false;
                 blog(LOG_INFO, "[unleashing-obs] the mixer stopped sending audio");
             }
+#if defined(__APPLE__)
+            if ((now - lastBeatChange) * 1000 / freq > kBeatTimeoutMaxMs) {
+                mapping.close();
+                shared = nullptr;
+                std::this_thread::sleep_for(kMappingRetry);
+            }
+#endif
             continue;
         }
+
+#if defined(__APPLE__)
+        if (!writerAlive)
+            continue;
+        if (s->active.load(std::memory_order_acquire))
+            h.readerBeat.fetch_add(1, std::memory_order_release);
+#endif
 
         const uint64_t generation = h.generation.load(std::memory_order_acquire);
         const uint32_t rate = h.sampleRate.load(std::memory_order_acquire);
         const uint32_t ring = h.ringFrames.load(std::memory_order_acquire);
         // 範囲外の値を信じて共有メモリの外を読まない（仕様書 8.1）
-        if (generation == 0 || rate == 0 || ring == 0 || rate > kMaxSampleRate || ring > kRingFrames)
+        if (generation == 0 || rate == 0 || ring <= rate / 10 || rate > kMaxSampleRate || ring > kRingFrames)
             continue;
 
         const uint64_t write = h.writeFrame.load(std::memory_order_acquire);
@@ -268,9 +347,13 @@ void readerLoop(Source* s)
         }
 
         uint64_t anchorFrame = 0;
-        int64_t anchorQpc = 0;
-        if (!readAnchor(h, anchorFrame, anchorQpc))
+        int64_t anchorTicks = 0;
+        if (!readAnchor(h, anchorFrame, anchorTicks))
             continue;
+#if defined(__APPLE__)
+        if (h.generation.load(std::memory_order_acquire) != generation)
+            continue;
+#endif
 
         const double xNs = 1000.0 * std::min(h.xMicros.load(std::memory_order_relaxed), cap);
         // 映像との差が変わった（VST を足した・PC の音の取り方を替えたなど）。70 ms 未満の変化は OBS が時刻を無視するので、
@@ -281,13 +364,19 @@ void readerLoop(Source* s)
             appliedXNs = xNs;
         }
 
+#if defined(_WIN32)
         // 映像と揃える時刻の差を毎回求める。os_gettime_ns と QPC の基準の違いを吸収する
         const uint64_t nowNs = os_gettime_ns();
-        const int64_t nowQpc = qpcNow();
+        const int64_t nowQpc = sharedClockNow();
+#endif
 
         const uint64_t available = write;
 
         while (readFrame < available && s->running.load(std::memory_order_relaxed)) {
+#if defined(__APPLE__)
+            if (!s->active.load(std::memory_order_acquire) || s->resyncRequested.load(std::memory_order_acquire))
+                break;
+#endif
             const uint32_t frames = static_cast<uint32_t>(std::min<uint64_t>(available - readFrame, kMaxChunkFrames));
             for (uint32_t i = 0; i < frames; ++i) {
                 const uint32_t pos = static_cast<uint32_t>((readFrame + i) % ring);
@@ -296,17 +385,28 @@ void readerLoop(Source* s)
             }
 
             // 読んでいる間に上書きされていないか確かめる
-            const uint64_t after = h.writeFrame.load(std::memory_order_acquire);
+            std::atomic_thread_fence(std::memory_order_acquire);
+            const uint64_t after = h.writeFrame.load(std::memory_order_relaxed);
+#if defined(__APPLE__)
+            if (h.generation.load(std::memory_order_acquire) != generation)
+                break;
+#endif
             if (after - readFrame > ring - rate / 20) {
                 h.readerOverruns.fetch_add(1, std::memory_order_relaxed);
                 s->resyncRequested.store(true, std::memory_order_release);
                 break;
             }
 
-            const double frameQpc = static_cast<double>(anchorQpc) +
+            const double frameTicks = static_cast<double>(anchorTicks) +
                 (static_cast<double>(readFrame) - static_cast<double>(anchorFrame)) * static_cast<double>(freq) / rate;
-            const double deltaNs = (frameQpc - static_cast<double>(nowQpc)) * 1.0e9 / static_cast<double>(freq);
+#if defined(_WIN32)
+            const double deltaNs = (frameTicks - static_cast<double>(nowQpc)) * 1.0e9 / static_cast<double>(freq);
             const double stampNs = static_cast<double>(nowNs) + deltaNs - xNs;
+#else
+            const double stampNs = frameTicks - xNs;
+#endif
+            if (stampNs <= 0.0)
+                break;
             const double durationNs = frames * 1.0e9 / rate;
 
             obs_source_audio audio = {};
@@ -354,6 +454,7 @@ void readerLoop(Source* s)
         }
     }
 
+#if defined(_WIN32)
     if (wake)
         CloseHandle(wake);
     if (shared)
@@ -362,6 +463,7 @@ void readerLoop(Source* s)
         CloseHandle(mapping);
     if (mmcss)
         AvRevertMmThreadCharacteristics(mmcss);
+#endif
 }
 
 const char* getName(void*)
@@ -371,19 +473,32 @@ const char* getName(void*)
 
 void* create(obs_data_t*, obs_source_t* source)
 {
-    auto* s = new Source();
-    s->obs = source;
-    s->running.store(true);
-    s->thread = std::thread(readerLoop, s);
-    return s;
+    const std::lock_guard lock(readers.mutex);
+    if (readers.stopping)
+        return nullptr;
+    std::unique_ptr<Source> s;
+    try {
+        s = std::make_unique<Source>();
+        s->obs = source;
+        readers.sources.push_back(s.get());
+        s->running.store(true);
+        s->thread = std::thread(readerLoop, s.get());
+        return s.release();
+    } catch (...) {
+        std::erase(readers.sources, s.get());
+        blog(LOG_ERROR, "[unleashing-obs] could not start an audio reader");
+        return nullptr;
+    }
 }
 
 void destroy(void* data)
 {
     auto* s = static_cast<Source*>(data);
+    const std::lock_guard lock(readers.mutex);
     s->running.store(false);
     if (s->thread.joinable())
         s->thread.join();
+    std::erase(readers.sources, s);
     delete s;
 }
 
@@ -403,6 +518,10 @@ void deactivate(void* data)
 
 bool obs_module_load(void)
 {
+    {
+        const std::lock_guard lock(readers.mutex);
+        readers.stopping = false;
+    }
     obs_source_info info = {};
     info.id = "unleashing_mixer_source";
     info.type = OBS_SOURCE_TYPE_INPUT;
@@ -414,6 +533,8 @@ bool obs_module_load(void)
     info.destroy = destroy;
     info.activate = activate;
     info.deactivate = deactivate;
+    info.type_data = &readers;
+    info.free_type_data = stopReaders;
     obs_register_source(&info);
     blog(LOG_INFO, "[unleashing-obs] version %s loaded", kPluginVersion);
     return true;
