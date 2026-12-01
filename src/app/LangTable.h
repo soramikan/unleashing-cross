@@ -998,6 +998,13 @@ inline constexpr Entry kTable[] = {
     {"音声デバイスを選んでください", "Select an audio device", "오디오 장치를 선택하세요"},
     {"音声デバイスが停止しました", "The audio device stopped", "오디오 장치가 중지되었습니다"},
     {"モニター欄で配信の音をオンにしてください", "Turn on Stream Mix in the monitor column", "모니터 열에서 방송 믹스를 켜세요"},
+    {"入力が見つかりません", "Input not found", "입력을 찾을 수 없습니다"},
+    {"出力が見つかりません", "Output not found", "출력을 찾을 수 없습니다"},
+    {"VST を読み込まずに開きました", "Opened with VSTs unloaded", "VST를 로드하지 않고 열었습니다"},
+    {"調べ終わりました", "Scan complete", "스캔 완료"},
+    {"サンプルレートを選びます", "Choose the sample rate", "샘플 레이트를 선택합니다"},
+    {"出力を増やす", "Add output", "출력 추가"},
+    {"出力する場所", "Destination", "출력 대상"},
 };
 
 }  // namespace unleashing::lang

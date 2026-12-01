@@ -673,6 +673,7 @@ public:
     // 設定（仕様書 10.7）
     virtual juce::StringArray vstFolders() = 0;
     virtual void addVstFolder(const juce::File& folder) = 0;
+    virtual bool canRemoveVstFolder(int) { return true; }
     virtual void removeVstFolder(int index) = 0;
     virtual void rescan() = 0;
     virtual juce::StringArray excludedPlugins() = 0;

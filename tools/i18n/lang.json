@@ -4958,5 +4958,40 @@
   "ja": "モニター欄で配信の音をオンにしてください",
   "en": "Turn on Stream Mix in the monitor column",
   "ko": "모니터 열에서 방송 믹스를 켜세요"
+ },
+ {
+  "ja": "入力が見つかりません",
+  "en": "Input not found",
+  "ko": "입력을 찾을 수 없습니다"
+ },
+ {
+  "ja": "出力が見つかりません",
+  "en": "Output not found",
+  "ko": "출력을 찾을 수 없습니다"
+ },
+ {
+  "ja": "VST を読み込まずに開きました",
+  "en": "Opened with VSTs unloaded",
+  "ko": "VST를 로드하지 않고 열었습니다"
+ },
+ {
+  "ja": "調べ終わりました",
+  "en": "Scan complete",
+  "ko": "스캔 완료"
+ },
+ {
+  "ja": "サンプルレートを選びます",
+  "en": "Choose the sample rate",
+  "ko": "샘플 레이트를 선택합니다"
+ },
+ {
+  "ja": "出力を増やす",
+  "en": "Add output",
+  "ko": "출력 추가"
+ },
+ {
+  "ja": "出力する場所",
+  "en": "Destination",
+  "ko": "출력 대상"
  }
 ]

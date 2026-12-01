@@ -4123,11 +4123,11 @@ public:
         const bool playing = v.state == RecorderView::Playing;
         const bool hasTape = v.state != RecorderView::Empty && !recording && v.length > 0.0;
         record_.setLit(recording);
-        record_.setUsable(!v.saving);
+        record_.setUsable(!v.saving && (model_.audioBackend().isEmpty() || !none));
         stop_.setUsable(recording || playing);
         play_.setKind(playing ? TransportButton::Kind::Pause : TransportButton::Kind::Play);
         play_.setLit(playing);
-        play_.setUsable(hasTape);
+        play_.setUsable(hasTape && (model_.audioBackend().isEmpty() || !none));
         rewind_.setUsable(hasTape);
         forward_.setUsable(hasTape);
         const bool canSave = hasTape && !v.saving;

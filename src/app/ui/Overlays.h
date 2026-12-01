@@ -2740,7 +2740,7 @@ public:
             juce::PopupMenu menu;
             const auto list = model_.vstFolders();
             for (int i = 0; i < list.size(); ++i)
-                menu.addItem(i + 1, list[i]);
+                menu.addItem(i + 1, list[i], model_.canRemoveVstFolder(i));
             juce::Component::SafePointer<SettingsPanel> self(this);
             menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&removeFolder_), [self](int chosen) {
                 if (self != nullptr && chosen > 0) {
