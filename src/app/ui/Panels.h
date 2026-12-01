@@ -731,7 +731,7 @@ public:
 
     void mouseUp(const juce::MouseEvent& e) override
     {
-        if (isEnabled() && e.mouseWasClicked() && getLocalBounds().contains(e.getPosition())) {
+        if (e.mouseWasClicked() && getLocalBounds().contains(e.getPosition())) {
             state_.store(!state_.load(std::memory_order_relaxed), std::memory_order_relaxed);
             repaint();
         }
@@ -910,7 +910,7 @@ public:
 
     void mouseUp(const juce::MouseEvent& e) override
     {
-        if (e.mouseWasClicked() && getLocalBounds().contains(e.getPosition())) {
+        if (isEnabled() && e.mouseWasClicked() && getLocalBounds().contains(e.getPosition())) {
             state_.store(!state_.load(std::memory_order_relaxed), std::memory_order_relaxed);
             repaint();
             if (onChange)
