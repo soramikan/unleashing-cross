@@ -1,0 +1,2 @@
+// Icon of Unleashing. CMake writes the path of the .ico here and puts this file in the build folder.
+1 ICON "@UNL_ICON_FILE@"

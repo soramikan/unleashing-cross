@@ -1,0 +1,4 @@
+// 製品版の係は管理者で動かす
+#include "micrelay_embed.rc"
+
+1 24 "micrelay_admin.manifest"

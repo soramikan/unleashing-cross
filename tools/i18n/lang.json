@@ -1,0 +1,4962 @@
+[
+ {
+  "ja": "\nASIO の機材やヘッドホンなど PC ごとのもの・音のファイル・VST そのものは入っていません。",
+  "en": "\nNot included: per-PC items such as the ASIO device and headphones, audio files, and the VSTs themselves.",
+  "ko": "\nASIO 장치나 헤드폰 등 PC마다 다른 항목, 음원 파일, VST 자체는 들어 있지 않습니다."
+ },
+ {
+  "ja": " % にします",
+  "en": " %",
+  "ko": " %로 설정합니다"
+ },
+ {
+  "ja": " Hz です。音がこもる可能性があります。Windows のサウンド設定でこのデバイスの形式を 48000 Hz にすると良くなります。",
+  "en": " Hz, so audio may sound muffled. Setting this device's format to 48000 Hz in the Windows Sound settings will help.",
+  "ko": " Hz입니다. 소리가 먹먹해질 수 있습니다. Windows 사운드 설정에서 이 장치의 형식을 48000 Hz로 바꾸면 좋아집니다."
+ },
+ {
+  "ja": " LUFS・全体 ",
+  "en": " LUFS, Integrated ",
+  "ko": " LUFS · 전체 "
+ },
+ {
+  "ja": " LUFS・短期 ",
+  "en": " LUFS, Short-term ",
+  "ko": " LUFS · 단기 "
+ },
+ {
+  "ja": " LUFS（",
+  "en": " LUFS (",
+  "ko": " LUFS("
+ },
+ {
+  "ja": " LUFS（測り始めてから ",
+  "en": " LUFS (measured for ",
+  "ko": " LUFS (측정 시작 후 "
+ },
+ {
+  "ja": " MB（上限 128 MB）",
+  "en": " MB (max 128 MB)",
+  "ko": " MB (최대 128 MB)"
+ },
+ {
+  "ja": " dB 大きい",
+  "en": " dB louder than other audio",
+  "ko": " dB 큼"
+ },
+ {
+  "ja": " dB 小さい",
+  "en": " dB quieter than other audio",
+  "ko": " dB 작음"
+ },
+ {
+  "ja": " ms でした。この値で揃えます",
+  "en": " ms. Syncing to this value",
+  "ko": " ms였습니다. 이 값으로 맞춥니다"
+ },
+ {
+  "ja": " ms 遅れます",
+  "en": " ms",
+  "ko": " ms 늦습니다"
+ },
+ {
+  "ja": " ms 遅れます。VST の遅れを減らしてください",
+  "en": " ms behind the video. Reduce your VST latency",
+  "ko": " ms 늦습니다. VST의 지연을 줄여 주세요"
+ },
+ {
+  "ja": " ms・報告値との差 ",
+  "en": " ms · difference from reported: ",
+  "ko": " ms · 보고값과의 차이 "
+ },
+ {
+  "ja": " ms）がおかしいので使いません。何も変えていません",
+  "en": " ms) looks wrong, so it wasn't used. Nothing was changed",
+  "ko": " ms)이 이상해서 사용하지 않았습니다. 변경 사항은 없습니다"
+ },
+ {
+  "ja": " から始めます）",
+  "en": " at start)",
+  "ko": "에서 시작)"
+ },
+ {
+  "ja": " で使っています",
+  "en": " is using it",
+  "ko": " 트랙이 사용 중"
+ },
+ {
+  "ja": " で流します",
+  "en": " applied",
+  "ko": " 적용"
+ },
+ {
+  "ja": " で測っています",
+  "en": ": measuring",
+  "ko": " 기준 측정 중"
+ },
+ {
+  "ja": " に VST を追加",
+  "en": ": Add VST",
+  "ko": "에 VST 추가"
+ },
+ {
+  "ja": " に入れるアプリ",
+  "en": ": Choose Apps",
+  "ko": ": 앱 선택"
+ },
+ {
+  "ja": " に戻ります",
+  "en": ")",
+  "ko": "로 돌아갑니다"
+ },
+ {
+  "ja": " のずれ調整",
+  "en": " Offset",
+  "ko": " 싱크 조정"
+ },
+ {
+  "ja": " のウィンドウを開いている最中に止まりました。",
+  "en": " froze while opening its window. ",
+  "ko": " 창을 여는 중에 멈췄습니다. "
+ },
+ {
+  "ja": " のキー設定",
+  "en": " Hotkeys",
+  "ko": " 단축키 설정"
+ },
+ {
+  "ja": " の中の ",
+  "en": ": scanning ",
+  "ko": " 안의 "
+ },
+ {
+  "ja": " の内蔵フィルタ",
+  "en": " Filter",
+  "ko": " 내장 필터"
+ },
+ {
+  "ja": " の内蔵リバーブ",
+  "en": " Reverb",
+  "ko": " 내장 리버브"
+ },
+ {
+  "ja": " の結果",
+  "en": " Results",
+  "ko": " 결과"
+ },
+ {
+  "ja": " の詳細設定",
+  "en": " Settings",
+  "ko": " 상세 설정"
+ },
+ {
+  "ja": " の音に入っています",
+  "en": " includes this",
+  "ko": " 소리에 들어 있습니다"
+ },
+ {
+  "ja": " を読み込み中",
+  "en": " is loading",
+  "ko": " 불러오는 중"
+ },
+ {
+  "ja": " を読み込んでいる最中に落ちました。",
+  "en": " crashed while loading. ",
+  "ko": " 불러오는 중에 강제 종료되었습니다. "
+ },
+ {
+  "ja": " を調べています（",
+  "en": ": scanning (",
+  "ko": " 스캔 중("
+ },
+ {
+  "ja": " サンプル",
+  "en": " samples",
+  "ko": " 샘플"
+ },
+ {
+  "ja": " 個",
+  "en": ")",
+  "ko": " 개"
+ },
+ {
+  "ja": " 分",
+  "en": " m",
+  "ko": " 분"
+ },
+ {
+  "ja": " 分 ",
+  "en": " m ",
+  "ko": " 분 "
+ },
+ {
+  "ja": " 回",
+  "en": "×",
+  "ko": " 회"
+ },
+ {
+  "ja": " 文字までです",
+  "en": " characters",
+  "ko": " 자까지입니다"
+ },
+ {
+  "ja": " 時間 ",
+  "en": " h ",
+  "ko": " 시간 "
+ },
+ {
+  "ja": " 曲目",
+  "en": " (BGM)",
+  "ko": "번 곡"
+ },
+ {
+  "ja": " 本",
+  "en": " VST",
+  "ko": " 개"
+ },
+ {
+  "ja": " 本を調べています",
+  "en": " plugins inside",
+  "ko": "개를 스캔하는 중"
+ },
+ {
+  "ja": " 本（理由は設定に出ます）",
+  "en": " (reasons in Settings)",
+  "ko": " 개(이유는 설정에서 확인)"
+ },
+ {
+  "ja": " 本）",
+  "en": ")",
+  "ko": "개)"
+ },
+ {
+  "ja": " 枚あった）",
+  "en": " found)",
+  "ko": " 개 있었음)"
+ },
+ {
+  "ja": " 枚（上限 64 枚）",
+  "en": " (max 64)",
+  "ko": " 개 (최대 64개)"
+ },
+ {
+  "ja": " 秒",
+  "en": " s",
+  "ko": " 초"
+ },
+ {
+  "ja": " ＊",
+  "en": " *",
+  "ko": " *"
+ },
+ {
+  "ja": "-source.zip にあります。",
+  "en": "-source.zip",
+  "ko": "-source.zip에 있습니다."
+ },
+ {
+  "ja": "0 に戻す",
+  "en": "Reset to 0",
+  "ko": "초기화"
+ },
+ {
+  "ja": "0 回",
+  "en": "0",
+  "ko": "0회"
+ },
+ {
+  "ja": "1 つ",
+  "en": "One Track",
+  "ko": "하나"
+ },
+ {
+  "ja": "1 曲ループ",
+  "en": "Repeat One",
+  "ko": "한 곡 반복"
+ },
+ {
+  "ja": "1 曲ループは今の曲を繰り返します。順には上から順に流して、最後の曲の次は最初に戻ります",
+  "en": "Repeat One repeats the current song. In Order plays top to bottom, then back to the first",
+  "ko": "한 곡 반복은 지금 곡을 반복합니다. 순서대로는 위에서부터 차례로 재생하고, 마지막 곡 다음에는 처음으로 돌아갑니다"
+ },
+ {
+  "ja": "1,500件を超える実績で配信音響を専門に行う音響エンジニア",
+  "en": "Audio engineer specializing in streams, 1,500+ jobs completed",
+  "ko": "1,500건이 넘는 실적을 가진 방송 음향 전문 엔지니어"
+ },
+ {
+  "ja": "128 サンプル",
+  "en": "128 samples",
+  "ko": "128 샘플"
+ },
+ {
+  "ja": "2 本の入力を 1 つのトラックで使うか、左と右の 2 つのトラックに分けるかを選びます",
+  "en": "Choose whether to use the 2 inputs as 1 track, or split them into 2 tracks (left and right)",
+  "ko": "입력 2개를 트랙 1개로 쓸지, 왼쪽과 오른쪽 트랙 2개로 나눌지 선택합니다"
+ },
+ {
+  "ja": "2 秒を超えました",
+  "en": "Over 2 seconds",
+  "ko": "2초를 넘었습니다"
+ },
+ {
+  "ja": "48 kHz・128 サンプル",
+  "en": "48 kHz, 128 samples",
+  "ko": "48 kHz, 128 샘플"
+ },
+ {
+  "ja": "48 kHz・480 サンプル",
+  "en": "48 kHz, 480 samples",
+  "ko": "48 kHz, 480 샘플"
+ },
+ {
+  "ja": "5 秒戻します。押し続けると速く戻ります",
+  "en": "Goes back 5 seconds. Hold to rewind faster",
+  "ko": "5초 뒤로 갑니다. 계속 누르면 빠르게 되감습니다"
+ },
+ {
+  "ja": "5 秒進めます。押し続けると速く進みます",
+  "en": "Skips ahead 5 seconds. Hold to fast-forward",
+  "ko": "5초 앞으로 갑니다. 계속 누르면 빨리 감습니다"
+ },
+ {
+  "ja": "ASIO と VST は Steinberg Media Technologies GmbH の登録商標です。",
+  "en": "ASIO and VST are registered trademarks of Steinberg Media Technologies GmbH.",
+  "ko": "ASIO와 VST는 Steinberg Media Technologies GmbH의 등록 상표입니다."
+ },
+ {
+  "ja": "ASIO のサンプルレートを選びます",
+  "en": "Choose the ASIO sample rate",
+  "ko": "ASIO 샘플 레이트를 선택합니다"
+ },
+ {
+  "ja": "ASIO のドライバーの設定のウィンドウを開きます（バッファの大きさなど）",
+  "en": "Opens the ASIO driver's settings window (buffer size, etc.)",
+  "ko": "ASIO 드라이버의 설정 창을 엽니다 (버퍼 크기 등)"
+ },
+ {
+  "ja": "ASIO の往復",
+  "en": "ASIO Round Trip",
+  "ko": "ASIO 왕복"
+ },
+ {
+  "ja": "ASIO の機材が見つかりません",
+  "en": "No ASIO device found",
+  "ko": "ASIO 장치를 찾을 수 없습니다"
+ },
+ {
+  "ja": "ASIO を選んでください",
+  "en": "Choose ASIO driver",
+  "ko": "ASIO를 선택하세요"
+ },
+ {
+  "ja": "ASIO を開かずに開く",
+  "en": "Open Without ASIO",
+  "ko": "ASIO 없이 열기"
+ },
+ {
+  "ja": "ASIO を開けません。選び直すと試します",
+  "en": "Can't open ASIO. Select it again to retry",
+  "ko": "ASIO를 열 수 없음. 다시 선택하면 재시도"
+ },
+ {
+  "ja": "ASIO 設定",
+  "en": "ASIO Setup",
+  "ko": "ASIO 설정"
+ },
+ {
+  "ja": "ASIO（",
+  "en": "ASIO (",
+  "ko": "ASIO("
+ },
+ {
+  "ja": "BGM と効果音",
+  "en": "BGM & SFX",
+  "ko": "BGM과 효과음"
+ },
+ {
+  "ja": "BGM と効果音に足している遅延",
+  "en": "Delay on BGM and SFX",
+  "ko": "BGM과 효과음에 더한 지연"
+ },
+ {
+  "ja": "BGM と効果音の大きさを −14 LUFS に揃えて鳴らします",
+  "en": "Play BGM and SFX with their loudness matched to −14 LUFS",
+  "ko": "BGM과 효과음의 음량을 −14 LUFS로 맞춰서 재생합니다"
+ },
+ {
+  "ja": "BGM の ",
+  "en": "Song ",
+  "ko": "BGM "
+ },
+ {
+  "ja": "BGM の一時停止",
+  "en": "Pause BGM",
+  "ko": "BGM 일시 정지"
+ },
+ {
+  "ja": "BGM の再生",
+  "en": "Play BGM",
+  "ko": "BGM 재생"
+ },
+ {
+  "ja": "BGM の前の曲",
+  "en": "Previous Song",
+  "ko": "BGM 이전 곡"
+ },
+ {
+  "ja": "BGM の曲を選ぶ",
+  "en": "Choose BGM",
+  "ko": "BGM 곡 선택"
+ },
+ {
+  "ja": "BGM の次の曲",
+  "en": "Next Song",
+  "ko": "BGM 다음 곡"
+ },
+ {
+  "ja": "BGM の詳細設定（ループ・フェード・クロスフェード）とキー設定のウィンドウを開きます",
+  "en": "Opens the window for BGM options (Loop, Fade, Crossfade) and key settings",
+  "ko": "BGM 상세 설정(반복·페이드·크로스페이드)과 단축키 설정 창을 엽니다"
+ },
+ {
+  "ja": "BGM の読み遅れ",
+  "en": "BGM Read Lag",
+  "ko": "BGM 읽기 지연"
+ },
+ {
+  "ja": "BGM を一時停止します",
+  "en": "Pause BGM",
+  "ko": "BGM을 일시 정지합니다"
+ },
+ {
+  "ja": "BGM を流します",
+  "en": "Play BGM",
+  "ko": "BGM을 재생합니다"
+ },
+ {
+  "ja": "BGM・ゲーム・声など、配信で流す音を全部流しながら測ってください。配信の音の VST の後で、自動調整を掛ける前の音を測ります",
+  "en": "Measure while playing everything you stream: BGM, game, voice and so on. It measures the Stream after its VSTs and before Auto Level is applied",
+  "ko": "BGM·게임·목소리 등 방송에 내보낼 소리를 모두 틀면서 측정해 주세요. 방송 소리의 VST 뒤, 자동 음량을 적용하기 전의 소리를 측정합니다"
+ },
+ {
+  "ja": "Discord の招待 URL を写します",
+  "en": "Copy the Discord invite URL",
+  "ko": "Discord 초대 URL을 복사합니다"
+ },
+ {
+  "ja": "GNU Affero General Public License version 3（AGPLv3）で配っています。無保証です。",
+  "en": "Distributed under the GNU Affero General Public License version 3 (AGPLv3). No warranty.",
+  "ko": "GNU Affero General Public License version 3(AGPLv3)로 배포합니다. 무보증입니다."
+ },
+ {
+  "ja": "IN 1 + IN 2（ステレオ）",
+  "en": "IN 1 + IN 2 (Stereo)",
+  "ko": "IN 1 + IN 2 (스테레오)"
+ },
+ {
+  "ja": "IN 1（モノ）",
+  "en": "IN 1 (Mono)",
+  "ko": "IN 1 (모노)"
+ },
+ {
+  "ja": "IN 1（左）",
+  "en": "IN 1 (L)",
+  "ko": "IN 1 (좌)"
+ },
+ {
+  "ja": "IN 2（モノ）",
+  "en": "IN 2 (Mono)",
+  "ko": "IN 2 (모노)"
+ },
+ {
+  "ja": "IN 2（右）",
+  "en": "IN 2 (R)",
+  "ko": "IN 2 (우)"
+ },
+ {
+  "ja": "IN 3（モノ）",
+  "en": "IN 3 (Mono)",
+  "ko": "IN 3 (모노)"
+ },
+ {
+  "ja": "Mail：",
+  "en": "Mail: ",
+  "ko": "메일: "
+ },
+ {
+  "ja": "OBS が開いていないか、Unleashing のソースが今のシーンに映っていません",
+  "en": "OBS isn't open, or the Unleashing source isn't in the current scene",
+  "ko": "OBS가 열려 있지 않거나, Unleashing 소스가 현재 장면에 없습니다"
+ },
+ {
+  "ja": "OBS と同時に出す先",
+  "en": "Also Output To",
+  "ko": "OBS와 동시 출력"
+ },
+ {
+  "ja": "OBS の音声バッファの設定で、配信の音が映像より ",
+  "en": "OBS audio buffering makes the stream lag the video by ",
+  "ko": "OBS의 오디오 버퍼 설정 때문에 방송 소리가 영상보다 "
+ },
+ {
+  "ja": "OBS 以外の出力",
+  "en": "Other Outputs",
+  "ko": "추가 출력"
+ },
+ {
+  "ja": "OBS 以外の出力が「声だけ」のときだけ効きます",
+  "en": "Works only when Other Outputs is set to \"Voice Only\"",
+  "ko": "추가 출력이 \"목소리만\"일 때만 작동합니다"
+ },
+ {
+  "ja": "OBS 以外の出力が「配信の音」のときは、配信以外の出力も配信の音と同じなので分けられません。上の「ミュート」を使ってください",
+  "en": "When Other Outputs are set to \"Stream\", they carry the same audio as the stream, so they can't be separated. Use \"Mute\" above",
+  "ko": "추가 출력이 \"방송 소리\"일 때는 방송 외 출력도 방송 소리와 같아서 나눌 수 없습니다. 위의 \"음소거\"를 사용하세요"
+ },
+ {
+  "ja": "OBS 以外の出力がないので使えません。上の「ミュート」を使ってください",
+  "en": "Not available because there are no Other Outputs. Use \"Mute\" above",
+  "ko": "추가 출력이 없어서 사용할 수 없습니다. 위의 \"음소거\"를 사용하세요"
+ },
+ {
+  "ja": "OBS 接続中",
+  "en": "OBS OK",
+  "ko": "OBS 연결됨"
+ },
+ {
+  "ja": "OBS 未接続",
+  "en": "No OBS",
+  "ko": "OBS 미연결"
+ },
+ {
+  "ja": "OFF の間は音量を変えません",
+  "en": "No change while OFF",
+  "ko": "OFF 중에는 음량 변경 없음"
+ },
+ {
+  "ja": "ON にすると、配信の音が目標ラウドネスに近づくように音量を上げ下げします。内蔵リミッターが ON のときだけ使えます。音量を上げると、部屋の音などのノイズも一緒に大きくなります",
+  "en": "When ON, raises or lowers the volume so the Stream gets close to the Target Loudness. Works only while the Built-in Limiter is ON. Raising the volume also makes room noise and other noise louder",
+  "ko": "ON으로 하면 방송 소리가 목표 라우드니스에 가까워지도록 음량을 올리고 내립니다. 내장 리미터가 ON일 때만 사용할 수 있습니다. 음량을 올리면 방 안의 소리 같은 노이즈도 함께 커집니다"
+ },
+ {
+  "ja": "PC の音",
+  "en": "PC Audio",
+  "ko": "PC 소리"
+ },
+ {
+  "ja": "PC の音から声まで ",
+  "en": "PC Audio to voice: ",
+  "ko": "PC 소리에서 목소리까지 "
+ },
+ {
+  "ja": "PC の音から外して、このトラックに入れます",
+  "en": "Moves it from PC Audio to this track",
+  "ko": "PC 소리에서 빼서 이 트랙에 넣습니다"
+ },
+ {
+  "ja": "PC の音だけ",
+  "en": "PC Audio Only",
+  "ko": "PC 소리만"
+ },
+ {
+  "ja": "PC の音にテスト音が届きませんでした。Windows の再生先を確かめてください。何も変えていません",
+  "en": "The test tone didn't reach PC Audio. Check the Windows playback device. Nothing was changed",
+  "ko": "테스트음이 PC 소리에 도달하지 않았습니다. Windows 재생 장치를 확인하세요. 변경 사항은 없습니다"
+ },
+ {
+  "ja": "PC の音に入れるアプリを選んでいません",
+  "en": "No apps chosen for PC Audio",
+  "ko": "PC 소리에 넣을 앱을 선택하지 않았습니다"
+ },
+ {
+  "ja": "PC の音に足している遅延",
+  "en": "Delay on PC Audio",
+  "ko": "PC 소리에 더한 지연"
+ },
+ {
+  "ja": "PC の音の VST の遅延",
+  "en": "PC Audio VST Delay",
+  "ko": "PC 소리 VST 지연"
+ },
+ {
+  "ja": "PC の音のバッファ",
+  "en": "PC Audio Buffer",
+  "ko": "PC 소리 버퍼"
+ },
+ {
+  "ja": "PC の音のミュート",
+  "en": "Mute PC Audio",
+  "ko": "PC 소리 음소거"
+ },
+ {
+  "ja": "PC の音の再生先",
+  "en": "PC Audio Playback",
+  "ko": "PC 소리 재생 장치"
+ },
+ {
+  "ja": "PC の音の再生先「",
+  "en": "The PC Audio playback device \"",
+  "ko": "PC 소리 재생 장치 \""
+ },
+ {
+  "ja": "PC の音の微調整",
+  "en": "PC Fine-Tune",
+  "ko": "PC 소리 미세 조정"
+ },
+ {
+  "ja": "PC の音の微調整を 0 ms に戻します",
+  "en": "Reset the PC audio fine-tune to 0 ms",
+  "ko": "PC 소리 미세 조정을 0 ms로 되돌립니다"
+ },
+ {
+  "ja": "PC の音の微調整を 1 ms 増やします",
+  "en": "Increase the PC audio fine-tune by 1 ms",
+  "ko": "PC 소리 미세 조정을 1 ms 늘립니다"
+ },
+ {
+  "ja": "PC の音の微調整を 1 ms 減らします",
+  "en": "Decrease the PC audio fine-tune by 1 ms",
+  "ko": "PC 소리 미세 조정을 1 ms 줄입니다"
+ },
+ {
+  "ja": "PC の音の微調整を 10 ms 増やします",
+  "en": "Increase the PC audio fine-tune by 10 ms",
+  "ko": "PC 소리 미세 조정을 10 ms 늘립니다"
+ },
+ {
+  "ja": "PC の音の微調整を 10 ms 減らします",
+  "en": "Decrease the PC audio fine-tune by 10 ms",
+  "ko": "PC 소리 미세 조정을 10 ms 줄입니다"
+ },
+ {
+  "ja": "PC の音の流し方",
+  "en": "PC Audio Mode",
+  "ko": "PC 소리 경로"
+ },
+ {
+  "ja": "PC の音の音量（配信に流す分）",
+  "en": "PC Audio volume (to the stream)",
+  "ko": "PC 소리 음량 (방송에 보내는 양)"
+ },
+ {
+  "ja": "PC の音をどう取り込むかを選びます",
+  "en": "Choose how PC audio is captured",
+  "ko": "PC 소리를 어떻게 가져올지 선택합니다"
+ },
+ {
+  "ja": "PC の音をどう取り込むかを選びます（デスクトップ音声を直接・別の再生先から取る）",
+  "en": "Choose how PC Audio is captured: Desktop Audio (Direct) or From Another Device",
+  "ko": "PC 소리를 가져오는 방법을 선택합니다 (데스크톱 오디오 직접 · 다른 장치에서 받기)"
+ },
+ {
+  "ja": "PC の音を取る再生先を選びます",
+  "en": "Choose the PC audio playback device",
+  "ko": "PC 소리를 가져올 재생 장치를 선택합니다"
+ },
+ {
+  "ja": "PC の音を取る再生先（仮想ケーブルなど）を選びます",
+  "en": "Choose the device to take PC Audio from (a virtual cable, etc.)",
+  "ko": "PC 소리를 받을 재생 장치(가상 케이블 등)를 선택합니다"
+ },
+ {
+  "ja": "PC の音ミュートで再生",
+  "en": "On PC Audio Mute",
+  "ko": "PC 소리 음소거 시 재생"
+ },
+ {
+  "ja": "PC の音ミュートで再生：PC の音のミュートで流れ始めて、解除すると止まります\n常に：再生ボタンを押すと、PC 音声の状態に関係なく再生し続けます",
+  "en": "On PC Audio Mute: starts when you mute PC Audio and stops when you unmute\nAlways: after you press Play, it keeps playing regardless of PC Audio",
+  "ko": "PC 소리 음소거 시 재생: PC 소리를 음소거하면 재생을 시작하고, 해제하면 멈춥니다\n항상: 재생 버튼을 누르면 PC 소리 상태와 관계없이 계속 재생합니다"
+ },
+ {
+  "ja": "USB マイクの接続（WASAPI）",
+  "en": "USB Mic (WASAPI)",
+  "ko": "USB 마이크 연결 (WASAPI)"
+ },
+ {
+  "ja": "USB マイクの接続（WASAPI）を使えません",
+  "en": "Can't use USB Mic (WASAPI)",
+  "ko": "USB 마이크 연결 (WASAPI)을 사용할 수 없습니다"
+ },
+ {
+  "ja": "Unleashing のウィンドウをほかのウィンドウより前に出したままにします。もう一度押すと戻ります",
+  "en": "Keeps the Unleashing window in front of other windows. Click again to undo",
+  "ko": "Unleashing 창을 다른 창보다 항상 앞에 둡니다. 다시 누르면 원래대로 돌아옵니다"
+ },
+ {
+  "ja": "Unleashing のウィンドウを透かして、後ろのウィンドウが見えるようにします",
+  "en": "Make the Unleashing window see-through so you can see the windows behind it",
+  "ko": "Unleashing 창을 반투명하게 해서 뒤에 있는 창이 보이게 합니다"
+ },
+ {
+  "ja": "Unleashing の設定のファイルではないか、壊れています。今の設定は何も変えていません。",
+  "en": "This isn't an Unleashing settings file, or it's damaged. Your current settings weren't changed.",
+  "ko": "Unleashing 설정 파일이 아니거나 손상되었습니다. 지금 설정은 아무것도 바꾸지 않았습니다."
+ },
+ {
+  "ja": "Unleashing の音を除いて受け取っています",
+  "en": "Capturing all but Unleashing's own audio",
+  "ko": "Unleashing의 소리를 빼고 받고 있습니다"
+ },
+ {
+  "ja": "Unleashing を置いたフォルダーの場所に日本語や記号が入っていると、一部の VST は本来の画面で開けません。C:\\Unleashing のように英数字だけの場所へフォルダーごと移してください。設定とセーブデータは残ります。",
+  "en": "If the path to the Unleashing folder contains non-English characters or symbols, some VSTs can't open their own window. Move the whole folder to a path with only letters and numbers, such as C:\\Unleashing. Your settings and presets are kept.",
+  "ko": "Unleashing 폴더의 경로에 한글 등 영문이 아닌 문자나 기호가 있으면 일부 VST는 원래 화면으로 열리지 않습니다. C:\\Unleashing처럼 영문과 숫자만 있는 위치로 폴더째 옮기세요. 설정과 프리셋은 유지됩니다."
+ },
+ {
+  "ja": "Unleashing 設定 ",
+  "en": "Unleashing Settings ",
+  "ko": "Unleashing 설정 "
+ },
+ {
+  "ja": "Unleashingへようこそ！",
+  "en": "Welcome to Unleashing",
+  "ko": "Unleashing에 오신 것을 환영합니다!"
+ },
+ {
+  "ja": "Unleashingへようこそ！これから、あなたの素敵な活動をサポートいたします",
+  "en": "Welcome to Unleashing. From here on, we'll support your amazing streams",
+  "ko": "Unleashing에 오신 것을 환영합니다! 앞으로 여러분의 멋진 활동을 도와드리겠습니다"
+ },
+ {
+  "ja": "Unleashingを駆使した専門的な配信の音響調整をご希望の場合",
+  "en": "If you'd like expert stream audio tuning with Unleashing,",
+  "ko": "Unleashing을 활용한 전문적인 방송 음향 조정을 원하시면"
+ },
+ {
+  "ja": "VST が準備の途中でエラーを出したので、読み込みをやめました",
+  "en": "The VST reported an error while preparing, so loading was canceled",
+  "ko": "VST가 준비 중에 오류를 내서 불러오기를 중단했습니다"
+ },
+ {
+  "ja": "VST が読み込みの途中でエラーを出しました",
+  "en": "VST reported an error while loading",
+  "ko": "VST가 불러오는 도중 오류를 냈습니다"
+ },
+ {
+  "ja": "VST のフォルダ",
+  "en": "VST Folders",
+  "ko": "VST 폴더"
+ },
+ {
+  "ja": "VST の名前の最初の文字を打つと、一覧を絞り込みます",
+  "en": "Type the start of a VST name to filter the list",
+  "ko": "VST 이름의 첫 글자를 입력하면 목록을 좁힙니다"
+ },
+ {
+  "ja": "VST は読み込みません",
+  "en": "Not loading VSTs",
+  "ko": "VST는 불러오지 않음"
+ },
+ {
+  "ja": "VST を読み込まずに開く",
+  "en": "Open Without VSTs",
+  "ko": "VST 없이 열기"
+ },
+ {
+  "ja": "VST を読み込まずに開くと、1 本ずつ戻して原因を探せます。",
+  "en": "Open without VSTs, then re-add them one by one to find the cause.",
+  "ko": "VST 없이 열면 하나씩 다시 넣으며 원인을 찾을 수 있습니다."
+ },
+ {
+  "ja": "VST を調べています",
+  "en": "Scanning VSTs",
+  "ko": "VST 스캔 중"
+ },
+ {
+  "ja": "VST を調べています ",
+  "en": "Scanning VSTs ",
+  "ko": "VST 스캔 중 "
+ },
+ {
+  "ja": "VST を選んでこのトラックに足します",
+  "en": "Choose a VST to add to this track",
+  "ko": "VST를 선택해 이 트랙에 추가합니다"
+ },
+ {
+  "ja": "VST 前",
+  "en": "Pre-VST",
+  "ko": "VST 전"
+ },
+ {
+  "ja": "VST 後",
+  "en": "Post-VST",
+  "ko": "VST 후"
+ },
+ {
+  "ja": "VST3 のフォルダを選ぶ",
+  "en": "Choose VST3 Folder",
+  "ko": "VST3 폴더 선택"
+ },
+ {
+  "ja": "VST3 を探すフォルダの一覧です",
+  "en": "The list of folders searched for VST3",
+  "ko": "VST3를 찾을 폴더 목록입니다"
+ },
+ {
+  "ja": "VST3 を探すフォルダを足します",
+  "en": "Add a folder to search for VST3",
+  "ko": "VST3를 찾을 폴더를 추가합니다"
+ },
+ {
+  "ja": "VST・EQ 後",
+  "en": "Post-VST/EQ",
+  "ko": "VST·EQ 후"
+ },
+ {
+  "ja": "Windows から直接聞く形・",
+  "en": "Direct from Windows · ",
+  "ko": "Windows 직접 듣기 · "
+ },
+ {
+  "ja": "Windows の入力デバイス",
+  "en": "Windows Input Devices",
+  "ko": "Windows 입력 장치"
+ },
+ {
+  "ja": "Windows の再生デバイスが見つかりません",
+  "en": "No Windows playback device found",
+  "ko": "Windows 재생 장치를 찾을 수 없습니다"
+ },
+ {
+  "ja": "Windows の再生デバイスを開けません。つなぐと自動で戻ります",
+  "en": "Can't open the Windows playback device. It recovers once connected",
+  "ko": "Windows 재생 장치를 열 수 없습니다. 연결하면 자동으로 복구됩니다"
+ },
+ {
+  "ja": "Windows の再生先が分かりません。PC の音が流れているか確かめてください。何も変えていません",
+  "en": "Couldn't identify the Windows playback device. Make sure PC Audio is playing. Nothing was changed",
+  "ko": "Windows의 재생 장치를 알 수 없습니다. PC 소리가 나오고 있는지 확인하세요. 변경 사항은 없습니다"
+ },
+ {
+  "ja": "Windows の再生先にテスト音を流せませんでした。何も変えていません",
+  "en": "Couldn't play a test tone on the Windows playback device. Nothing was changed",
+  "ko": "Windows 재생 장치에서 테스트음을 재생하지 못했습니다. 변경 사항은 없습니다"
+ },
+ {
+  "ja": "Windows の既定の再生デバイス",
+  "en": "Windows default playback device",
+  "ko": "Windows 기본 재생 장치"
+ },
+ {
+  "ja": "Windows の時刻",
+  "en": "Windows Clock",
+  "ko": "Windows 시각"
+ },
+ {
+  "ja": "Windows の設定を書けませんでした。何も変えていません",
+  "en": "Couldn't write Windows settings. Nothing was changed",
+  "ko": "Windows 설정을 쓰지 못했습니다. 변경 사항은 없습니다"
+ },
+ {
+  "ja": "Windows の起動時",
+  "en": "Windows Startup",
+  "ko": "Windows 시작 시"
+ },
+ {
+  "ja": "Windows の音を全部 PC の音に入れています。アプリを選ぶときはチェックを外してください",
+  "en": "All Windows audio is going into PC Audio. Uncheck this to choose apps",
+  "ko": "Windows 소리를 모두 PC 소리에 넣고 있습니다. 앱을 고르려면 체크를 해제하세요"
+ },
+ {
+  "ja": "Windows の音量",
+  "en": "Volume Mixer",
+  "ko": "볼륨 믹서"
+ },
+ {
+  "ja": "Windows の音量ミキサーを開きます",
+  "en": "Opens the Windows volume mixer",
+  "ko": "Windows 볼륨 믹서를 엽니다"
+ },
+ {
+  "ja": "Windows を起動したら Unleashing を開きます",
+  "en": "Open Unleashing when Windows starts",
+  "ko": "Windows를 시작하면 Unleashing을 엽니다"
+ },
+ {
+  "ja": "Windows を起動しても Unleashing を開きません",
+  "en": "Don't open Unleashing when Windows starts",
+  "ko": "Windows를 시작해도 Unleashing을 열지 않습니다"
+ },
+ {
+  "ja": "YouTube の広告の大きさで見ています。OBS の中で音量やフィルタを変えていると、本当の配信とずれます",
+  "en": "Based on YouTube ad loudness. If you change volume or filters inside OBS, your real stream will differ",
+  "ko": "YouTube 광고의 음량을 기준으로 봅니다. OBS 안에서 음량이나 필터를 바꾸면 실제 방송과 차이가 납니다"
+ },
+ {
+  "ja": "YouTubeの広告より小さな音です",
+  "en": "Quieter than YouTube ads",
+  "ko": "YouTube 광고보다 작습니다"
+ },
+ {
+  "ja": "\\ / : * ? \" < > | と、最後の . は名前に使えません",
+  "en": "Names can't contain \\ / : * ? \" < > | or end with a .",
+  "ko": "이름에는 \\ / : * ? \" < > | 문자를 쓸 수 없고, 마지막 글자로 . 을 쓸 수 없습니다"
+ },
+ {
+  "ja": "licenses フォルダーが見つかりません（Unleashing.exe の隣にあります）",
+  "en": "The licenses folder wasn't found (it's next to Unleashing.exe)",
+  "ko": "licenses 폴더를 찾을 수 없습니다(Unleashing.exe 옆에 있습니다)"
+ },
+ {
+  "ja": "× で閉じたとき",
+  "en": "On Close (×)",
+  "ko": "×로 닫았을 때"
+ },
+ {
+  "ja": "− は早めます。早めるとほかの音が遅れるので、配信の音全体が遅れます。",
+  "en": "− moves it earlier, which delays the other audio, so the whole stream gets delayed.",
+  "ko": "−는 앞당깁니다. 앞당기면 다른 소리가 늦어지므로 방송 소리 전체가 늦어집니다."
+ },
+ {
+  "ja": "■ 書き出した画面",
+  "en": "■ Screenshots",
+  "ko": "■ 내보낸 화면"
+ },
+ {
+  "ja": "■ 知らない項目：",
+  "en": "■ Unknown: ",
+  "ko": "■ 알 수 없는 항목: "
+ },
+ {
+  "ja": "■ 部品（画像：自分の絵・戻り先：戻り先の絵を使う・色：今までどおり色で描く）",
+  "en": "■ Parts (Image: own image, → part: fallback's image, Color: plain colors as before)",
+  "ko": "■ 부품 (이미지: 자체 이미지 · 대체: 대체 부품의 이미지 사용 · 색: 기존처럼 색으로 그림)"
+ },
+ {
+  "ja": "■ 飛ばした画像：",
+  "en": "■ Skipped: ",
+  "ko": "■ 건너뛴 이미지: "
+ },
+ {
+  "ja": "■ 飾り：",
+  "en": "■ Decor: ",
+  "ko": "■ 장식: "
+ },
+ {
+  "ja": "　全体 ",
+  "en": "  Integrated ",
+  "ko": "  전체 "
+ },
+ {
+  "ja": "　短期 ",
+  "en": "  Short-term ",
+  "ko": "  단기 "
+ },
+ {
+  "ja": "。",
+  "en": ". ",
+  "ko": ". "
+ },
+ {
+  "ja": "。#RRGGBB か #AARRGGBB で書きます）",
+  "en": ". Use #RRGGBB or #AARRGGBB)",
+  "ko": ". #RRGGBB 또는 #AARRGGBB 형식으로 쓰세요)"
+ },
+ {
+  "ja": "。【今はしない】で進んで、設定を直してから右上の設定で測れます",
+  "en": ". Press \"Not Now\", fix it, then measure in Settings at the top right",
+  "ko": ". \"나중에\"로 넘어가 설정을 고친 뒤 오른쪽 위 설정에서 측정할 수 있습니다"
+ },
+ {
+  "ja": "。何も変えていません",
+  "en": ". Nothing changed",
+  "ko": ". 변경 사항은 없습니다"
+ },
+ {
+  "ja": "。微調整は 0 に戻しました",
+  "en": ". Fine-tune reset to 0",
+  "ko": ". 미세 조정은 0으로 되돌렸습니다"
+ },
+ {
+  "ja": "「",
+  "en": "\"",
+  "ko": "\""
+ },
+ {
+  "ja": "「1 つ」に戻します",
+  "en": "Back to \"One Track\"",
+  "ko": "\"하나\"로 되돌리기"
+ },
+ {
+  "ja": "「これだけ調べ直す」は 1 本だけを、ほかと同時にせず長く待って調べます",
+  "en": "\"Rescan This\" scans only that VST, on its own, with a longer timeout",
+  "ko": "\"이것만 다시 스캔\"은 그 VST 하나만 다른 것과 동시에 하지 않고 오래 기다리며 스캔합니다"
+ },
+ {
+  "ja": "「効果音」の ",
+  "en": "\"SFX\" #",
+  "ko": "\"효과음\" #"
+ },
+ {
+  "ja": "」",
+  "en": "\"",
+  "ko": "\""
+ },
+ {
+  "ja": "」から外します",
+  "en": "\": Disconnect",
+  "ko": "\"에서 제거"
+ },
+ {
+  "ja": "」から流します。\n",
+  "en": "\" plays the test tone.\n",
+  "ko": "\"에서 나옵니다.\n"
+ },
+ {
+  "ja": "」が見つからないので、今の流し方と再生先のままにしました。つなぐと選ぶ欄を開いたときに戻ります。",
+  "en": "\" wasn't found, so the current mode and device were kept. Once it's connected, it switches back when you open the list.",
+  "ko": "\"을(를) 찾을 수 없어서 지금의 경로와 재생 장치를 유지했습니다. 연결한 뒤 선택 목록을 열면 원래대로 돌아옵니다."
+ },
+ {
+  "ja": "」というスキンはもう読み込んであります。上書きしますか？",
+  "en": "\" is already imported. Replace it?",
+  "ko": "\" 스킨은 이미 불러와 있습니다. 덮어쓸까요?"
+ },
+ {
+  "ja": "」というセーブデータがもうあります。",
+  "en": "\" already exists as a preset.",
+  "ko": "\" 프리셋이 이미 있습니다."
+ },
+ {
+  "ja": "」にします",
+  "en": "\" skin",
+  "ko": "\" 스킨으로 바꿉니다"
+ },
+ {
+  "ja": "」にします\n",
+  "en": "\" skin\n",
+  "ko": "\" 스킨으로 바꿉니다\n"
+ },
+ {
+  "ja": "」に切り替えました",
+  "en": "\" is now active",
+  "ko": "\"(으)로 전환했습니다"
+ },
+ {
+  "ja": "」に切り替えました。設定のスキンのボタンからいつでも選び直せます",
+  "en": "\" is now in use. You can change it anytime with the Skin button in Settings",
+  "ko": "\" 스킨으로 전환했습니다. 설정의 스킨 버튼에서 언제든지 다시 고를 수 있습니다"
+ },
+ {
+  "ja": "」に切り替えます",
+  "en": "\": Switch",
+  "ko": "\"(으)로 전환"
+ },
+ {
+  "ja": "」に切り替え中",
+  "en": "\" is loading",
+  "ko": "\"(으)로 전환하는 중"
+ },
+ {
+  "ja": "」の ",
+  "en": "\" #",
+  "ko": "\" #"
+ },
+ {
+  "ja": "」のキー：",
+  "en": "\" key: ",
+  "ko": "\" 키: "
+ },
+ {
+  "ja": "」のページを開きます",
+  "en": "\": open this page",
+  "ko": "\" 페이지를 엽니다"
+ },
+ {
+  "ja": "」のミュート",
+  "en": "\" Mute",
+  "ko": "\" 음소거"
+ },
+ {
+  "ja": "」の目安で音量を測り始めます",
+  "en": "\" targets: start measuring",
+  "ko": "\" 기준으로 음량 측정을 시작합니다"
+ },
+ {
+  "ja": "」の音をこのセンドへ送ります。もう一度押すと送らなくなります",
+  "en": "\" to this Send. Click again to stop sending",
+  "ko": "\"의 소리를 이 센드로 보냅니다. 다시 누르면 보내지 않습니다"
+ },
+ {
+  "ja": "」はもう読み込んであります",
+  "en": "\" is already imported",
+  "ko": "\" 스킨은 이미 불러왔습니다"
+ },
+ {
+  "ja": "」への変更を保存していません。",
+  "en": "\" has unsaved changes. ",
+  "ko": "\"의 변경 사항을 저장하지 않았습니다. "
+ },
+ {
+  "ja": "」へ送ります",
+  "en": "\": Connect",
+  "ko": "\"에 보내기"
+ },
+ {
+  "ja": "」を削除しますか",
+  "en": "\": Delete?",
+  "ko": "\"을(를) 삭제할까요?"
+ },
+ {
+  "ja": "」を外せませんでした（ファイルを消せません）",
+  "en": "\" could not be removed (the file could not be deleted)",
+  "ko": "\" 스킨을 제거하지 못했습니다(파일을 삭제할 수 없습니다)"
+ },
+ {
+  "ja": "」を外しました",
+  "en": "\" removed",
+  "ko": "\" 스킨 제거됨"
+ },
+ {
+  "ja": "」を外しますか？使っていたときはデフォルトに戻ります",
+  "en": "\": remove this skin? If it's in use, the skin goes back to Default",
+  "ko": "\" 스킨을 제거할까요? 사용 중이었다면 기본 스킨으로 돌아갑니다"
+ },
+ {
+  "ja": "」を消しますか？",
+  "en": "\": Delete?",
+  "ko": "\"을(를) 삭제할까요?"
+ },
+ {
+  "ja": "」を複製する",
+  "en": "\": Duplicate",
+  "ko": "\" 복제하기"
+ },
+ {
+  "ja": "」を読み込みました",
+  "en": "\" imported",
+  "ko": "\" 스킨 불러옴"
+ },
+ {
+  "ja": "」を読めませんでした",
+  "en": "\" couldn't be read",
+  "ko": "\" 불러오기 실패"
+ },
+ {
+  "ja": "」を選びます",
+  "en": "\": choose this option",
+  "ko": "\" 항목을 선택합니다"
+ },
+ {
+  "ja": "あと ",
+  "en": "Time left: ",
+  "ko": "남은 "
+ },
+ {
+  "ja": "いいえ",
+  "en": "No",
+  "ko": "아니요"
+ },
+ {
+  "ja": "いつもどおり開く",
+  "en": "Open Normally",
+  "ko": "평소대로 열기"
+ },
+ {
+  "ja": "かな",
+  "en": "Kana",
+  "ko": "한영"
+ },
+ {
+  "ja": "この ASIO はサンプルレートを返しません。別の機材を選んでください",
+  "en": "This ASIO driver doesn't report a sample rate. Choose a different device",
+  "ko": "이 ASIO는 샘플 레이트를 알려 주지 않습니다. 다른 장치를 선택하세요"
+ },
+ {
+  "ja": "この VST の画面を開けなかったので、つまみだけで開いています。",
+  "en": "Couldn't open this VST's window, so it's shown with knobs only.",
+  "ko": "이 VST의 화면을 열 수 없어 노브만으로 열었습니다."
+ },
+ {
+  "ja": "この VST はサイドチェインの入力を有効にできませんでした",
+  "en": "This VST couldn't enable its sidechain input",
+  "ko": "이 VST는 사이드체인 입력을 활성화하지 못했습니다"
+ },
+ {
+  "ja": "この Windows では m4a と aac を読めません",
+  "en": "This version of Windows can't read m4a or aac",
+  "ko": "이 Windows에서는 m4a와 aac를 읽을 수 없습니다"
+ },
+ {
+  "ja": "このままつなぐ",
+  "en": "Connect Anyway",
+  "ko": "그대로 연결"
+ },
+ {
+  "ja": "このまま終わると録音は消えます。録っている途中なら止まります。",
+  "en": "Quitting now will lose the recording. A recording in progress will stop.",
+  "ko": "이대로 종료하면 녹음이 사라집니다. 녹음 중이라면 멈춥니다."
+ },
+ {
+  "ja": "このアプリは PC の音の再生先（",
+  "en": "This app also plays on ",
+  "ko": "이 앱은 PC 소리의 재생 장치 ("
+ },
+ {
+  "ja": "このウィンドウを閉じます。Esc でも閉じます",
+  "en": "Closes this window. Esc also closes it.",
+  "ko": "이 창을 닫습니다. Esc로도 닫힙니다."
+ },
+ {
+  "ja": "このキーを外します",
+  "en": "Clears this key",
+  "ko": "이 키를 해제합니다"
+ },
+ {
+  "ja": "このスキンを外す",
+  "en": "Remove This Skin",
+  "ko": "이 스킨 제거"
+ },
+ {
+  "ja": "このデバイスから外す（",
+  "en": "Disconnect (",
+  "ko": "이 장치에서 해제 ("
+ },
+ {
+  "ja": "このトラックだけ",
+  "en": "This Track Only",
+  "ko": "이 트랙만"
+ },
+ {
+  "ja": "このトラックで使う入力（ASIO の入力か Windows の入力デバイス）を選びます",
+  "en": "Choose the input for this track (an ASIO input or a Windows input device)",
+  "ko": "이 트랙에서 쓸 입력(ASIO 입력 또는 Windows 입력 장치)을 선택합니다"
+ },
+ {
+  "ja": "このトラックに入れるアプリを 1 つ選びます。選んだアプリの音は PC の音から外れて、このトラックだけに入ります",
+  "en": "Choose 1 app to put in this track. Its audio leaves PC Audio and goes only into this track",
+  "ko": "이 트랙에 넣을 앱을 1개 선택합니다. 선택한 앱의 소리는 PC 소리에서 빠지고 이 트랙에만 들어갑니다"
+ },
+ {
+  "ja": "このトラックのずれ調整を 0 ms に戻します",
+  "en": "Resets this track's offset to 0 ms",
+  "ko": "이 트랙의 싱크 조정을 0 ms로 되돌립니다"
+ },
+ {
+  "ja": "このトラックのずれ調整を 1 ms 増やします",
+  "en": "Increases this track's offset by 1 ms",
+  "ko": "이 트랙의 싱크 조정을 1 ms 늘립니다"
+ },
+ {
+  "ja": "このトラックのずれ調整を 1 ms 減らします",
+  "en": "Decreases this track's offset by 1 ms",
+  "ko": "이 트랙의 싱크 조정을 1 ms 줄입니다"
+ },
+ {
+  "ja": "このトラックのずれ調整を 10 ms 増やします",
+  "en": "Increases this track's offset by 10 ms",
+  "ko": "이 트랙의 싱크 조정을 10 ms 늘립니다"
+ },
+ {
+  "ja": "このトラックのずれ調整を 10 ms 減らします",
+  "en": "Decreases this track's offset by 10 ms",
+  "ko": "이 트랙의 싱크 조정을 10 ms 줄입니다"
+ },
+ {
+  "ja": "このトラックの音が短く切れます",
+  "en": "This track cuts out briefly",
+  "ko": "이 트랙의 소리가 잠깐 끊깁니다"
+ },
+ {
+  "ja": "このトラックの音量",
+  "en": "Track Volume",
+  "ko": "이 트랙의 음량"
+ },
+ {
+  "ja": "このトラックを広げます",
+  "en": "Expand this track",
+  "ko": "이 트랙을 펼칩니다"
+ },
+ {
+  "ja": "このトラックを消します（消す前に確かめます）",
+  "en": "Remove this track (asks first)",
+  "ko": "이 트랙을 삭제합니다(삭제 전에 확인합니다)"
+ },
+ {
+  "ja": "このトラックを細く畳みます。音はそのまま流れます",
+  "en": "Collapse this track. Its audio keeps playing",
+  "ko": "이 트랙을 좁게 접습니다. 소리는 그대로 나옵니다"
+ },
+ {
+  "ja": "このバージョンの Waves のプラグインが入っていません",
+  "en": "No Waves plugins for this version are installed",
+  "ko": "이 버전의 Waves 플러그인이 설치되어 있지 않습니다"
+ },
+ {
+  "ja": "このレートでは使えません",
+  "en": "Unsupported rate",
+  "ko": "지원하지 않는 레이트"
+ },
+ {
+  "ja": "この名前で保存します",
+  "en": "Save with this name",
+  "ko": "이 이름으로 저장합니다"
+ },
+ {
+  "ja": "この名前は Windows が使っているので付けられません",
+  "en": "Windows reserves this name, so you can't use it",
+  "ko": "Windows가 쓰는 이름이라 사용할 수 없습니다"
+ },
+ {
+  "ja": "この言語で表示します。次の起動から切り替わります",
+  "en": "Shows the app in this language. Applies after restart.",
+  "ko": "이 언어로 표시합니다. 다음 실행부터 적용됩니다."
+ },
+ {
+  "ja": "この録音デバイスは ",
+  "en": "This recording device runs at ",
+  "ko": "이 녹음 장치는 "
+ },
+ {
+  "ja": "これから、あなたの素敵な活動をサポートいたします",
+  "en": "From here on, we'll support your amazing streams",
+  "ko": "앞으로 여러분의 멋진 활동을 도와드리겠습니다"
+ },
+ {
+  "ja": "これから読み込む設定と同じ名前です。別の名前にしてください",
+  "en": "Same name as the settings being imported. Please choose another name",
+  "ko": "지금 불러올 설정과 같은 이름입니다. 다른 이름으로 해 주세요"
+ },
+ {
+  "ja": "これだけ調べ直す",
+  "en": "Rescan This",
+  "ko": "이것만 다시 스캔"
+ },
+ {
+  "ja": "ずれ調整",
+  "en": "Offset",
+  "ko": "싱크 조정"
+ },
+ {
+  "ja": "ずれ調整の設定ウィンドウを開きます",
+  "en": "Opens the Offset settings",
+  "ko": "싱크 조정 설정 창을 엽니다"
+ },
+ {
+  "ja": "ずれ調整：このトラックの音が声や映像とずれるときにずらします。＋で遅らせ、−で早めます。値は「設定」で変えます",
+  "en": "Offset: shifts this track if it's out of sync with your voice or video. + delays, − advances. Set the value in \"Edit\"",
+  "ko": "싱크 조정: 이 트랙의 소리가 목소리나 영상과 어긋날 때 옮깁니다. +로 늦추고 −로 앞당깁니다. 값은 \"설정\"에서 바꿉니다"
+ },
+ {
+  "ja": "そのまま",
+  "en": "Raw",
+  "ko": "원음"
+ },
+ {
+  "ja": "その場所に書けませんでした。別の場所を選んでください。",
+  "en": "Couldn't write to that location. Please choose another one.",
+  "ko": "그 위치에 쓸 수 없었습니다. 다른 위치를 선택해 주세요."
+ },
+ {
+  "ja": "つないでいます",
+  "en": "Connecting",
+  "ko": "연결 중"
+ },
+ {
+  "ja": "つないでいません",
+  "en": "Not connected",
+  "ko": "연결하지 않음"
+ },
+ {
+  "ja": "つながっていません",
+  "en": "Not connected",
+  "ko": "연결되지 않음"
+ },
+ {
+  "ja": "つなぎ直しています",
+  "en": "Reconnecting",
+  "ko": "다시 연결하는 중"
+ },
+ {
+  "ja": "つなぎ直す（",
+  "en": "Reconnect (",
+  "ko": "다시 연결 ("
+ },
+ {
+  "ja": "つなぐ",
+  "en": "Connect",
+  "ko": "연결"
+ },
+ {
+  "ja": "つなぐ係が 10 分たっても終わりません。PC を再起動してから押し直してください",
+  "en": "The relay helper hasn't finished in 10 minutes. Restart your PC, then try again",
+  "ko": "연결 도우미가 10분이 지나도 끝나지 않습니다. PC를 다시 시작한 뒤 다시 눌러 주세요"
+ },
+ {
+  "ja": "つなぐ係（UnleashingMicRelay.exe）が見つかりません。zip の中身を全部同じフォルダーに置いてください",
+  "en": "The relay helper (UnleashingMicRelay.exe) wasn't found. Put everything from the zip in the same folder",
+  "ko": "연결 도우미(UnleashingMicRelay.exe)를 찾을 수 없습니다. zip의 내용을 모두 같은 폴더에 두세요"
+ },
+ {
+  "ja": "つなげませんでした（",
+  "en": "Couldn't connect (",
+  "ko": "연결하지 못했습니다 ("
+ },
+ {
+  "ja": "できませんでした",
+  "en": "Failed",
+  "ko": "실패했습니다"
+ },
+ {
+  "ja": "なし",
+  "en": "None",
+  "ko": "없음"
+ },
+ {
+  "ja": "の明るさの差が足りず、画面が読めなくなります）",
+  "en": ": contrast too low, the screen would be unreadable)",
+  "ko": "의 밝기 차이가 부족해서 화면을 읽을 수 없게 됩니다)"
+ },
+ {
+  "ja": "はい",
+  "en": "Yes",
+  "ko": "예"
+ },
+ {
+  "ja": "はじめの設定",
+  "en": "First Setup",
+  "ko": "처음 설정"
+ },
+ {
+  "ja": "はじめの設定を終わります",
+  "en": "Finish the first setup",
+  "ko": "처음 설정을 마칩니다"
+ },
+ {
+  "ja": "ほかのアプリを触っている間も効きます。キーはほかのアプリにもそのまま届きます",
+  "en": "Works even while you use other apps. The keys still reach those apps as usual",
+  "ko": "다른 앱을 사용하는 동안에도 작동합니다. 키 입력은 다른 앱에도 그대로 전달됩니다"
+ },
+ {
+  "ja": "まだ保存していない録音があります。消すと元に戻せません。",
+  "en": "You have an unsaved recording. Deleting it can't be undone.",
+  "ko": "아직 저장하지 않은 녹음이 있습니다. 지우면 되돌릴 수 없습니다."
+ },
+ {
+  "ja": "まだ保存していない録音です。捨てると元に戻せません。",
+  "en": "This recording isn't saved yet. Discarding it can't be undone.",
+  "ko": "아직 저장하지 않은 녹음입니다. 버리면 되돌릴 수 없습니다."
+ },
+ {
+  "ja": "まだ保存していません",
+  "en": "Not saved yet",
+  "ko": "아직 저장 안 됨"
+ },
+ {
+  "ja": "まだ測っていません（",
+  "en": "Not measured yet (",
+  "ko": "아직 측정하지 않음("
+ },
+ {
+  "ja": "まだ測っていません（機材の報告で揃えています）",
+  "en": "Not measured yet (using the device's reported latency)",
+  "ko": "아직 측정하지 않았습니다 (장치가 보고한 값으로 맞추는 중)"
+ },
+ {
+  "ja": "もう一度",
+  "en": "Again",
+  "ko": "다시"
+ },
+ {
+  "ja": "もう一度測ります",
+  "en": "Measure again",
+  "ko": "다시 측정합니다"
+ },
+ {
+  "ja": "やめました",
+  "en": "Canceled",
+  "ko": "취소됨"
+ },
+ {
+  "ja": "やめました。何も変えていません",
+  "en": "Canceled. Nothing changed",
+  "ko": "취소했습니다. 변경 사항은 없습니다"
+ },
+ {
+  "ja": "やめました。前の結果のままです",
+  "en": "Canceled. Last result kept",
+  "ko": "중지했습니다. 이전 결과가 유지됩니다"
+ },
+ {
+  "ja": "やめる",
+  "en": "Cancel",
+  "ko": "취소"
+ },
+ {
+  "ja": "ようこそ",
+  "en": "Welcome",
+  "ko": "환영합니다"
+ },
+ {
+  "ja": "アプリ",
+  "en": "App",
+  "ko": "앱"
+ },
+ {
+  "ja": "アプリ ",
+  "en": "App ",
+  "ko": "앱 "
+ },
+ {
+  "ja": "アプリのトラックと親子なので PC の音には入りません",
+  "en": "Parent/child of an App track's app, so it's not in PC Audio",
+  "ko": "앱 트랙의 앱과 부모·자식 관계라서 PC 소리에 들어가지 않습니다"
+ },
+ {
+  "ja": "アプリのトラック（",
+  "en": "App track (",
+  "ko": "앱 트랙("
+ },
+ {
+  "ja": "アプリ毎の選択",
+  "en": "Choose Apps",
+  "ko": "앱 선택"
+ },
+ {
+  "ja": "アプリ毎の選択のずれの直し",
+  "en": "App Drift Correction",
+  "ko": "앱 선택 싱크 보정"
+ },
+ {
+  "ja": "ウィンドウが出たので閉じました",
+  "en": "Closed (it opened a window)",
+  "ko": "창이 떠서 닫았습니다"
+ },
+ {
+  "ja": "ウィンドウの × を押したら Unleashing を終了します",
+  "en": "Quit Unleashing when you press the window's ×",
+  "ko": "창의 ×를 누르면 Unleashing을 종료합니다"
+ },
+ {
+  "ja": "ウィンドウの × を押したらタスクトレイにしまいます。音は止まりません",
+  "en": "Hide in the tray when you press the window's ×. Audio keeps playing",
+  "ko": "창의 ×를 누르면 트레이로 숨깁니다. 소리는 멈추지 않습니다"
+ },
+ {
+  "ja": "ウィンドウの大きさを ",
+  "en": "Set the window size to ",
+  "ko": "창 크기를 "
+ },
+ {
+  "ja": "ウィンドウを透かさずに表示します",
+  "en": "Show the window without transparency",
+  "ko": "창을 투명하지 않게 표시합니다"
+ },
+ {
+  "ja": "エキスパンダー",
+  "en": "Expander",
+  "ko": "익스팬더"
+ },
+ {
+  "ja": "エフェクトが見つかりませんでした",
+  "en": "No effects found",
+  "ko": "이펙트를 찾지 못했습니다"
+ },
+ {
+  "ja": "カワイイ",
+  "en": "Kawaii",
+  "ko": "카와이"
+ },
+ {
+  "ja": "キーなし",
+  "en": "No Key",
+  "ko": "키 없음"
+ },
+ {
+  "ja": "キーは 3 つまでです",
+  "en": "Up to 3 keys",
+  "ko": "키는 최대 3개까지입니다"
+ },
+ {
+  "ja": "キーを受け取る仕組みを始められませんでした",
+  "en": "Couldn't start the hotkey listener",
+  "ko": "단축키를 받는 기능을 시작하지 못했습니다"
+ },
+ {
+  "ja": "キーを押してください",
+  "en": "Press keys",
+  "ko": "키를 누르세요"
+ },
+ {
+  "ja": "キー：",
+  "en": "Key: ",
+  "ko": "단축키: "
+ },
+ {
+  "ja": "ギター EQ（例）",
+  "en": "Gtr EQ (ex.)",
+  "ko": "기타 EQ (예)"
+ },
+ {
+  "ja": "クラシック",
+  "en": "Classic",
+  "ko": "클래식"
+ },
+ {
+  "ja": "ゲイン",
+  "en": "Gain",
+  "ko": "게인"
+ },
+ {
+  "ja": "ゲーム",
+  "en": "Game",
+  "ko": "게임"
+ },
+ {
+  "ja": "ゲームのアプリ",
+  "en": "Game App",
+  "ko": "게임 앱"
+ },
+ {
+  "ja": "コピー",
+  "en": "Copy",
+  "ko": "복사"
+ },
+ {
+  "ja": "コンプレッサー",
+  "en": "Compressor",
+  "ko": "컴프레서"
+ },
+ {
+  "ja": "コンプ（例）",
+  "en": "Comp (ex.)",
+  "ko": "컴프 (예)"
+ },
+ {
+  "ja": "サイドチェインの入力を有効にしています",
+  "en": "Enabling sidechain input",
+  "ko": "사이드체인 입력 활성화 중"
+ },
+ {
+  "ja": "サイドチェインを使えませんでした",
+  "en": "Couldn't use the sidechain",
+  "ko": "사이드체인을 사용하지 못했습니다"
+ },
+ {
+  "ja": "サイドチェインを有効にできませんでした",
+  "en": "Couldn't enable sidechain",
+  "ko": "사이드체인을 활성화하지 못했습니다"
+ },
+ {
+  "ja": "サイドチェイン（この VST に聞かせる別の音）を選びます",
+  "en": "Choose the sidechain (another sound this VST listens to)",
+  "ko": "사이드체인(이 VST에 들려줄 다른 소리)을 선택합니다"
+ },
+ {
+  "ja": "サウンド設定",
+  "en": "Sound Settings",
+  "ko": "사운드 설정"
+ },
+ {
+  "ja": "サンプルレート",
+  "en": "Sample Rate",
+  "ko": "샘플 레이트"
+ },
+ {
+  "ja": "サンプルレートが変わったので録音を止めました",
+  "en": "Sample rate changed, recording stopped",
+  "ko": "샘플 레이트가 바뀌어 녹음을 멈췄습니다"
+ },
+ {
+  "ja": "システム音（Windows の通知音など）",
+  "en": "System Sounds (Windows alerts)",
+  "ko": "시스템 소리 (Windows 알림음 등)"
+ },
+ {
+  "ja": "スキン",
+  "en": "Skin",
+  "ko": "스킨"
+ },
+ {
+  "ja": "スキンのファイル（.unleashing-skin）かスキンパック（.unleashing-skinpack）を読み込みます。読み込んだスキンは右クリックで外せます",
+  "en": "Import a skin file (.unleashing-skin) or a skin pack (.unleashing-skinpack). Right-click an imported skin to remove it",
+  "ko": "스킨 파일(.unleashing-skin)이나 스킨 팩(.unleashing-skinpack)을 불러옵니다. 불러온 스킨은 우클릭으로 제거할 수 있습니다"
+ },
+ {
+  "ja": "スキンを「",
+  "en": "Use the \"",
+  "ko": "\""
+ },
+ {
+  "ja": "スキンを外す",
+  "en": "Remove Skin",
+  "ko": "스킨 제거"
+ },
+ {
+  "ja": "スキンを読み込みました",
+  "en": "Skin imported",
+  "ko": "스킨을 불러왔습니다"
+ },
+ {
+  "ja": "スキンを読み込む",
+  "en": "Import Skin",
+  "ko": "스킨 불러오기"
+ },
+ {
+  "ja": "スキンを読み込めませんでした",
+  "en": "Couldn't import the skin",
+  "ko": "스킨을 불러오지 못했습니다"
+ },
+ {
+  "ja": "スタートアップから外せませんでした",
+  "en": "Couldn't remove from startup",
+  "ko": "시작 프로그램에서 빼지 못했습니다"
+ },
+ {
+  "ja": "スタートアップに登録できませんでした",
+  "en": "Couldn't add to startup",
+  "ko": "시작 프로그램에 등록하지 못했습니다"
+ },
+ {
+  "ja": "スタートアップのフォルダーにショートカットがあります",
+  "en": "There's a shortcut in the Startup folder",
+  "ko": "시작 프로그램 폴더에 바로 가기가 있습니다"
+ },
+ {
+  "ja": "ステレオ ミキサー",
+  "en": "Stereo Mix",
+  "ko": "스테레오 믹스"
+ },
+ {
+  "ja": "センド",
+  "en": "Send",
+  "ko": "센드"
+ },
+ {
+  "ja": "センド ",
+  "en": "Send ",
+  "ko": "센드 "
+ },
+ {
+  "ja": "センドに揃えて声に足している遅延",
+  "en": "Delay on Mic to Match Send",
+  "ko": "센드에 맞춰 목소리에 더한 지연"
+ },
+ {
+  "ja": "センドの音量",
+  "en": "Send Volume",
+  "ko": "센드 음량"
+ },
+ {
+  "ja": "センドへ送る",
+  "en": "To Send",
+  "ko": "센드로 보내기"
+ },
+ {
+  "ja": "センドへ送る量",
+  "en": "Send Amount",
+  "ko": "센드로 보낼 양"
+ },
+ {
+  "ja": "センド受取先",
+  "en": "Send Sources",
+  "ko": "센드 받을 곳"
+ },
+ {
+  "ja": "センド受取先がありません",
+  "en": "No Send Sources",
+  "ko": "센드 받을 곳이 없습니다"
+ },
+ {
+  "ja": "セーブデータ",
+  "en": "Preset",
+  "ko": "프리셋"
+ },
+ {
+  "ja": "セーブデータの場所に書けませんでした。今の設定は何も変えていません。",
+  "en": "Couldn't write to the preset folder. Your current settings weren't changed.",
+  "ko": "프리셋 위치에 쓸 수 없었습니다. 지금 설정은 아무것도 바꾸지 않았습니다."
+ },
+ {
+  "ja": "セーブデータはまだありません",
+  "en": "No presets yet",
+  "ko": "아직 프리셋이 없습니다"
+ },
+ {
+  "ja": "セーブデータを切り替えます。名前の変更・別名で保存・バックアップもここから",
+  "en": "Switches the Preset. Rename, Save As and Backup are here too",
+  "ko": "프리셋을 전환합니다. 이름 변경, 다른 이름으로 저장, 백업도 여기서 할 수 있습니다"
+ },
+ {
+  "ja": "ソースは Unleashing-",
+  "en": "Source code: Unleashing-",
+  "ko": "소스는 Unleashing-"
+ },
+ {
+  "ja": "タスクトレイにしまいました。終わるときはアイコンを右クリックして「終了」を選んでください",
+  "en": "Minimized to the tray. To quit, right-click the icon and choose \"Exit\"",
+  "ko": "트레이로 최소화했습니다. 종료하려면 아이콘을 우클릭하고 \"종료\"를 선택하세요"
+ },
+ {
+  "ja": "タスクバーを点滅させる（トレイではアイコンに印）",
+  "en": "Flash the taskbar (or mark the icon in the tray)",
+  "ko": "작업 표시줄 깜빡이기(트레이에서는 아이콘에 표시)"
+ },
+ {
+  "ja": "タスクマネージャーで無効になっています",
+  "en": "Disabled in Task Manager",
+  "ko": "작업 관리자에서 사용 안 함 상태입니다"
+ },
+ {
+  "ja": "ダッカー（例）",
+  "en": "Ducker (ex.)",
+  "ko": "더커 (예)"
+ },
+ {
+  "ja": "ダーク",
+  "en": "Dark",
+  "ko": "다크"
+ },
+ {
+  "ja": "チェックした音だけが PC の音に入ります。スライダーは配信の音だけが変わります。自分に聞こえる音は変わりません",
+  "en": "Only checked audio goes into PC Audio. The sliders change only the stream; what you hear stays the same",
+  "ko": "체크한 소리만 PC 소리에 들어갑니다. 슬라이더는 방송 소리만 바꿉니다. 내가 듣는 소리는 바뀌지 않습니다"
+ },
+ {
+  "ja": "チェックした音だけが PC の音に入ります。今は何も選んでいないので PC の音は流れません",
+  "en": "Only checked audio goes into PC Audio. Nothing is selected now, so PC Audio is silent",
+  "ko": "체크한 소리만 PC 소리에 들어갑니다. 지금은 아무것도 선택하지 않아서 PC 소리가 나오지 않습니다"
+ },
+ {
+  "ja": "テスト音は「",
+  "en": "\"",
+  "ko": "테스트음은 \""
+ },
+ {
+  "ja": "ディエッサー",
+  "en": "De-esser",
+  "ko": "디에서"
+ },
+ {
+  "ja": "ディスクの空きが少ないので録れません",
+  "en": "Low disk space, can't record",
+  "ko": "디스크 공간이 부족해 녹음할 수 없습니다"
+ },
+ {
+  "ja": "ディスクの空きが少ないので録音を止めました",
+  "en": "Low disk space, recording stopped",
+  "ko": "디스크 공간이 부족해 녹음을 멈췄습니다"
+ },
+ {
+  "ja": "ディレイ",
+  "en": "Delay",
+  "ko": "딜레이"
+ },
+ {
+  "ja": "ディレイ（例）",
+  "en": "Delay (ex.)",
+  "ko": "딜레이 (예)"
+ },
+ {
+  "ja": "デジタル オーディオ インターフェイス (USB Capture HDMI)",
+  "en": "USB Capture HDMI",
+  "ko": "캡처 보드 (HDMI)"
+ },
+ {
+  "ja": "デスクトップ音声",
+  "en": "Desktop Audio",
+  "ko": "데스크톱 오디오"
+ },
+ {
+  "ja": "デスクトップ音声はそのまま聞こえています。二重になる音は選べません",
+  "en": "Desktop Audio is already heard as is. Sounds that would double can't be selected",
+  "ko": "데스크톱 오디오는 그대로 들리고 있습니다. 중복되는 소리는 선택할 수 없습니다"
+ },
+ {
+  "ja": "デスクトップ音声を直接",
+  "en": "Desktop Audio (Direct)",
+  "ko": "데스크톱 오디오 직접"
+ },
+ {
+  "ja": "デスクトップ音声を直接流している間は効きません",
+  "en": "Doesn't work while using Desktop Audio (Direct)",
+  "ko": "\"데스크톱 오디오 직접\"을 쓰는 동안에는 작동하지 않습니다"
+ },
+ {
+  "ja": "デフォルト",
+  "en": "Default",
+  "ko": "기본"
+ },
+ {
+  "ja": "トラックの名前",
+  "en": "Track Name",
+  "ko": "트랙 이름"
+ },
+ {
+  "ja": "トラックの色を選ぶ",
+  "en": "Pick the track color",
+  "ko": "트랙 색을 선택합니다"
+ },
+ {
+  "ja": "トラックを足します。センド・別の入力・効果音・BGM・アプリから選びます",
+  "en": "Adds a track. Choose from Send, Input, SFX, BGM or App",
+  "ko": "트랙을 추가합니다. 센드·다른 입력·효과음·BGM·앱 중에서 선택합니다"
+ },
+ {
+  "ja": "トレイにしまう",
+  "en": "Hide in Tray",
+  "ko": "트레이로 숨기기"
+ },
+ {
+  "ja": "ドラッグで動かします（Shift で細かく）。ホイールで 0.5 dB ずつ。ダブルクリックで ",
+  "en": "Drag to adjust (Shift for fine control). Mouse wheel: 0.5 dB steps. Double-click to reset (",
+  "ko": "드래그해서 움직입니다 (Shift로 미세 조정). 휠로 0.5 dB씩. 더블클릭하면 "
+ },
+ {
+  "ja": "ハイパス",
+  "en": "High-pass",
+  "ko": "하이패스"
+ },
+ {
+  "ja": "バックアップできませんでした",
+  "en": "Couldn't back up",
+  "ko": "백업하지 못했습니다"
+ },
+ {
+  "ja": "バッファ",
+  "en": "Buffer",
+  "ko": "버퍼"
+ },
+ {
+  "ja": "パック：",
+  "en": "Pack: ",
+  "ko": "팩: "
+ },
+ {
+  "ja": "パン",
+  "en": "Pan",
+  "ko": "팬"
+ },
+ {
+  "ja": "パン（左右の位置）。ドラッグで動かします。ダブルクリックで最初の位置に戻ります",
+  "en": "Pan (left/right position). Drag to move. Double-click to reset",
+  "ko": "팬 (좌우 위치). 드래그해서 움직입니다. 더블클릭하면 처음 위치로 돌아갑니다"
+ },
+ {
+  "ja": "フェードアウト",
+  "en": "Fade Out",
+  "ko": "페이드 아웃"
+ },
+ {
+  "ja": "フェードイン",
+  "en": "Fade In",
+  "ko": "페이드 인"
+ },
+ {
+  "ja": "フォルダを外す",
+  "en": "Remove Folder",
+  "ko": "폴더 제거"
+ },
+ {
+  "ja": "フォルダを足す",
+  "en": "Add Folder",
+  "ko": "폴더 추가"
+ },
+ {
+  "ja": "ヘッドホンだけで再生します。配信には流れません",
+  "en": "Plays in headphones only. Not sent to the stream",
+  "ko": "헤드폰으로만 재생합니다. 방송에는 나가지 않습니다"
+ },
+ {
+  "ja": "ヘッドホンだけで再生中",
+  "en": "Playing in headphones only",
+  "ko": "헤드폰으로만 재생 중"
+ },
+ {
+  "ja": "ヘッドホンで聞くこの音の量",
+  "en": "Headphone volume for this sound",
+  "ko": "이 소리의 헤드폰 음량"
+ },
+ {
+  "ja": "ヘッドホンと同じ出力です",
+  "en": "Same as Headphones",
+  "ko": "헤드폰과 같은 출력입니다"
+ },
+ {
+  "ja": "ヘッドホンに出す ASIO の出力を選びます",
+  "en": "Choose the ASIO output for your headphones",
+  "ko": "헤드폰으로 내보낼 ASIO 출력을 선택합니다"
+ },
+ {
+  "ja": "ヘッドホンに知らせの音を鳴らす",
+  "en": "Play a chime in headphones",
+  "ko": "헤드폰에 알림음 울리기"
+ },
+ {
+  "ja": "ヘッドホンの出力",
+  "en": "Headphone Output",
+  "ko": "헤드폰 출력"
+ },
+ {
+  "ja": "ヘッドホンの出力が「なし」です",
+  "en": "Headphone output is \"None\"",
+  "ko": "헤드폰 출력이 \"없음\"입니다"
+ },
+ {
+  "ja": "ヘッドホンの出力が機材にありません。選び直してください",
+  "en": "The headphone output isn't on the device. Choose again",
+  "ko": "헤드폰 출력이 장치에 없습니다. 다시 선택하세요"
+ },
+ {
+  "ja": "ヘッドホンの出力を選びます",
+  "en": "Choose the headphone output",
+  "ko": "헤드폰 출력을 선택합니다"
+ },
+ {
+  "ja": "ヘッドホンの出力を選んでから測ってください",
+  "en": "Choose a Headphones output first",
+  "ko": "헤드폰 출력을 선택한 뒤 측정하세요"
+ },
+ {
+  "ja": "ヘッドホンの出力を選んでください",
+  "en": "Choose a headphone output",
+  "ko": "헤드폰 출력을 선택하세요"
+ },
+ {
+  "ja": "ヘッドホン全体",
+  "en": "Headphones",
+  "ko": "헤드폰 전체"
+ },
+ {
+  "ja": "ヘッドホン全体の音量",
+  "en": "Overall headphone volume",
+  "ko": "헤드폰 전체 음량"
+ },
+ {
+  "ja": "ホットキー",
+  "en": "Hotkeys",
+  "ko": "단축키"
+ },
+ {
+  "ja": "ボーカル EQ（例）",
+  "en": "Vocal EQ (ex.)",
+  "ko": "보컬 EQ (예)"
+ },
+ {
+  "ja": "マイク",
+  "en": "Mic",
+  "ko": "마이크"
+ },
+ {
+  "ja": "マイク (C922 Pro Stream Webcam)",
+  "en": "Mic (C922 Pro Stream Webcam)",
+  "ko": "마이크 (C922 Pro Stream Webcam)"
+ },
+ {
+  "ja": "マイク (Realtek(R) Audio)（ステレオ）",
+  "en": "Realtek Mic (Stereo)",
+  "ko": "Realtek 마이크 (스테레오)"
+ },
+ {
+  "ja": "マイク (Realtek(R) Audio)（モノ）",
+  "en": "Realtek Mic (Mono)",
+  "ko": "Realtek 마이크 (모노)"
+ },
+ {
+  "ja": "マイク (USB Audio Device)",
+  "en": "Mic (USB Audio Device)",
+  "ko": "마이크 (USB Audio Device)"
+ },
+ {
+  "ja": "マイク (USB Microphone)（ステレオ）",
+  "en": "USB Mic (Stereo)",
+  "ko": "USB 마이크 (스테레오)"
+ },
+ {
+  "ja": "マイク (USB Microphone)（モノ）",
+  "en": "USB Mic (Mono)",
+  "ko": "USB 마이크 (모노)"
+ },
+ {
+  "ja": "マイク 右",
+  "en": "Mic Right",
+  "ko": "마이크 우"
+ },
+ {
+  "ja": "マイク 右（VST 前）",
+  "en": "Mic R (Pre-VST)",
+  "ko": "마이크 우 (VST 전)"
+ },
+ {
+  "ja": "マイク 左",
+  "en": "Mic Left",
+  "ko": "마이크 좌"
+ },
+ {
+  "ja": "マイク 左（VST 前）",
+  "en": "Mic L (Pre-VST)",
+  "ko": "마이크 좌 (VST 전)"
+ },
+ {
+  "ja": "マイク 左（VST 後）",
+  "en": "Mic L (Post-VST)",
+  "ko": "마이크 좌 (VST 후)"
+ },
+ {
+  "ja": "マイクとして送っている録音デバイスを声に使っています。声の入力を選び直してください",
+  "en": "The recording device sent as a mic is also used for your voice. Choose the voice input again",
+  "ko": "마이크로 보내는 녹음 장치를 목소리에 쓰고 있습니다. 목소리 입력을 다시 선택하세요"
+ },
+ {
+  "ja": "マイクにテスト音が届きませんでした。ヘッドホンやイヤホンをもっとマイクに近づけて、もう一度試してください。何も変えていません",
+  "en": "The test tone didn't reach the mic. Move your headphones or earphones closer to the mic and try again. Nothing was changed",
+  "ko": "테스트음이 마이크에 도달하지 않았습니다. 헤드폰이나 이어폰을 마이크에 더 가까이 대고 다시 시도하세요. 변경 사항은 없습니다"
+ },
+ {
+  "ja": "マイクのバッファ",
+  "en": "Mic Buffer",
+  "ko": "마이크 버퍼"
+ },
+ {
+  "ja": "マイクのミュート（両方）",
+  "en": "Mute Mic (Both)",
+  "ko": "마이크 음소거 (둘 다)"
+ },
+ {
+  "ja": "マイクのミュート（配信だけ）",
+  "en": "Mute Mic (Stream Only)",
+  "ko": "마이크 음소거 (방송만)"
+ },
+ {
+  "ja": "マイクのミュート（配信以外）",
+  "en": "Mute Mic (Others)",
+  "ko": "마이크 음소거 (방송 외)"
+ },
+ {
+  "ja": "マイクの入力",
+  "en": "Mic Input",
+  "ko": "마이크 입력"
+ },
+ {
+  "ja": "マイクの入力を選びます",
+  "en": "Choose the mic input",
+  "ko": "마이크 입력을 선택합니다"
+ },
+ {
+  "ja": "マイクの入力（ASIO の入力）を選びます",
+  "en": "Choose the mic input (ASIO input)",
+  "ko": "마이크 입력(ASIO 입력)을 선택합니다"
+ },
+ {
+  "ja": "マイクの内蔵リバーブ",
+  "en": "Mic Reverb",
+  "ko": "마이크 내장 리버브"
+ },
+ {
+  "ja": "マイクの受け口",
+  "en": "Mic Capture",
+  "ko": "마이크 수신"
+ },
+ {
+  "ja": "マイクの音量（配信に流す分）",
+  "en": "Mic volume (to the stream)",
+  "ko": "마이크 음량 (방송에 보내는 양)"
+ },
+ {
+  "ja": "マイクを Unleashing の音にする",
+  "en": "Use Unleashing as a Mic",
+  "ko": "마이크를 Unleashing 소리로 바꾸기"
+ },
+ {
+  "ja": "マイクを別のアプリが排他で使っています",
+  "en": "Another app is using the mic exclusively",
+  "ko": "다른 앱이 마이크를 독점하고 있습니다"
+ },
+ {
+  "ja": "マイク（VST 前）",
+  "en": "Mic (Pre-VST)",
+  "ko": "마이크 (VST 전)"
+ },
+ {
+  "ja": "マイク（VST 後）",
+  "en": "Mic (Post-VST)",
+  "ko": "마이크 (VST 후)"
+ },
+ {
+  "ja": "マイク（録音デバイス）が見つかりません",
+  "en": "Mic (recording device) not found",
+  "ko": "마이크(녹음 장치)를 찾을 수 없습니다"
+ },
+ {
+  "ja": "マイク：",
+  "en": "Mic: ",
+  "ko": "마이크: "
+ },
+ {
+  "ja": "ミュート",
+  "en": "Mute",
+  "ko": "음소거"
+ },
+ {
+  "ja": "ミュートのまま喋っているときに、タスクバーを点滅させて知らせます",
+  "en": "Flash the taskbar to warn you when you talk while muted",
+  "ko": "음소거 상태로 말하고 있을 때 작업 표시줄을 깜빡여 알려 줍니다"
+ },
+ {
+  "ja": "ミュートのまま喋っているときに、ヘッドホンに小さな知らせの音を鳴らします",
+  "en": "Play a soft chime in your headphones when you talk while muted",
+  "ko": "음소거 상태로 말하고 있을 때 헤드폰에 작은 알림음을 울립니다"
+ },
+ {
+  "ja": "ミュート中",
+  "en": "Muted",
+  "ko": "음소거 중"
+ },
+ {
+  "ja": "ミュート中です（声が入っています）",
+  "en": "You're muted (voice detected)",
+  "ko": "음소거 중입니다 (목소리 감지됨)"
+ },
+ {
+  "ja": "ミュート中に\n声が入ったら",
+  "en": "Talking\nWhile Muted",
+  "ko": "음소거 중에\n말하면"
+ },
+ {
+  "ja": "ミュート中に声が入っています",
+  "en": "Voice heard while muted",
+  "ko": "음소거 중 목소리 감지"
+ },
+ {
+  "ja": "メモリが足りません",
+  "en": "Out of memory",
+  "ko": "메모리가 부족합니다"
+ },
+ {
+  "ja": "メールアドレスを写します",
+  "en": "Copy the e-mail address",
+  "ko": "메일 주소를 복사합니다"
+ },
+ {
+  "ja": "モダン",
+  "en": "Modern",
+  "ko": "모던"
+ },
+ {
+  "ja": "モニター",
+  "en": "Monitor",
+  "ko": "모니터"
+ },
+ {
+  "ja": "モニターで聞く形",
+  "en": "Via Monitor",
+  "ko": "모니터로 듣기"
+ },
+ {
+  "ja": "モニター：PC の音（VST・EQ 後）",
+  "en": "Monitor: PC Audio (Post-VST/EQ)",
+  "ko": "모니터: PC 소리 (VST·EQ 후)"
+ },
+ {
+  "ja": "モニター：PC の音（そのまま）",
+  "en": "Monitor: PC Audio (Raw)",
+  "ko": "모니터: PC 소리 (원음)"
+ },
+ {
+  "ja": "モニター：「",
+  "en": "Monitor: \"",
+  "ko": "모니터: \""
+ },
+ {
+  "ja": "モニター：マイク（VST 前）",
+  "en": "Monitor: Mic (Pre-VST)",
+  "ko": "모니터: 마이크 (VST 전)"
+ },
+ {
+  "ja": "モニター：マイク（VST 後）",
+  "en": "Monitor: Mic (Post-VST)",
+  "ko": "모니터: 마이크 (VST 후)"
+ },
+ {
+  "ja": "モニター：配信の音（VST 後）",
+  "en": "Monitor: Stream (Post-VST)",
+  "ko": "모니터: 방송 소리 (VST 후)"
+ },
+ {
+  "ja": "モノ",
+  "en": "Mono",
+  "ko": "모노"
+ },
+ {
+  "ja": "ライセンスのフォルダーを開く",
+  "en": "Open Licenses Folder",
+  "ko": "라이선스 폴더 열기"
+ },
+ {
+  "ja": "ライセンスの本文と使っている部品の一覧は licenses フォルダーにあります。",
+  "en": "The license text and the list of components used are in the licenses folder.",
+  "ko": "라이선스 본문과 사용 중인 구성 요소 목록은 licenses 폴더에 있습니다."
+ },
+ {
+  "ja": "ラウドネス",
+  "en": "Loudness",
+  "ko": "라우드니스"
+ },
+ {
+  "ja": "リセット",
+  "en": "Reset",
+  "ko": "리셋"
+ },
+ {
+  "ja": "リバーブ",
+  "en": "Reverb",
+  "ko": "리버브"
+ },
+ {
+  "ja": "リバーブ（例）",
+  "en": "Reverb (ex.)",
+  "ko": "리버브 (예)"
+ },
+ {
+  "ja": "リミッターの遅延",
+  "en": "Limiter Delay",
+  "ko": "리미터 지연"
+ },
+ {
+  "ja": "ループになるので受け取りません",
+  "en": "Skipped to avoid a loop",
+  "ko": "루프가 생겨서 받지 않습니다"
+ },
+ {
+  "ja": "ループになるので止めました",
+  "en": "Stopped to avoid a loop",
+  "ko": "루프가 생겨서 멈췄습니다"
+ },
+ {
+  "ja": "ロック中は動かせません。錠を押すと外れます",
+  "en": "Can't move while locked. Click the lock to unlock",
+  "ko": "잠겨 있어 움직일 수 없습니다. 자물쇠를 누르면 풀립니다"
+ },
+ {
+  "ja": "ロック中は打ち込めません",
+  "en": "Locked: can't type",
+  "ko": "잠금 중에는 입력할 수 없음"
+ },
+ {
+  "ja": "ロック中（押すと動かせるようにする）",
+  "en": "Locked (click to unlock)",
+  "ko": "잠금 중 (누르면 잠금 해제)"
+ },
+ {
+  "ja": "・",
+  "en": " · ",
+  "ko": " · "
+ },
+ {
+  "ja": "・ほか ",
+  "en": " (+",
+  "ko": " 외 "
+ },
+ {
+  "ja": "・ほかの音なし",
+  "en": " · no other audio",
+  "ko": " · 다른 소리 없음"
+ },
+ {
+  "ja": "・ほかの音より ",
+  "en": " · ",
+  "ko": " · 다른 소리보다 "
+ },
+ {
+  "ja": "・マイクとして送っています",
+  "en": " · Sending as mic",
+  "ko": " · 마이크로 보내는 중"
+ },
+ {
+  "ja": "・一番長い ",
+  "en": " · Longest ",
+  "ko": " · 가장 긴 "
+ },
+ {
+  "ja": "・中の VST ",
+  "en": " · has ",
+  "ko": " · 내부 VST "
+ },
+ {
+  "ja": "・外した VST ",
+  "en": " · Excluded ",
+  "ko": " · 제외된 VST "
+ },
+ {
+  "ja": "・待機中",
+  "en": " · Idle",
+  "ko": " · 대기 중"
+ },
+ {
+  "ja": "・送っています",
+  "en": " · Sending",
+  "ko": " · 보내는 중"
+ },
+ {
+  "ja": "・遅れて捨てた音 ",
+  "en": " · Late drops ",
+  "ko": " · 늦어서 버린 소리 "
+ },
+ {
+  "ja": "一時停止",
+  "en": "Pause",
+  "ko": "일시 정지"
+ },
+ {
+  "ja": "一緒に動きます：",
+  "en": "Linked with: ",
+  "ko": "함께 동작: "
+ },
+ {
+  "ja": "一覧から外した VST",
+  "en": "Excluded VSTs",
+  "ko": "목록에서 제외한 VST"
+ },
+ {
+  "ja": "上下にドラッグ（Shift で細かく）かホイールで動かします。ダブルクリックで最初の値。数字を押すと打ち込めます",
+  "en": "Drag up/down (Shift for fine control) or use the mouse wheel. Double-click to reset. Click the number to type a value",
+  "ko": "위아래로 드래그하거나 (Shift로 미세 조정) 휠로 움직입니다. 더블클릭하면 처음 값으로 돌아갑니다. 숫자를 누르면 입력할 수 있습니다"
+ },
+ {
+  "ja": "上書きする",
+  "en": "Replace",
+  "ko": "덮어쓰기"
+ },
+ {
+  "ja": "下記メールアドレスにご相談ください",
+  "en": "please email the address below",
+  "ko": "아래 메일 주소로 문의해 주세요"
+ },
+ {
+  "ja": "不具合報告について",
+  "en": "Bug Reports",
+  "ko": "버그 제보"
+ },
+ {
+  "ja": "不具合報告の Discord サーバーをブラウザで開きます",
+  "en": "Open the bug-report Discord server in your browser",
+  "ko": "버그 제보용 Discord 서버를 브라우저에서 엽니다"
+ },
+ {
+  "ja": "不具合報告は下記のDiscordサーバーで対応しています",
+  "en": "Bug reports are handled on the Discord server below",
+  "ko": "버그 제보는 아래 Discord 서버에서 받고 있습니다"
+ },
+ {
+  "ja": "中の VST も消えます。",
+  "en": "Its VSTs are deleted too. ",
+  "ko": "트랙 안의 VST도 삭제됩니다. "
+ },
+ {
+  "ja": "中央",
+  "en": "Center",
+  "ko": "중앙"
+ },
+ {
+  "ja": "二重になっています",
+  "en": "Audio Doubled",
+  "ko": "소리가 중복됩니다"
+ },
+ {
+  "ja": "今 ",
+  "en": "Now ",
+  "ko": "현재 "
+ },
+ {
+  "ja": "今の Windows の既定の再生デバイス：",
+  "en": "Default playback device: ",
+  "ko": "현재 Windows 기본 재생 장치: "
+ },
+ {
+  "ja": "今の機材にはない出力です",
+  "en": "Not on this device",
+  "ko": "현재 장치에 없는 출력"
+ },
+ {
+  "ja": "今の状態にはまだ名前がありません。切り替えると今の状態はなくなります。",
+  "en": "Your current state has no name yet. If you switch, it will be lost.",
+  "ko": "지금 상태에는 아직 이름이 없습니다. 전환하면 지금 상태는 사라집니다."
+ },
+ {
+  "ja": "今の状態をこのセーブデータに保存します",
+  "en": "Saves the current state to this Preset",
+  "ko": "현재 상태를 이 프리셋에 저장합니다"
+ },
+ {
+  "ja": "今の録音を捨てます",
+  "en": "Discard Recording",
+  "ko": "현재 녹음 버리기"
+ },
+ {
+  "ja": "今の録音を捨てます。保存したファイルは消えません",
+  "en": "Discards the current recording. Saved files are kept",
+  "ko": "지금 녹음을 버립니다. 저장한 파일은 지워지지 않습니다"
+ },
+ {
+  "ja": "今の音はそのままです。ファイルが壊れているか、消えています。",
+  "en": "The current sound stays as is. The file is damaged or missing.",
+  "ko": "지금 소리는 그대로입니다. 파일이 손상되었거나 없어졌습니다."
+ },
+ {
+  "ja": "今の音はそのままです。ファイルが開かれていないか、名前に問題がないかを確かめてください。",
+  "en": "The current sound stays as is. Check that the file isn't open elsewhere and the name is valid.",
+  "ko": "지금 소리는 그대로입니다. 파일이 열려 있지 않은지, 이름에 문제가 없는지 확인해 주세요."
+ },
+ {
+  "ja": "今はしない",
+  "en": "Not Now",
+  "ko": "나중에"
+ },
+ {
+  "ja": "他のアプリが ASIO を使っています",
+  "en": "Another app is using ASIO",
+  "ko": "다른 앱이 ASIO를 사용 중입니다"
+ },
+ {
+  "ja": "作った人：",
+  "en": "Made by ",
+  "ko": "제작: "
+ },
+ {
+  "ja": "使っている部品のライセンスのフォルダーを開きます",
+  "en": "Open the folder with the licenses of the components used",
+  "ko": "사용 중인 구성 요소의 라이선스 폴더를 엽니다"
+ },
+ {
+  "ja": "例：歌枠",
+  "en": "e.g. Singing",
+  "ko": "예: 노래"
+ },
+ {
+  "ja": "保存",
+  "en": "Save",
+  "ko": "저장"
+ },
+ {
+  "ja": "保存が終わってから録ってください",
+  "en": "Record after saving is done",
+  "ko": "저장이 끝난 뒤에 녹음하세요"
+ },
+ {
+  "ja": "保存していない録音があります",
+  "en": "Unsaved recording",
+  "ko": "저장하지 않은 녹음이 있습니다"
+ },
+ {
+  "ja": "保存しています ",
+  "en": "Saving ",
+  "ko": "저장 중 "
+ },
+ {
+  "ja": "保存して切り替える",
+  "en": "Save & Switch",
+  "ko": "저장 후 전환"
+ },
+ {
+  "ja": "保存しました",
+  "en": "Saved",
+  "ko": "저장됨"
+ },
+ {
+  "ja": "保存しました・一部が欠けています",
+  "en": "Saved · Some audio missing",
+  "ko": "저장됨 · 일부 누락"
+ },
+ {
+  "ja": "保存せずに終わる",
+  "en": "Quit Without Saving",
+  "ko": "저장하지 않고 종료"
+ },
+ {
+  "ja": "保存せずに閉じます",
+  "en": "Close without saving",
+  "ko": "저장하지 않고 닫습니다"
+ },
+ {
+  "ja": "保存せず切り替える",
+  "en": "Switch Without Saving",
+  "ko": "저장하지 않고 전환"
+ },
+ {
+  "ja": "保存できませんでした",
+  "en": "Couldn't save",
+  "ko": "저장하지 못했습니다"
+ },
+ {
+  "ja": "保存できませんでした。空きと場所を確かめてください",
+  "en": "Couldn't save. Check the free space and location",
+  "ko": "저장하지 못했습니다. 여유 공간과 위치를 확인하세요"
+ },
+ {
+  "ja": "保存の名前を打ちます",
+  "en": "Type a name to save as",
+  "ko": "저장할 이름을 입력합니다"
+ },
+ {
+  "ja": "元に戻せません。",
+  "en": "This can't be undone.",
+  "ko": "되돌릴 수 없습니다."
+ },
+ {
+  "ja": "元に戻せません。今の音は変わりません。",
+  "en": "Can't be undone. The current sound stays as is.",
+  "ko": "되돌릴 수 없습니다. 지금 소리는 바뀌지 않습니다."
+ },
+ {
+  "ja": "元の設定の控えがありません",
+  "en": "No backup to restore",
+  "ko": "원래 설정의 백업이 없습니다"
+ },
+ {
+  "ja": "入れた効果音も消えます。",
+  "en": "Its SFX are deleted too. ",
+  "ko": "넣은 효과음도 삭제됩니다. "
+ },
+ {
+  "ja": "入れた曲の一覧も消えます。",
+  "en": "Its song list is deleted too. ",
+  "ko": "넣은 곡 목록도 삭제됩니다. "
+ },
+ {
+  "ja": "入出力の形が合いません",
+  "en": "Input/output layout doesn't match",
+  "ko": "입출력 구성 불일치"
+ },
+ {
+  "ja": "全ミュート",
+  "en": "Mute All",
+  "ko": "전체 음소거"
+ },
+ {
+  "ja": "全ミュートにしたのでやめました",
+  "en": "Stopped by Mute All",
+  "ko": "전체 음소거로 중지했습니다"
+ },
+ {
+  "ja": "全ミュートにしたのでやめました。前の結果のままです",
+  "en": "Stopped by Mute All. The last result is kept",
+  "ko": "전체 음소거로 중지했습니다. 이전 결과가 유지됩니다"
+ },
+ {
+  "ja": "全ミュートの間は測れません",
+  "en": "Can't measure during Mute All",
+  "ko": "전체 음소거 중에는 측정 불가"
+ },
+ {
+  "ja": "全ミュート中",
+  "en": "All Muted",
+  "ko": "전체 음소거 중"
+ },
+ {
+  "ja": "全ミュート中は測れません",
+  "en": "Can't measure during Mute All",
+  "ko": "전체 음소거 중에는 측정할 수 없습니다"
+ },
+ {
+  "ja": "全体",
+  "en": "Int",
+  "ko": "전체"
+ },
+ {
+  "ja": "全体 ",
+  "en": "Integrated ",
+  "ko": "전체 "
+ },
+ {
+  "ja": "全体の LUFS を 0 から測り直します",
+  "en": "Restarts Integrated LUFS from 0",
+  "ko": "전체 LUFS를 0부터 다시 측정합니다"
+ },
+ {
+  "ja": "全部のトラックをまとめてミュートします。もう一度押すと押す前の状態に戻ります",
+  "en": "Mutes all tracks at once. Click again to go back to how they were before",
+  "ko": "모든 트랙을 한꺼번에 음소거합니다. 다시 누르면 누르기 전 상태로 돌아옵니다"
+ },
+ {
+  "ja": "全部のフォルダの VST を調べ直します。時間が掛かることがあります",
+  "en": "Rescan the VSTs in all folders. This can take a while",
+  "ko": "모든 폴더의 VST를 다시 스캔합니다. 시간이 걸릴 수 있습니다"
+ },
+ {
+  "ja": "全部の音を入れる",
+  "en": "Include All Audio",
+  "ko": "모든 소리 넣기"
+ },
+ {
+  "ja": "全部を調べている間は、1 本ずつは調べられません",
+  "en": "You can't scan one at a time during a full rescan",
+  "ko": "전체 스캔 중에는 하나씩 스캔할 수 없습니다"
+ },
+ {
+  "ja": "全部を調べ直す",
+  "en": "Rescan All",
+  "ko": "전체 다시 스캔"
+ },
+ {
+  "ja": "内蔵 EQ",
+  "en": "EQ",
+  "ko": "EQ"
+ },
+ {
+  "ja": "内蔵 EQ：1500 Hz のあたりを少し下げて、この音が鳴っていても声が聞き取りやすくなるようにします",
+  "en": "EQ: dips around 1500 Hz slightly so your voice stays clear while this plays",
+  "ko": "EQ: 1500 Hz 부근을 조금 낮춰, 이 소리가 나는 동안에도 목소리가 잘 들리게 합니다"
+ },
+ {
+  "ja": "内蔵 EQ：PC の音の 1500 Hz のあたりを少し下げて、声を通りやすくします",
+  "en": "EQ: dips PC audio around 1500 Hz slightly to help your voice cut through",
+  "ko": "EQ: PC 소리의 1500 Hz 부근을 조금 낮춰 목소리가 잘 들리게 합니다"
+ },
+ {
+  "ja": "内蔵フィルタ",
+  "en": "Filter",
+  "ko": "필터"
+ },
+ {
+  "ja": "内蔵フィルタの 5 つのつまみの設定ウィンドウを開きます。つまみごとに「使う」を外せます",
+  "en": "Opens the settings window for the Built-in Filter's 5 knobs. You can untick \"Use\" for each knob",
+  "ko": "내장 필터 5개 노브의 설정 창을 엽니다. 노브마다 \"사용\"을 끌 수 있습니다"
+ },
+ {
+  "ja": "内蔵フィルタ：ハイパス・エキスパンダー・ディエッサー・コンプレッサー・ゲインで配信の声を整えます。ON/OFF で 5 つをまとめて切り替えます",
+  "en": "Built-in Filter: shapes your voice for the stream with High-pass, Expander, De-esser, Compressor and Gain. ON/OFF switches all 5 at once",
+  "ko": "내장 필터: 하이패스·익스팬더·디에서·컴프레서·게인으로 방송 목소리를 다듬습니다. ON/OFF로 5개를 한꺼번에 전환합니다"
+ },
+ {
+  "ja": "内蔵リバーブ",
+  "en": "Reverb",
+  "ko": "리버브"
+ },
+ {
+  "ja": "内蔵リバーブの強さと長さの設定ウィンドウを開きます",
+  "en": "Opens the Built-in Reverb settings (Amount, Length)",
+  "ko": "내장 리버브의 강도와 길이 설정 창을 엽니다"
+ },
+ {
+  "ja": "内蔵リバーブ：このトラックの音に軽い響きを足します。強さと長さは「設定」で変えます",
+  "en": "Built-in Reverb: adds a light reverb to this track. Change Amount and Length in \"Edit\"",
+  "ko": "내장 리버브: 이 트랙의 소리에 가벼운 울림을 더합니다. 강도와 길이는 \"설정\"에서 바꿉니다"
+ },
+ {
+  "ja": "内蔵リミッター",
+  "en": "Limiter",
+  "ko": "리미터"
+ },
+ {
+  "ja": "内蔵リミッターが OFF なので使えません（音量を変えません）",
+  "en": "Unavailable because the Built-in Limiter is OFF (volume unchanged)",
+  "ko": "내장 리미터가 OFF라서 사용할 수 없습니다(음량을 바꾸지 않습니다)"
+ },
+ {
+  "ja": "内蔵リミッター：このトラックの音の山を −1.0 dBTP で抑えて音割れを防ぎます。センドへ送る音とモニターの①②③には掛かりません",
+  "en": "Built-in Limiter: holds this track's peaks at −1.0 dBTP to prevent clipping. It doesn't affect audio going to Sends or Monitor ①②③",
+  "ko": "내장 리미터: 이 트랙 소리의 피크를 −1.0 dBTP로 눌러 음 깨짐을 막습니다. 센드로 보내는 소리와 모니터의 ①②③에는 걸리지 않습니다"
+ },
+ {
+  "ja": "内蔵リミッター：配信に流す音の山を −1.0 dBTP で抑えて音割れを防ぎます",
+  "en": "Built-in Limiter: holds the stream's peaks at −1.0 dBTP to prevent clipping",
+  "ko": "내장 리미터: 방송 소리의 피크를 −1.0 dBTP로 눌러 음 깨짐을 막습니다"
+ },
+ {
+  "ja": "再生",
+  "en": "Play",
+  "ko": "재생"
+ },
+ {
+  "ja": "再生デバイス",
+  "en": "Playback Device",
+  "ko": "재생 장치"
+ },
+ {
+  "ja": "再生中に同じボタンを押した時",
+  "en": "Press again while playing",
+  "ko": "재생 중 같은 버튼을 누를 때"
+ },
+ {
+  "ja": "再生中・一部が欠けています",
+  "en": "Playing · Some audio missing",
+  "ko": "재생 중 · 일부 누락"
+ },
+ {
+  "ja": "再生停止",
+  "en": "Stop",
+  "ko": "정지"
+ },
+ {
+  "ja": "再生停止：鳴っている行をもう一度押すと止まります\n重ねて再生：押すたびに頭から鳴らし、前の音も最後まで鳴らします（1 つの行で 8 つまで）",
+  "en": "Stop: press a playing row again to stop it\nOverlap: plays from the start on each press; earlier sounds finish (max 8 per row)",
+  "ko": "정지: 재생 중인 행을 다시 누르면 멈춥니다\n겹쳐 재생: 누를 때마다 처음부터 재생하고, 이전 소리도 끝까지 재생합니다(한 행에 최대 8개)"
+ },
+ {
+  "ja": "再生先",
+  "en": "Playback Device",
+  "ko": "재생 장치"
+ },
+ {
+  "ja": "再生先が見つかりません",
+  "en": "Device not found",
+  "ko": "재생 장치를 찾을 수 없음"
+ },
+ {
+  "ja": "再生先を選んでください",
+  "en": "Choose a device",
+  "ko": "재생 장치를 선택하세요"
+ },
+ {
+  "ja": "再開",
+  "en": "Run",
+  "ko": "재개"
+ },
+ {
+  "ja": "写しました",
+  "en": "Copied",
+  "ko": "복사됨"
+ },
+ {
+  "ja": "処理が長かった回",
+  "en": "Slow Processing",
+  "ko": "긴 처리 횟수"
+ },
+ {
+  "ja": "出力",
+  "en": "Out",
+  "ko": "출력"
+ },
+ {
+  "ja": "出力する場所：",
+  "en": "Output to: ",
+  "ko": "출력 위치: "
+ },
+ {
+  "ja": "出力の往復（見込み）",
+  "en": "Output Round Trip (est.)",
+  "ko": "출력 왕복 (예상)"
+ },
+ {
+  "ja": "出力を選ぶ",
+  "en": "Choose Output",
+  "ko": "출력 선택"
+ },
+ {
+  "ja": "出力デバイスを選ぶと、配信に流さずにそこへ出します",
+  "en": "Pick an output device to send it there, not to the stream",
+  "ko": "출력 장치를 선택하면 방송에 보내지 않고 그곳으로 내보냅니다"
+ },
+ {
+  "ja": "分かりません",
+  "en": "Unknown",
+  "ko": "알 수 없음"
+ },
+ {
+  "ja": "別のアプリが使っています",
+  "en": "In use by another app",
+  "ko": "다른 앱이 사용 중"
+ },
+ {
+  "ja": "別のアプリが再生先を排他で使っています",
+  "en": "Another app is using the playback device exclusively",
+  "ko": "다른 앱이 재생 장치를 독점 사용 중"
+ },
+ {
+  "ja": "別の入力",
+  "en": "Input",
+  "ko": "다른 입력"
+ },
+ {
+  "ja": "別の入力 ",
+  "en": "Input ",
+  "ko": "입력 "
+ },
+ {
+  "ja": "別の再生先から取る",
+  "en": "Another Device",
+  "ko": "다른 장치에서 받기"
+ },
+ {
+  "ja": "別の名前で入れる（",
+  "en": "Add as New (",
+  "ko": "다른 이름으로 넣기("
+ },
+ {
+  "ja": "制作者について",
+  "en": "About",
+  "ko": "정보"
+ },
+ {
+  "ja": "制作者の X をブラウザで開きます",
+  "en": "Open the creator's X in your browser",
+  "ko": "제작자의 X를 브라우저에서 엽니다"
+ },
+ {
+  "ja": "制作者の YouTube をブラウザで開きます",
+  "en": "Open the creator's YouTube in your browser",
+  "ko": "제작자의 YouTube를 브라우저에서 엽니다"
+ },
+ {
+  "ja": "制作者：毘沙門天ゆるいこ（Yuruico Vaisravana）",
+  "en": "Creator: Yuruico Vaisravana (毘沙門天ゆるいこ)",
+  "ko": "제작자: Yuruico Vaisravana (毘沙門天ゆるいこ)"
+ },
+ {
+  "ja": "削除…",
+  "en": "Delete…",
+  "ko": "삭제…"
+ },
+ {
+  "ja": "削除する",
+  "en": "Delete",
+  "ko": "삭제"
+ },
+ {
+  "ja": "前の操作がまだ終わっていません",
+  "en": "Previous step not done yet",
+  "ko": "이전 작업이 아직 진행 중입니다"
+ },
+ {
+  "ja": "前の曲",
+  "en": "Previous",
+  "ko": "이전 곡"
+ },
+ {
+  "ja": "前の曲へ戻ります",
+  "en": "Goes back to the previous song",
+  "ko": "이전 곡으로 돌아갑니다"
+ },
+ {
+  "ja": "前の録音のファイルを動かせませんでした",
+  "en": "Couldn't move the last recording",
+  "ko": "이전 녹음 파일을 옮기지 못했습니다"
+ },
+ {
+  "ja": "前の録音のファイルを消せませんでした",
+  "en": "Couldn't delete the last recording",
+  "ko": "이전 녹음 파일을 지우지 못했습니다"
+ },
+ {
+  "ja": "前の録音を消して録り始めます",
+  "en": "Delete Last Recording and Start",
+  "ko": "이전 녹음을 지우고 녹음 시작"
+ },
+ {
+  "ja": "前回の VST を読み込んでいます",
+  "en": "Loading previous VSTs",
+  "ko": "지난번 VST를 불러오는 중"
+ },
+ {
+  "ja": "前回の結果：",
+  "en": "Last result: ",
+  "ko": "이전 결과: "
+ },
+ {
+  "ja": "前回の録音を開けませんでした。ファイルは残しています",
+  "en": "Couldn't open the last recording. The file has been kept",
+  "ko": "지난번 녹음을 열지 못했습니다. 파일은 남겨 두었습니다"
+ },
+ {
+  "ja": "前回は正常に終了しませんでした",
+  "en": "Last run ended unexpectedly",
+  "ko": "지난번에 비정상 종료되었습니다"
+ },
+ {
+  "ja": "加",
+  "en": "New",
+  "ko": "가"
+ },
+ {
+  "ja": "効果音",
+  "en": "SFX",
+  "ko": "효과음"
+ },
+ {
+  "ja": "効果音 ",
+  "en": "SFX ",
+  "ko": "효과음 "
+ },
+ {
+  "ja": "効果音の詳細設定（再生中に同じボタンを押した時）と、1〜11 のキー設定のウィンドウを開きます",
+  "en": "Opens the window for SFX options (pressing a button again while it plays) and key settings for 1–11",
+  "ko": "효과음 상세 설정(재생 중에 같은 버튼을 눌렀을 때)과 1~11 단축키 설정 창을 엽니다"
+ },
+ {
+  "ja": "効果音を選ぶ",
+  "en": "Choose SFX",
+  "ko": "효과음 선택"
+ },
+ {
+  "ja": "半透明化",
+  "en": "Translucent",
+  "ko": "반투명"
+ },
+ {
+  "ja": "受け取っている数 ",
+  "en": "Receiving ",
+  "ko": "받는 수 "
+ },
+ {
+  "ja": "右",
+  "en": "R",
+  "ko": "우"
+ },
+ {
+  "ja": "右 ",
+  "en": "R ",
+  "ko": "우 "
+ },
+ {
+  "ja": "右のトラックだけ",
+  "en": "Right Track Only",
+  "ko": "오른쪽 트랙만"
+ },
+ {
+  "ja": "右のトラックの VST は外れます。元に戻せません。",
+  "en": "This removes the right track's VSTs and can't be undone.",
+  "ko": "오른쪽 트랙의 VST가 제거됩니다. 되돌릴 수 없습니다."
+ },
+ {
+  "ja": "右クリックで外せます",
+  "en": "Right-click to remove",
+  "ko": "우클릭으로 제거할 수 있습니다"
+ },
+ {
+  "ja": "右上の設定のなかでいつでも測定できます",
+  "en": "You can measure it anytime in Settings (top right)",
+  "ko": "오른쪽 위 설정에서 언제든 측정할 수 있습니다"
+ },
+ {
+  "ja": "同じ名前があります",
+  "en": "Name in use",
+  "ko": "이름이 중복됩니다"
+ },
+ {
+  "ja": "同じ名前があります。もう一度押すと上書きします",
+  "en": "Name already in use. Click again to overwrite",
+  "ko": "같은 이름이 있습니다. 다시 누르면 덮어씁니다"
+ },
+ {
+  "ja": "名前なし",
+  "en": "Unnamed",
+  "ko": "무제"
+ },
+ {
+  "ja": "名前の最初の文字で絞り込む",
+  "en": "Filter by first letters",
+  "ko": "이름 첫 글자로 필터"
+ },
+ {
+  "ja": "名前は ",
+  "en": "Names can be up to ",
+  "ko": "이름은 "
+ },
+ {
+  "ja": "名前を付けて保存",
+  "en": "Save As",
+  "ko": "다른 이름으로 저장"
+ },
+ {
+  "ja": "名前を入れてください",
+  "en": "Enter a name",
+  "ko": "이름을 입력하세요"
+ },
+ {
+  "ja": "名前を変える",
+  "en": "Rename",
+  "ko": "이름 변경"
+ },
+ {
+  "ja": "名前を変える…",
+  "en": "Rename…",
+  "ko": "이름 변경…"
+ },
+ {
+  "ja": "名前：",
+  "en": "Name: ",
+  "ko": "이름: "
+ },
+ {
+  "ja": "基本設定",
+  "en": "General",
+  "ko": "일반"
+ },
+ {
+  "ja": "声",
+  "en": "Voice",
+  "ko": "목소리"
+ },
+ {
+  "ja": "声 右（VST 後）",
+  "en": "Mic R (Post-VST)",
+  "ko": "목소리 우 (VST 후)"
+ },
+ {
+  "ja": "声がミュートされていました",
+  "en": "Your voice was muted",
+  "ko": "목소리가 음소거 상태였습니다"
+ },
+ {
+  "ja": "声が測れませんでした（10 秒のうち 3 秒以上喋ってください）",
+  "en": "Couldn't measure your voice (speak for at least 3 of the 10 seconds)",
+  "ko": "목소리를 측정하지 못했습니다 (10초 중 3초 이상 말해 주세요)"
+ },
+ {
+  "ja": "声だけ",
+  "en": "Voice Only",
+  "ko": "목소리만"
+ },
+ {
+  "ja": "声に足している遅延",
+  "en": "Delay on Mic",
+  "ko": "목소리에 더한 지연"
+ },
+ {
+  "ja": "声の VST の遅延",
+  "en": "Mic VST Delay",
+  "ko": "목소리 VST 지연"
+ },
+ {
+  "ja": "声の入力が機材にありません。マイクのトラックで選び直してください",
+  "en": "The voice input isn't on the device. Choose again in the Mic track",
+  "ko": "목소리 입력이 장치에 없습니다. 마이크 트랙에서 다시 선택하세요"
+ },
+ {
+  "ja": "声の入力と同じデバイスです",
+  "en": "Same device as the mic",
+  "ko": "목소리 입력과 같은 장치입니다"
+ },
+ {
+  "ja": "変える",
+  "en": "Edit",
+  "ko": "변경"
+ },
+ {
+  "ja": "変換",
+  "en": "Henkan",
+  "ko": "변환"
+ },
+ {
+  "ja": "外した VST はありません",
+  "en": "No excluded VSTs",
+  "ko": "제외된 VST가 없습니다"
+ },
+ {
+  "ja": "外しています",
+  "en": "Disconnecting",
+  "ko": "제거 중"
+ },
+ {
+  "ja": "外す",
+  "en": "Remove",
+  "ko": "제거"
+ },
+ {
+  "ja": "大きい組だけ動きます：",
+  "en": "Larger combo only: ",
+  "ko": "더 큰 조합만 동작: "
+ },
+ {
+  "ja": "大きさを揃える（−14 LUFS）",
+  "en": "Match loudness (−14 LUFS)",
+  "ko": "음량 맞추기(−14 LUFS)"
+ },
+ {
+  "ja": "大きさを測っています",
+  "en": "Measuring loudness",
+  "ko": "음량 측정 중"
+ },
+ {
+  "ja": "大きさを測れませんでした（そのまま流します）",
+  "en": "Can't measure loudness (playing as is)",
+  "ko": "음량을 측정하지 못했습니다 (그대로 재생)"
+ },
+ {
+  "ja": "大きな声で喋れています",
+  "en": "Voice stands out",
+  "ko": "목소리가 충분히 큽니다"
+ },
+ {
+  "ja": "小さな声か他の音に埋もれています",
+  "en": "Voice too quiet or buried",
+  "ko": "목소리가 작거나 다른 소리에 묻힙니다"
+ },
+ {
+  "ja": "左",
+  "en": "L",
+  "ko": "좌"
+ },
+ {
+  "ja": "左 ",
+  "en": "L ",
+  "ko": "좌 "
+ },
+ {
+  "ja": "左のトラックだけ",
+  "en": "Left Track Only",
+  "ko": "왼쪽 트랙만"
+ },
+ {
+  "ja": "左右別",
+  "en": "Split L/R",
+  "ko": "좌우 분리"
+ },
+ {
+  "ja": "常に",
+  "en": "Always",
+  "ko": "항상"
+ },
+ {
+  "ja": "広げた画像の合計：",
+  "en": "Decoded images: ",
+  "ko": "디코딩한 이미지 합계: "
+ },
+ {
+  "ja": "広告のほうが大きくなることがあります",
+  "en": "Ads may be louder",
+  "ko": "광고가 더 클 수 있습니다"
+ },
+ {
+  "ja": "広告より大きな音です",
+  "en": "Louder than ads",
+  "ko": "광고보다 큽니다"
+ },
+ {
+  "ja": "広告より小さな音です",
+  "en": "Quieter than ads",
+  "ko": "광고보다 작습니다"
+ },
+ {
+  "ja": "強さ",
+  "en": "Amount",
+  "ko": "강도"
+ },
+ {
+  "ja": "弾き語り",
+  "en": "Guitar",
+  "ko": "통기타"
+ },
+ {
+  "ja": "往復 ",
+  "en": "Round trip ",
+  "ko": "왕복 "
+ },
+ {
+  "ja": "後に読む",
+  "en": " read delay",
+  "ko": " 후 읽음"
+ },
+ {
+  "ja": "微調整",
+  "en": "Fine-Tune",
+  "ko": "미세 조정"
+ },
+ {
+  "ja": "戻す",
+  "en": "Revert",
+  "ko": "되돌리기"
+ },
+ {
+  "ja": "戻り先 ",
+  "en": "→ ",
+  "ko": "대체 "
+ },
+ {
+  "ja": "押してからキーを押すと、このキーを決められます（1〜3 個の組み合わせ）。Esc でやめます",
+  "en": "Click, then press keys to set this hotkey (combo of 1–3 keys). Esc cancels",
+  "ko": "클릭한 뒤 키를 누르면 이 단축키를 지정할 수 있습니다(1~3개 조합). Esc로 취소합니다"
+ },
+ {
+  "ja": "押すたびに切り替わります。ほかのアプリを触っている間も効き、キーはほかのアプリにもそのまま届きます。足したトラックのキーはセーブデータに残ります",
+  "en": "Each press toggles it. It works while you use other apps, and the key still reaches those apps. Keys for added tracks are saved in the preset",
+  "ko": "누를 때마다 전환됩니다. 다른 앱을 사용하는 중에도 작동하며, 키는 다른 앱에도 그대로 전달됩니다. 추가한 트랙의 키는 프리셋에 저장됩니다"
+ },
+ {
+  "ja": "押すと BGM を配信に流さなくなります。ヘッドホンでは聞こえたままです。もう一度押すと戻ります",
+  "en": "Click to stop sending BGM to the stream. You still hear it in your headphones. Click again to restore",
+  "ko": "누르면 BGM을 방송에 보내지 않습니다. 헤드폰에서는 계속 들립니다. 다시 누르면 돌아옵니다"
+ },
+ {
+  "ja": "押すと OBS 以外の出力（ASIO の出力や Windows のマイク）へも音を送れます",
+  "en": "Click to also send audio to Other Outputs (ASIO outputs or a Windows mic)",
+  "ko": "누르면 추가 출력(ASIO 출력이나 Windows 마이크)으로도 소리를 보낼 수 있습니다"
+ },
+ {
+  "ja": "押すと ON と OFF が切り替わります",
+  "en": "Click to switch between ON and OFF",
+  "ko": "누르면 ON과 OFF가 전환됩니다"
+ },
+ {
+  "ja": "押すと PC の音だけを配信に流さなくなります。もう一度押すと戻ります",
+  "en": "Click to stop sending only PC Audio to the stream. Click again to undo",
+  "ko": "누르면 PC 소리만 방송에 보내지 않습니다. 다시 누르면 원래대로 돌아옵니다"
+ },
+ {
+  "ja": "押すと dB の数字を打ち込めます。Enter で決まります",
+  "en": "Click to type a dB value. Press Enter to confirm",
+  "ko": "누르면 dB 값을 입력할 수 있습니다. Enter로 확정합니다"
+ },
+ {
+  "ja": "押すと「",
+  "en": "Click to send \"",
+  "ko": "누르면 \""
+ },
+ {
+  "ja": "押すとこのアプリの音を配信に流さなくなります。自分に聞こえる音は変わりません。もう一度押すと戻ります",
+  "en": "Click to stop sending this app's audio to the stream. What you hear doesn't change. Click again to undo",
+  "ko": "누르면 이 앱의 소리를 방송에 보내지 않습니다. 내가 듣는 소리는 바뀌지 않습니다. 다시 누르면 원래대로 돌아옵니다"
+ },
+ {
+  "ja": "押すとこのトラックの音を止めます。もう一度押すと戻ります",
+  "en": "Click to mute this track. Click again to unmute",
+  "ko": "누르면 이 트랙의 소리를 끕니다. 다시 누르면 돌아옵니다"
+ },
+ {
+  "ja": "押すとこの曲を流します。右の × で外します",
+  "en": "Click to play this song. Remove it with the × on the right",
+  "ko": "누르면 이 곡을 재생합니다. 오른쪽 ×로 제거합니다"
+ },
+ {
+  "ja": "押すとこの音をヘッドホンで聞きます。もう一度押すと止めます",
+  "en": "Click to hear this in your headphones. Click again to stop",
+  "ko": "누르면 이 소리를 헤드폰으로 듣습니다. 다시 누르면 멈춥니다"
+ },
+ {
+  "ja": "押すとマイクの音を、配信にも配信以外（OBS 以外の出力）にも流さなくなります。もう一度押すと戻ります",
+  "en": "Click to cut your mic from both the stream and everything else (Other Outputs). Click again to restore",
+  "ko": "누르면 마이크 소리를 방송에도 방송 외(추가 출력)에도 보내지 않습니다. 다시 누르면 돌아옵니다"
+ },
+ {
+  "ja": "押すとマイクの音を配信以外（OBS 以外の出力・Discord など）にだけ流さなくなります。配信には流れたままです",
+  "en": "Click to cut your mic only from everything except the stream (Other Outputs, Discord, etc.). The stream still gets it",
+  "ko": "누르면 마이크 소리를 방송 외(추가 출력·Discord 등)에만 보내지 않습니다. 방송에는 계속 나갑니다"
+ },
+ {
+  "ja": "押すとマイクの音を配信（OBS へ渡す音と録音）にだけ流さなくなります。OBS 以外の出力（Discord など）には流れたままです",
+  "en": "Click to cut your mic from the stream only (the audio to OBS and recordings). Other Outputs (Discord, etc.) still get it",
+  "ko": "누르면 마이크 소리를 방송(OBS로 보내는 소리와 녹음)에만 보내지 않습니다. 추가 출력(Discord 등)에는 계속 나갑니다"
+ },
+ {
+  "ja": "押すと名前を変えられます。横へドラッグすると並べ替えます",
+  "en": "Click to rename. Drag sideways to reorder",
+  "ko": "누르면 이름을 바꿀 수 있습니다. 옆으로 드래그하면 순서를 바꿉니다"
+ },
+ {
+  "ja": "押すと曲のファイルを選びます。何曲でも一度に選べます。ファイルを落としても入ります",
+  "en": "Click to choose song files, as many as you like at once. You can also drop files here",
+  "ko": "누르면 곡 파일을 선택합니다. 여러 곡을 한 번에 고를 수 있습니다. 파일을 끌어다 놓아도 추가됩니다"
+ },
+ {
+  "ja": "押すと配信に流す音を全部止めます。もう一度押すと戻ります",
+  "en": "Click to stop everything going to the stream. Click again to undo",
+  "ko": "누르면 방송에 보내는 소리를 모두 멈춥니다. 다시 누르면 원래대로 돌아옵니다"
+ },
+ {
+  "ja": "押すと音のファイルを選びます。ファイルを落としても入ります",
+  "en": "Click to choose a sound file. You can also drop a file here",
+  "ko": "누르면 소리 파일을 선택합니다. 파일을 끌어다 놓아도 추가됩니다"
+ },
+ {
+  "ja": "押すと音量を動かせないようにロックする",
+  "en": "Click to lock the volume in place",
+  "ko": "누르면 음량을 움직일 수 없게 잠급니다"
+ },
+ {
+  "ja": "押すと鳴ります。もう一度押すと止まります。右の × で外します",
+  "en": "Click to play. Click again to stop. Remove it with the × on the right",
+  "ko": "누르면 재생됩니다. 다시 누르면 멈춥니다. 오른쪽 ×로 제거합니다"
+ },
+ {
+  "ja": "押すたびに頭から鳴らします。前の音も最後まで鳴ります。右の × で外します",
+  "en": "Each click plays from the start. Earlier plays keep sounding to the end. Remove it with the × on the right",
+  "ko": "누를 때마다 처음부터 재생합니다. 앞의 소리도 끝까지 재생됩니다. 오른쪽 ×로 제거합니다"
+ },
+ {
+  "ja": "捨てる",
+  "en": "Discard",
+  "ko": "버리기"
+ },
+ {
+  "ja": "接続中",
+  "en": "Connected",
+  "ko": "연결됨"
+ },
+ {
+  "ja": "揃えられない遅れ",
+  "en": "Unsynced Delay",
+  "ko": "맞출 수 없는 지연"
+ },
+ {
+  "ja": "揃えるのに要る遅れが 2 秒を超えました。超えた分は揃いません。VST の遅れを確かめてください",
+  "en": "The delay needed to sync is over 2 seconds. Anything beyond that won't be synced. Check your VST latency",
+  "ko": "맞추는 데 필요한 지연이 2초를 넘었습니다. 넘은 만큼은 맞춰지지 않습니다. VST의 지연을 확인하세요"
+ },
+ {
+  "ja": "揃え方",
+  "en": "Sync Method",
+  "ko": "싱크 방식"
+ },
+ {
+  "ja": "新しいバージョンで作ったスキンです。一部が出ないことがあります",
+  "en": "This skin was made with a newer version. Some parts may not show",
+  "ko": "새 버전에서 만든 스킨입니다. 일부가 표시되지 않을 수 있습니다"
+ },
+ {
+  "ja": "新しいバージョン（",
+  "en": "These settings were made with a newer version (",
+  "ko": "새로운 버전("
+ },
+ {
+  "ja": "旧形式・",
+  "en": "Old format · ",
+  "ko": "구 형식 · "
+ },
+ {
+  "ja": "映像と揃えるために引く時間",
+  "en": "Removed for Video Sync",
+  "ko": "영상과 맞추려고 빼는 시간"
+ },
+ {
+  "ja": "映像より遅れる分",
+  "en": "Behind Video",
+  "ko": "영상보다 늦음"
+ },
+ {
+  "ja": "時間が掛かりすぎました",
+  "en": "Took too long",
+  "ko": "너무 오래 걸렸습니다"
+ },
+ {
+  "ja": "時間切れで測れませんでした。何も変えていません",
+  "en": "Measurement timed out. Nothing was changed",
+  "ko": "시간 초과로 측정하지 못했습니다. 변경 사항은 없습니다"
+ },
+ {
+  "ja": "曲ごと（押すとその曲を頭から流します）",
+  "en": "Per song (plays it from the start)",
+  "ko": "곡별(누르면 그 곡을 처음부터 재생합니다)"
+ },
+ {
+  "ja": "曲と効果音ごとに大きさを測って揃えます。フェーダーは今までどおり効きます",
+  "en": "Measures each song and SFX and evens out loudness. Faders work as usual",
+  "ko": "곡과 효과음마다 음량을 측정해 맞춥니다. 페이더는 지금처럼 작동합니다"
+ },
+ {
+  "ja": "曲なし",
+  "en": "No Song",
+  "ko": "곡 없음"
+ },
+ {
+  "ja": "曲を替えたときに、前の曲と次の曲を重ねてつなぎます。曲の終わりで次へ進むときは重ねません",
+  "en": "Overlaps the old and new song when you change songs. No overlap when a song ends and moves on",
+  "ko": "곡을 바꿀 때 이전 곡과 다음 곡을 겹쳐서 잇습니다. 곡이 끝나서 다음 곡으로 넘어갈 때는 겹치지 않습니다"
+ },
+ {
+  "ja": "曲を替えるときのクロスフェード",
+  "en": "Crossfade on Song Change",
+  "ko": "곡을 바꿀 때 크로스페이드"
+ },
+ {
+  "ja": "曲を選ぶ",
+  "en": "Choose Song",
+  "ko": "곡 선택"
+ },
+ {
+  "ja": "書き込めないので録音を止めました",
+  "en": "Write failed, recording stopped",
+  "ko": "쓸 수 없어 녹음을 멈췄습니다"
+ },
+ {
+  "ja": "最初の場所へ",
+  "en": "Reset",
+  "ko": "기본 위치로"
+ },
+ {
+  "ja": "最初の音量を測定する",
+  "en": "Measure Starting Level",
+  "ko": "처음 음량 측정"
+ },
+ {
+  "ja": "最前面化",
+  "en": "On Top",
+  "ko": "항상 위"
+ },
+ {
+  "ja": "未保存・一部が欠けています",
+  "en": "Not saved · Some audio missing",
+  "ko": "저장 안 됨 · 일부 누락"
+ },
+ {
+  "ja": "未接続",
+  "en": "Not connected",
+  "ko": "미연결"
+ },
+ {
+  "ja": "未読み込み",
+  "en": "Not Loaded",
+  "ko": "불러오지 않음"
+ },
+ {
+  "ja": "本ミキサーは遅延は自動で調整されますが、その際に参考とする機材の報告が実際と違う場合があります。\nこの測定は、機材の報告と実際の遅延の誤差を測定するものとなります。",
+  "en": "Timing is aligned using the latency your device reports, which can be off.\nThis test measures the difference.",
+  "ko": "이 믹서는 지연을 자동으로 조정하지만, 그때 참고하는 장치의 보고값이 실제와 다를 수 있습니다.\n이 측정은 장치가 보고한 지연과 실제 지연의 오차를 측정합니다."
+ },
+ {
+  "ja": "桃",
+  "en": "Pink",
+  "ko": "분홍"
+ },
+ {
+  "ja": "権利表記",
+  "en": "Legal Notices",
+  "ko": "저작권 표시"
+ },
+ {
+  "ja": "橙",
+  "en": "Orange",
+  "ko": "주황"
+ },
+ {
+  "ja": "機材が動いていないので測れません",
+  "en": "Can't measure: device not running",
+  "ko": "장치가 동작하지 않아 측정 불가"
+ },
+ {
+  "ja": "機材が動いていないので録れません",
+  "en": "Can't record: device not running",
+  "ko": "장치가 멈춰 있어 녹음할 수 없습니다"
+ },
+ {
+  "ja": "機材が見つかりません",
+  "en": "No device found",
+  "ko": "장치를 찾을 수 없음"
+ },
+ {
+  "ja": "機材の報告が実際と異なると音がずれることがあります。ずれをきちんと合わせるには測定が必要です",
+  "en": "If the device reports the wrong latency, audio can go out of sync. Measuring is needed to align it properly",
+  "ko": "장치가 알려 주는 값이 실제와 다르면 소리가 어긋날 수 있습니다. 정확히 맞추려면 측정이 필요합니다"
+ },
+ {
+  "ja": "機材の報告と実際の遅延の差を測ります。押すと手順が出ます",
+  "en": "Measures reported vs. real device latency. Press to see the steps",
+  "ko": "장치가 보고한 지연과 실제 지연의 차이를 측정합니다. 누르면 순서가 나옵니다"
+ },
+ {
+  "ja": "機材の遅延",
+  "en": "Device Latency",
+  "ko": "장치 지연"
+ },
+ {
+  "ja": "機材の遅延を今測ります",
+  "en": "Measure device latency now",
+  "ko": "장치 지연을 지금 측정합니다"
+ },
+ {
+  "ja": "機材を開き直したのでやめました。何も変えていません",
+  "en": "Stopped: the device was reopened. Nothing was changed",
+  "ko": "장치를 다시 열어서 중단했습니다. 변경 사항은 없습니다"
+ },
+ {
+  "ja": "機材（ASIO）",
+  "en": "ASIO Device",
+  "ko": "장치(ASIO)"
+ },
+ {
+  "ja": "次のページへ進みます",
+  "en": "Go to the next page",
+  "ko": "다음 페이지로 넘어갑니다"
+ },
+ {
+  "ja": "次の曲",
+  "en": "Next",
+  "ko": "다음 곡"
+ },
+ {
+  "ja": "次の曲へ進みます",
+  "en": "Goes to the next song",
+  "ko": "다음 곡으로 넘어갑니다"
+ },
+ {
+  "ja": "次へ",
+  "en": "Next",
+  "ko": "다음"
+ },
+ {
+  "ja": "歌枠",
+  "en": "Singing",
+  "ko": "노래"
+ },
+ {
+  "ja": "歌枠やASMRには向きません。OFFを推奨します",
+  "en": "Not for singing or ASMR. OFF is recommended",
+  "ko": "노래·ASMR 방송에는 맞지 않습니다. OFF를 권장합니다"
+ },
+ {
+  "ja": "水色",
+  "en": "Light Blue",
+  "ko": "하늘색"
+ },
+ {
+  "ja": "流すとき",
+  "en": "Play When",
+  "ko": "재생 조건"
+ },
+ {
+  "ja": "流れ方",
+  "en": "Play Order",
+  "ko": "재생 순서"
+ },
+ {
+  "ja": "消して録る",
+  "en": "Delete & Record",
+  "ko": "지우고 녹음"
+ },
+ {
+  "ja": "測った値で揃えています",
+  "en": "Using the measured value",
+  "ko": "측정값으로 맞추는 중"
+ },
+ {
+  "ja": "測った値で揃えています（",
+  "en": "Using the measured value (",
+  "ko": "측정값으로 맞추는 중 ("
+ },
+ {
+  "ja": "測った値（",
+  "en": "Result (",
+  "ko": "측정값 ("
+ },
+ {
+  "ja": "測った値（Windows から声まで ",
+  "en": "Measured (Windows to voice: ",
+  "ko": "측정값 (Windows에서 목소리까지 "
+ },
+ {
+  "ja": "測っている間は配信に音が出ません。\nヘッドホンやイヤホンをマイクのそばに置いてください。\n機材のダイレクトモニター（マイクの返し）は下げてください（ハウリングを防ぐため）。\n10 秒ほど静かにしてください。\nワイヤレスのイヤホンやヘッドホンは、つなぎ直すたびにずれることがあります。歌うときは有線がおすすめです。",
+  "en": "No sound goes to the stream while measuring.\nPlace your headphones or earbuds next to the mic.\nTurn down your device's direct monitoring to avoid feedback.\nStay quiet for about 10 seconds.\nWireless headphones can shift after reconnecting. Wired is best for singing.",
+  "ko": "측정하는 동안에는 방송에 소리가 나가지 않습니다.\n헤드폰이나 이어폰을 마이크 옆에 놓아 주세요.\n하울링을 막기 위해 장치의 다이렉트 모니터(마이크 리턴)는 낮춰 주세요.\n10초 정도 조용히 해 주세요.\n무선 이어폰이나 헤드폰은 다시 연결할 때마다 싱크가 어긋날 수 있습니다. 노래할 때는 유선을 추천합니다."
+ },
+ {
+  "ja": "測っても声とPC の音がずれるときに、PC の音をずらします（−300〜＋300 ms）。",
+  "en": "Shifts PC audio if it's still out of sync with your voice after measuring (−300–+300 ms).",
+  "ko": "측정해도 목소리와 PC 소리가 어긋날 때 PC 소리를 앞뒤로 옮깁니다(−300~+300 ms)."
+ },
+ {
+  "ja": "測らずに進みます。あとで設定の「基本設定」から測れます",
+  "en": "Skip measuring. You can measure later from \"General\" in Settings",
+  "ko": "측정하지 않고 넘어갑니다. 나중에 설정의 \"일반\"에서 측정할 수 있습니다"
+ },
+ {
+  "ja": "測るのをやめます",
+  "en": "Stop measuring",
+  "ko": "측정을 중지합니다"
+ },
+ {
+  "ja": "測るのをやめます。前の結果のままです",
+  "en": "Stop measuring. The last result is kept",
+  "ko": "측정을 중지합니다. 이전 결과가 유지됩니다"
+ },
+ {
+  "ja": "測れました：",
+  "en": "Measured: ",
+  "ko": "측정 완료: "
+ },
+ {
+  "ja": "測れませんでした。ヘッドホンやイヤホンをもっとマイクに近づけて、もう一度試してください。何も変えていません",
+  "en": "Couldn't measure. Move your headphones or earphones closer to the mic and try again. Nothing was changed",
+  "ko": "측정하지 못했습니다. 헤드폰이나 이어폰을 마이크에 더 가까이 대고 다시 시도하세요. 변경 사항은 없습니다"
+ },
+ {
+  "ja": "測れませんでした（音が流れていません）。前の結果のままです",
+  "en": "Couldn't measure (no sound is playing). The last result is kept",
+  "ko": "측정하지 못했습니다(소리가 나오지 않습니다). 이전 결과가 유지됩니다"
+ },
+ {
+  "ja": "測定が終わってから切り替えてください。",
+  "en": "Please switch after the measurement finishes.",
+  "ko": "측정이 끝난 뒤에 전환해 주세요."
+ },
+ {
+  "ja": "測定する",
+  "en": "Measure",
+  "ko": "측정"
+ },
+ {
+  "ja": "測定の間は切り替えられません",
+  "en": "Can't switch while measuring",
+  "ko": "측정 중에는 전환할 수 없습니다"
+ },
+ {
+  "ja": "測定をやめます",
+  "en": "Stop measuring",
+  "ko": "측정을 중지합니다"
+ },
+ {
+  "ja": "測定を始めます。数秒で終わります",
+  "en": "Start measuring. It takes a few seconds",
+  "ko": "측정을 시작합니다. 몇 초면 끝납니다"
+ },
+ {
+  "ja": "測定を始める",
+  "en": "Start Measuring",
+  "ko": "측정 시작"
+ },
+ {
+  "ja": "測定中です。静かにしてください",
+  "en": "Measuring. Please be quiet",
+  "ko": "측정 중입니다. 조용히 해 주세요"
+ },
+ {
+  "ja": "無変換",
+  "en": "Muhenkan",
+  "ko": "무변환"
+ },
+ {
+  "ja": "画像",
+  "en": "Image",
+  "ko": "이미지"
+ },
+ {
+  "ja": "目標ラウドネス",
+  "en": "Target Loudness",
+  "ko": "목표 라우드니스"
+ },
+ {
+  "ja": "目標ラウドネスより小さいときは上げ、大きいときは下げます。内蔵リミッターが ON のときだけ使えます（OFF の間は音量を変えません）",
+  "en": "Raises the volume when it's below the Target Loudness and lowers it when above. Works only while the Built-in Limiter is ON (volume unchanged while OFF)",
+  "ko": "목표 라우드니스보다 작을 때는 올리고 클 때는 내립니다. 내장 리미터가 ON일 때만 사용할 수 있습니다(OFF 중에는 음량을 바꾸지 않습니다)"
+ },
+ {
+  "ja": "目標ラウドネス（−30〜−10 LUFS）。配信の音がこれに近づくように音量を上げ下げします。ダブルクリックで −18 に戻します",
+  "en": "Target Loudness (−30 – −10 LUFS). Raises or lowers the volume so the Stream gets close to this. Double-click to reset to −18",
+  "ko": "목표 라우드니스(−30~−10 LUFS). 방송 소리가 이 값에 가까워지도록 음량을 올리고 내립니다. 더블클릭하면 −18로 되돌립니다"
+ },
+ {
+  "ja": "相談を受けるときなどに見るものです。普段は開かなくて大丈夫です。",
+  "en": "For support requests. You usually don't need to open it.",
+  "ko": "문의할 때 등에 보는 정보입니다. 평소에는 열지 않아도 됩니다."
+ },
+ {
+  "ja": "瞬間 ",
+  "en": "Momentary ",
+  "ko": "순간 "
+ },
+ {
+  "ja": "知らせない機材です",
+  "en": "Not reported by this device",
+  "ko": "보고하지 않는 장치입니다"
+ },
+ {
+  "ja": "知らない項目を飛ばしました（",
+  "en": "Skipped unknown items (",
+  "ko": "알 수 없는 항목을 건너뛰었습니다 ("
+ },
+ {
+  "ja": "短期",
+  "en": "ST",
+  "ko": "단기"
+ },
+ {
+  "ja": "短期 ",
+  "en": "Short-term ",
+  "ko": "단기 "
+ },
+ {
+  "ja": "管理者の許可を求めます。Windows の音が数秒止まります",
+  "en": "Asks for admin permission. Windows audio stops for a few seconds",
+  "ko": "관리자 권한을 요청합니다. Windows 소리가 몇 초 멈춥니다"
+ },
+ {
+  "ja": "紫",
+  "en": "Purple",
+  "ko": "보라"
+ },
+ {
+  "ja": "終わった分から選べます",
+  "en": "Pick as they finish",
+  "ko": "끝난 것부터 선택 가능"
+ },
+ {
+  "ja": "終了",
+  "en": "Exit",
+  "ko": "종료"
+ },
+ {
+  "ja": "終了する",
+  "en": "Quit",
+  "ko": "종료"
+ },
+ {
+  "ja": "組みたいキーを全部押してから離してください（3 つまで）。Esc でやめます",
+  "en": "Press all the keys you want to combine, then release them (up to 3). Esc cancels",
+  "ko": "조합할 키를 모두 누른 뒤 떼세요(최대 3개). Esc로 취소합니다"
+ },
+ {
+  "ja": "緑",
+  "en": "Green",
+  "ko": "초록"
+ },
+ {
+  "ja": "自身も7年以上のVTuber活動歴を持つ",
+  "en": "Also a VTuber for over 7 years",
+  "ko": "본인도 7년 이상 VTuber로 활동"
+ },
+ {
+  "ja": "色",
+  "en": "Color",
+  "ko": "색"
+ },
+ {
+  "ja": "色なし",
+  "en": "No Color",
+  "ko": "색 없음"
+ },
+ {
+  "ja": "茶",
+  "en": "Brown",
+  "ko": "갈색"
+ },
+ {
+  "ja": "藍",
+  "en": "Indigo",
+  "ko": "남색"
+ },
+ {
+  "ja": "行を上下にドラッグすると、VST の前・間・後へ動かせます",
+  "en": "Drag the row up or down to place it before, between or after VSTs",
+  "ko": "행을 위아래로 드래그하면 VST 앞·사이·뒤로 옮길 수 있습니다"
+ },
+ {
+  "ja": "表示の大きさ",
+  "en": "UI Scale",
+  "ko": "표시 크기"
+ },
+ {
+  "ja": "複製する…",
+  "en": "Duplicate…",
+  "ko": "복제…"
+ },
+ {
+  "ja": "見つかりません",
+  "en": "Not found",
+  "ko": "찾을 수 없음"
+ },
+ {
+  "ja": "見込みの値（測ると機材に合わせられます）",
+  "en": "Estimated (measure to match your device)",
+  "ko": "예상값 (측정하면 장치에 맞출 수 있습니다)"
+ },
+ {
+  "ja": "言語",
+  "en": "Language",
+  "ko": "언어"
+ },
+ {
+  "ja": "設定",
+  "en": "Settings",
+  "ko": "설정"
+ },
+ {
+  "ja": "設定\u001f小さなボタン",
+  "en": "Edit",
+  "ko": "설정"
+ },
+ {
+  "ja": "設定のファイルを開けなかったので保存を止めています。起動し直してください",
+  "en": "Couldn't open the settings file, so saving is paused. Restart Unleashing",
+  "ko": "설정 파일을 열 수 없어 저장을 멈췄습니다. 프로그램을 다시 시작하세요"
+ },
+ {
+  "ja": "設定をバックアップ",
+  "en": "Back Up Settings",
+  "ko": "설정 백업"
+ },
+ {
+  "ja": "設定をバックアップ…",
+  "en": "Back Up Settings…",
+  "ko": "설정 백업…"
+ },
+ {
+  "ja": "設定をバックアップしました",
+  "en": "Settings backed up",
+  "ko": "설정을 백업했습니다"
+ },
+ {
+  "ja": "設定を保存できません。ディスクの空きを確かめてください",
+  "en": "Can't save settings. Check your free disk space",
+  "ko": "설정을 저장할 수 없습니다. 디스크 여유 공간을 확인하세요"
+ },
+ {
+  "ja": "設定を読み込む",
+  "en": "Import Settings",
+  "ko": "설정 불러오기"
+ },
+ {
+  "ja": "設定を読み込む…",
+  "en": "Import Settings…",
+  "ko": "설정 불러오기…"
+ },
+ {
+  "ja": "設定を読み込めませんでした",
+  "en": "Couldn't import settings",
+  "ko": "설정을 불러오지 못했습니다"
+ },
+ {
+  "ja": "設定ウィンドウを開きます（スキン・ホットキー・VST のフォルダなど）",
+  "en": "Opens the Settings window (Skin, Hotkeys, VST folders, etc.)",
+  "ko": "설정 창을 엽니다 (스킨, 단축키, VST 폴더 등)"
+ },
+ {
+  "ja": "許可されなかったので、何も変えていません",
+  "en": "Not allowed, so nothing was changed",
+  "ko": "허용되지 않아 변경 사항은 없습니다"
+ },
+ {
+  "ja": "詳しい情報",
+  "en": "Details",
+  "ko": "상세 정보"
+ },
+ {
+  "ja": "詳しい情報です。選んでコピーできます",
+  "en": "Details. You can select and copy them",
+  "ko": "상세 정보입니다. 선택해서 복사할 수 있습니다"
+ },
+ {
+  "ja": "詳しい情報を開く",
+  "en": "Open Details",
+  "ko": "상세 정보 열기"
+ },
+ {
+  "ja": "読み込みの間も今の音は鳴り続けます",
+  "en": "Audio continues while loading",
+  "ko": "불러오는 동안에도 소리는 계속 납니다"
+ },
+ {
+  "ja": "読み込む",
+  "en": "Import",
+  "ko": "불러오기"
+ },
+ {
+  "ja": "読み込む設定で上書きするので、残すときは別の名前で保存してください。",
+  "en": "Importing will overwrite it, so save under another name if you want to keep it.",
+  "ko": "불러올 설정으로 덮어쓰므로, 남기려면 다른 이름으로 저장해 주세요."
+ },
+ {
+  "ja": "読み込めませんでした",
+  "en": "Couldn't load",
+  "ko": "불러오지 못했습니다"
+ },
+ {
+  "ja": "読み込めませんでした（",
+  "en": "Couldn't load (",
+  "ko": "불러오지 못했습니다 ("
+ },
+ {
+  "ja": "読み込めませんでした（skin.json は 1 MB までです）",
+  "en": "Couldn't load (skin.json is limited to 1 MB)",
+  "ko": "불러오지 못했습니다 (skin.json은 1 MB까지입니다)"
+ },
+ {
+  "ja": "読み込めませんでした（skin.json を開けません）",
+  "en": "Couldn't load (can't open skin.json)",
+  "ko": "불러오지 못했습니다 (skin.json을 열 수 없습니다)"
+ },
+ {
+  "ja": "読み込めませんでした（スキンのファイルの形ではありません）",
+  "en": "Couldn't load (not a skin file)",
+  "ko": "불러오지 못했습니다 (스킨 파일 형식이 아닙니다)"
+ },
+ {
+  "ja": "読み込めませんでした（スキンパックの中に skin.json がありません）",
+  "en": "Couldn't load (no skin.json in the skin pack)",
+  "ko": "불러오지 못했습니다 (스킨 팩 안에 skin.json이 없습니다)"
+ },
+ {
+  "ja": "読み込めませんでした（スキンパックは 40 MB までです）",
+  "en": "Couldn't load (skin packs are limited to 40 MB)",
+  "ko": "불러오지 못했습니다 (스킨 팩은 40 MB까지입니다)"
+ },
+ {
+  "ja": "読み込めませんでした（スキンパックは中身を広げて 40 MB までです）",
+  "en": "Couldn't load (skin packs are limited to 40 MB once extracted)",
+  "ko": "불러오지 못했습니다 (스킨 팩은 압축을 풀었을 때 40 MB까지입니다)"
+ },
+ {
+  "ja": "読み込めませんでした（ファイルが見つからないか、40 MB より大きいスキンパックです）",
+  "en": "Couldn't load (file not found, or a skin pack larger than 40 MB)",
+  "ko": "불러오지 못했습니다 (파일을 찾을 수 없거나 40 MB보다 큰 스킨 팩입니다)"
+ },
+ {
+  "ja": "読み込めませんでした（ファイルが見つからないか、大きすぎます）",
+  "en": "Couldn't load (file not found, or too large)",
+  "ko": "불러오지 못했습니다 (파일을 찾을 수 없거나 너무 큽니다)"
+ },
+ {
+  "ja": "読み込めませんでした（ファイルが見つかりません）",
+  "en": "Couldn't load (file not found)",
+  "ko": "불러오지 못했습니다 (파일을 찾을 수 없습니다)"
+ },
+ {
+  "ja": "読み込めませんでした（画像を広げると 128 MB を超えます）",
+  "en": "Couldn't load (images would exceed 128 MB once decoded)",
+  "ko": "불러오지 못했습니다 (이미지 압축을 풀면 128 MB를 넘습니다)"
+ },
+ {
+  "ja": "読み込めませんでした（知らないもとのスキン：",
+  "en": "Couldn't load (unknown base skin: ",
+  "ko": "불러오지 못했습니다 (알 수 없는 기반 스킨: "
+ },
+ {
+  "ja": "読み込めませんでした（色の書き方が違います：",
+  "en": "Couldn't load (invalid color format: ",
+  "ko": "불러오지 못했습니다 (색 형식이 잘못되었습니다: "
+ },
+ {
+  "ja": "読み込めませんでした（設定のフォルダに写せませんでした）",
+  "en": "Couldn't load (couldn't copy to the settings folder)",
+  "ko": "불러오지 못했습니다 (설정 폴더에 복사하지 못했습니다)"
+ },
+ {
+  "ja": "読み込めませんでした：",
+  "en": "Couldn't load: ",
+  "ko": "불러오지 못했습니다: "
+ },
+ {
+  "ja": "読み込んだ設定",
+  "en": "Imported Settings",
+  "ko": "불러온 설정"
+ },
+ {
+  "ja": "読めています",
+  "en": "Readable",
+  "ko": "읽을 수 있음"
+ },
+ {
+  "ja": "読めなかった画像を飛ばしました（",
+  "en": "Skipped unreadable images (",
+  "ko": "읽지 못한 이미지를 건너뛰었습니다 ("
+ },
+ {
+  "ja": "読めませんでした",
+  "en": "Couldn't read",
+  "ko": "읽지 못했습니다"
+ },
+ {
+  "ja": "読めません（残量で揃えます）",
+  "en": "Not readable (syncs by buffer level)",
+  "ko": "읽을 수 없음 (버퍼 잔량으로 맞춤)"
+ },
+ {
+  "ja": "調べている VST を飛ばします",
+  "en": "Skip the VST being scanned",
+  "ko": "스캔 중인 VST를 건너뜁니다"
+ },
+ {
+  "ja": "調べている最中に落ちました（",
+  "en": "Crashed while scanning (",
+  "ko": "스캔 중에 강제 종료되었습니다 ("
+ },
+ {
+  "ja": "調べるプロセスを起動できませんでした",
+  "en": "Couldn't start the scan process",
+  "ko": "스캔 프로세스를 시작하지 못했습니다"
+ },
+ {
+  "ja": "調べ終わりました。VST の一覧に入りました（",
+  "en": "Scan finished. Added to the VST list (plugins: ",
+  "ko": "스캔을 마쳤습니다. VST 목록에 추가되었습니다 ("
+ },
+ {
+  "ja": "負荷",
+  "en": "CPU Load",
+  "ko": "부하"
+ },
+ {
+  "ja": "赤",
+  "en": "Red",
+  "ko": "빨강"
+ },
+ {
+  "ja": "起動しています",
+  "en": "Starting up",
+  "ko": "시작하는 중"
+ },
+ {
+  "ja": "起動していません",
+  "en": "Not running",
+  "ko": "실행 중이 아님"
+ },
+ {
+  "ja": "足したフォルダを一覧から外します",
+  "en": "Remove an added folder from the list",
+  "ko": "추가한 폴더를 목록에서 제거합니다"
+ },
+ {
+  "ja": "追",
+  "en": "Add",
+  "ko": "추"
+ },
+ {
+  "ja": "追加",
+  "en": "Added Tracks",
+  "ko": "추가"
+ },
+ {
+  "ja": "送る準備ができません",
+  "en": "Not ready to send",
+  "ko": "보낼 준비가 되지 않았습니다"
+ },
+ {
+  "ja": "送る音",
+  "en": "Send Mix",
+  "ko": "보낼 소리"
+ },
+ {
+  "ja": "遅延・音切れ・読み込んだ VST などの詳しい情報のウィンドウを開きます",
+  "en": "Open the Details window (latency, dropouts, loaded VSTs and more)",
+  "ko": "지연·음 끊김·불러온 VST 등의 상세 정보 창을 엽니다"
+ },
+ {
+  "ja": "選ばない",
+  "en": "None",
+  "ko": "선택 안 함"
+ },
+ {
+  "ja": "選べるものがありません",
+  "en": "Nothing to choose",
+  "ko": "선택할 항목이 없습니다"
+ },
+ {
+  "ja": "選んだアプリ（",
+  "en": "The app (",
+  "ko": "선택한 앱("
+ },
+ {
+  "ja": "選んだ録音デバイスの音を、Unleashing の音に入れ替えます。ほかのアプリでも、このデバイスは Unleashing の音になります。つなぐときに管理者の許可を求め、Windows の音（PC の音を含む）が数秒止まります。",
+  "en": "Replaces the selected recording device's audio with Unleashing's audio, for every app that uses it. Connecting asks for admin permission, and Windows audio (including PC Audio) stops for a few seconds.",
+  "ko": "선택한 녹음 장치의 소리를 Unleashing의 소리로 바꿉니다. 다른 앱에서도 이 장치는 Unleashing의 소리가 됩니다. 연결할 때 관리자 권한을 요청하며 Windows 소리(PC 소리 포함)가 몇 초 동안 멈춥니다."
+ },
+ {
+  "ja": "選んでください",
+  "en": "Select…",
+  "ko": "선택하세요"
+ },
+ {
+  "ja": "部品が新しくなりました。つなぎ直してください",
+  "en": "Component updated. Reconnect it",
+  "ko": "구성 요소가 업데이트되었습니다. 다시 연결하세요"
+ },
+ {
+  "ja": "部品を外して、録音デバイスを元の設定に戻します。管理者の許可を求め、Windows の音（PC の音を含む）が数秒止まります。",
+  "en": "Removes the component and restores the original device settings. Asks for admin permission; Windows audio (including PC Audio) stops for a few seconds.",
+  "ko": "구성 요소를 제거하고 녹음 장치를 원래 설정으로 되돌립니다. 관리자 권한을 요청하며 Windows 소리(PC 소리 포함)가 몇 초 동안 멈춥니다."
+ },
+ {
+  "ja": "部品を置けませんでした。ウイルス対策ソフトが止めていないか確かめてください",
+  "en": "Couldn't install the component. Check that your antivirus isn't blocking it",
+  "ko": "구성 요소를 설치하지 못했습니다. 백신 프로그램이 막고 있지 않은지 확인하세요"
+ },
+ {
+  "ja": "配信だけ",
+  "en": "Stream",
+  "ko": "방송만"
+ },
+ {
+  "ja": "配信だけミュート中",
+  "en": "Muted: Stream",
+  "ko": "방송만 음소거 중"
+ },
+ {
+  "ja": "配信で使う機材と、声やオケの通り道を選んでください。あとから画面や設定で変えられます。",
+  "en": "Pick your device and routes for voice and music. You can change them later.",
+  "ko": "방송에 쓸 장치와 목소리·반주의 경로를 선택하세요. 나중에 화면이나 설정에서 바꿀 수 있습니다."
+ },
+ {
+  "ja": "配信と同じように喋りながら、ジャンルを押してください。10 秒測って、配信に流れる音と声の大きさの目安を出します",
+  "en": "Talk as you do on stream and press a genre. It measures for 10 seconds and shows roughly how loud the Stream and your voice are",
+  "ko": "방송할 때처럼 말하면서 장르를 눌러 주세요. 10초 동안 측정해서 방송 소리와 목소리의 대략적인 크기를 보여 줍니다"
+ },
+ {
+  "ja": "配信と同じ音を全部流しながら押してください。10 秒測って、ON にしたときの最初の音量を決めます",
+  "en": "Press while playing all your stream sounds. It measures for 10 seconds and sets the starting volume for ON",
+  "ko": "방송과 같은 소리를 모두 틀어 놓고 눌러 주세요. 10초 동안 측정해서 ON으로 했을 때의 처음 음량을 정합니다"
+ },
+ {
+  "ja": "配信には流れません。ヘッドホンにはモニターの行で聞こえます",
+  "en": "Not sent to the stream. Hear it in headphones via the Monitor row",
+  "ko": "방송에는 나가지 않습니다. 헤드폰에서는 모니터 행으로 들립니다"
+ },
+ {
+  "ja": "配信に流す音の全体の音量",
+  "en": "Overall Stream volume",
+  "ko": "방송 소리 전체 음량"
+ },
+ {
+  "ja": "配信に流れる音",
+  "en": "Stream",
+  "ko": "방송 소리"
+ },
+ {
+  "ja": "配信に流れる音と声の大きさを 10 秒測って、目安を出します",
+  "en": "Measures Stream and voice loudness for 10 seconds and shows a guide",
+  "ko": "방송 소리와 목소리 크기를 10초 동안 측정해서 기준을 보여 줍니다"
+ },
+ {
+  "ja": "配信の音",
+  "en": "Stream",
+  "ko": "방송 소리"
+ },
+ {
+  "ja": "配信の音が映像より ",
+  "en": "The stream is ",
+  "ko": "방송 소리가 영상보다 "
+ },
+ {
+  "ja": "配信の音でPC の音を聞いて歌うと、ずれが残ります。歌うときはPC の音の行を聞いてください。",
+  "en": "Singing to PC Audio on the Stream row leaves you out of sync. When singing, listen on the PC Audio row.",
+  "ko": "방송 소리로 PC 소리를 들으며 노래하면 싱크가 어긋납니다. 노래할 때는 PC 소리 행을 들어 주세요."
+ },
+ {
+  "ja": "配信の音にすべての音を入れてください",
+  "en": "Put every sound into the Stream",
+  "ko": "방송 소리에 모든 소리를 넣어 주세요"
+ },
+ {
+  "ja": "配信の音の VST の遅延",
+  "en": "Stream VST Delay",
+  "ko": "방송 소리 VST 지연"
+ },
+ {
+  "ja": "配信の音をミュート中",
+  "en": "Stream Muted",
+  "ko": "방송 소리 음소거 중"
+ },
+ {
+  "ja": "配信の音を全部",
+  "en": "Whole Stream",
+  "ko": "방송 소리 전체"
+ },
+ {
+  "ja": "配信の音を録ります",
+  "en": "Records the Stream",
+  "ko": "방송 소리를 녹음합니다"
+ },
+ {
+  "ja": "配信の音を録り始めます。録音は 1 本だけで、新しく録ると前の録音は消えます",
+  "en": "Starts recording the Stream. Only 1 recording is kept, so a new one erases the old one",
+  "ko": "방송 소리를 녹음하기 시작합니다. 녹음은 1개만 남으며, 새로 녹음하면 이전 녹음은 지워집니다"
+ },
+ {
+  "ja": "配信もヘッドホンも",
+  "en": "Stream & Headphones",
+  "ko": "방송과 헤드폰"
+ },
+ {
+  "ja": "配信・録音機・OBS 以外の出力に効きます。ヘッドホンには効きません。",
+  "en": "Applies to the stream, Recorder and Other Outputs. Not to Headphones.",
+  "ko": "방송·녹음기·추가 출력에 적용됩니다. 헤드폰에는 적용되지 않습니다."
+ },
+ {
+  "ja": "配信以外",
+  "en": "Others",
+  "ko": "방송 외"
+ },
+ {
+  "ja": "配信以外をミュート中",
+  "en": "Muted: Others",
+  "ko": "방송 외 음소거 중"
+ },
+ {
+  "ja": "配信前の音量テスト",
+  "en": "Pre-Stream Level Test",
+  "ko": "방송 전 음량 테스트"
+ },
+ {
+  "ja": "重ねて再生",
+  "en": "Overlap",
+  "ko": "겹쳐 재생"
+ },
+ {
+  "ja": "録音",
+  "en": "Record",
+  "ko": "녹음"
+ },
+ {
+  "ja": "録音か再生を止めます",
+  "en": "Stops recording or playback",
+  "ko": "녹음 또는 재생을 멈춥니다"
+ },
+ {
+  "ja": "録音のファイルを読めませんでした",
+  "en": "Couldn't read the recording",
+  "ko": "녹음 파일을 읽지 못했습니다"
+ },
+ {
+  "ja": "録音のファイルを開けませんでした。保存はできます",
+  "en": "Couldn't open the recording file. You can still save it",
+  "ko": "녹음 파일을 열지 못했습니다. 저장은 할 수 있습니다"
+ },
+ {
+  "ja": "録音の一時ファイル",
+  "en": "Temp Recording Files",
+  "ko": "녹음 임시 파일"
+ },
+ {
+  "ja": "録音の一時ファイルと同じ場所には保存できません",
+  "en": "Can't save where the recording temp files are",
+  "ko": "녹음 임시 파일과 같은 위치에는 저장할 수 없습니다"
+ },
+ {
+  "ja": "録音の一時ファイルの置き場を作れませんでした",
+  "en": "Couldn't create recording temp folder",
+  "ko": "녹음 임시 파일 폴더를 만들지 못했습니다"
+ },
+ {
+  "ja": "録音の一時ファイルの置き場を最初の場所に戻します",
+  "en": "Reset the temporary recording folder to the default",
+  "ko": "녹음 임시 파일 위치를 기본 위치로 되돌립니다"
+ },
+ {
+  "ja": "録音の一時ファイルの置き場を選ぶ",
+  "en": "Choose Temp Recording Folder",
+  "ko": "녹음 임시 파일 위치 선택"
+ },
+ {
+  "ja": "録音の一時ファイルを作れませんでした",
+  "en": "Couldn't create the recording temp file",
+  "ko": "녹음 임시 파일을 만들지 못했습니다"
+ },
+ {
+  "ja": "録音の一時ファイルを置くフォルダを選びます",
+  "en": "Choose the folder for temporary recording files",
+  "ko": "녹음 임시 파일을 둘 폴더를 선택합니다"
+ },
+ {
+  "ja": "録音の保存先",
+  "en": "Recordings Folder",
+  "ko": "녹음 저장 위치"
+ },
+ {
+  "ja": "録音の保存先のフォルダーを開きます",
+  "en": "Opens the recordings folder",
+  "ko": "녹음이 저장되는 폴더를 엽니다"
+ },
+ {
+  "ja": "録音の保存先を最初の場所に戻します",
+  "en": "Reset the recording save folder to the default",
+  "ko": "녹음 저장 위치를 기본 위치로 되돌립니다"
+ },
+ {
+  "ja": "録音の保存先を選ぶ",
+  "en": "Choose Recordings Folder",
+  "ko": "녹음 저장 위치 선택"
+ },
+ {
+  "ja": "録音を保存",
+  "en": "Save Recording",
+  "ko": "녹음 저장"
+ },
+ {
+  "ja": "録音を保存するフォルダを選びます",
+  "en": "Choose the folder to save recordings in",
+  "ko": "녹음을 저장할 폴더를 선택합니다"
+ },
+ {
+  "ja": "録音を保存できませんでした",
+  "en": "Couldn't save recording",
+  "ko": "녹음을 저장하지 못했습니다"
+ },
+ {
+  "ja": "録音デバイス",
+  "en": "Recording Device",
+  "ko": "녹음 장치"
+ },
+ {
+  "ja": "録音デバイスが見つかりません",
+  "en": "No recording device found",
+  "ko": "녹음 장치를 찾을 수 없습니다"
+ },
+ {
+  "ja": "録音中",
+  "en": "Recording",
+  "ko": "녹음 중"
+ },
+ {
+  "ja": "長さ",
+  "en": "Length",
+  "ko": "길이"
+ },
+ {
+  "ja": "長すぎます（60 秒まで）",
+  "en": "Too long (max 60 s)",
+  "ko": "너무 깁니다 (최대 60초)"
+ },
+ {
+  "ja": "閉じる",
+  "en": "Close",
+  "ko": "닫기"
+ },
+ {
+  "ja": "開いていません",
+  "en": "Not open",
+  "ko": "열려 있지 않음"
+ },
+ {
+  "ja": "開く",
+  "en": "Open",
+  "ko": "열기"
+ },
+ {
+  "ja": "雑談",
+  "en": "Chat",
+  "ko": "잡담"
+ },
+ {
+  "ja": "青",
+  "en": "Blue",
+  "ko": "파랑"
+ },
+ {
+  "ja": "青緑",
+  "en": "Teal",
+  "ko": "청록"
+ },
+ {
+  "ja": "音がありませんでした",
+  "en": "No sound detected",
+  "ko": "소리가 없었습니다"
+ },
+ {
+  "ja": "音がこもる可能性があります",
+  "en": "Audio may sound muffled",
+  "ko": "소리가 먹먹해질 수 있습니다"
+ },
+ {
+  "ja": "音が入っていませんでした。前の結果のままです",
+  "en": "No sound detected. Last result kept",
+  "ko": "소리가 들어오지 않았습니다. 이전 결과가 유지됩니다"
+ },
+ {
+  "ja": "音が途切れています。ASIO 設定でバッファを増やしてください",
+  "en": "Audio is dropping out. Increase the ASIO buffer",
+  "ko": "소리가 끊기고 있습니다. ASIO 설정에서 버퍼를 늘리세요"
+ },
+ {
+  "ja": "音と録音",
+  "en": "Audio & Recording",
+  "ko": "오디오와 녹음"
+ },
+ {
+  "ja": "音なし",
+  "en": "No Sound",
+  "ko": "소리 없음"
+ },
+ {
+  "ja": "音の処理が止まっています",
+  "en": "Audio engine stalled",
+  "ko": "음향 처리가 멈췄습니다"
+ },
+ {
+  "ja": "音の処理が止まっています（",
+  "en": "Audio engine stalled (",
+  "ko": "음향 처리가 멈췄습니다 ("
+ },
+ {
+  "ja": "音の異常で止めました",
+  "en": "Stopped: bad audio",
+  "ko": "소리 이상으로 정지"
+ },
+ {
+  "ja": "音を入れるアプリを選択",
+  "en": "Choose Apps",
+  "ko": "앱 선택"
+ },
+ {
+  "ja": "音を出したことのあるアプリが並びます。選んだアプリの音は PC の音から外れて、このトラックだけに入ります",
+  "en": "Apps that have made sound are listed. A chosen app's sound leaves PC Audio and goes only to this track",
+  "ko": "소리를 낸 적이 있는 앱이 표시됩니다. 선택한 앱의 소리는 PC 소리에서 빠지고 이 트랙에만 들어갑니다"
+ },
+ {
+  "ja": "音を選ぶ",
+  "en": "Choose Sound",
+  "ko": "소리 선택"
+ },
+ {
+  "ja": "音切れ：OBS",
+  "en": "Dropouts: OBS",
+  "ko": "끊김: OBS"
+ },
+ {
+  "ja": "音切れ：PC の音",
+  "en": "Dropouts: PC Audio",
+  "ko": "끊김: PC 소리"
+ },
+ {
+  "ja": "音切れ：ドライバーの知らせ",
+  "en": "Dropouts: Driver Reports",
+  "ko": "끊김: 드라이버 보고"
+ },
+ {
+  "ja": "音切れ：マイク",
+  "en": "Dropouts: Mic",
+  "ko": "끊김: 마이크"
+ },
+ {
+  "ja": "音切れ：別の出力",
+  "en": "Dropouts: Other Outputs",
+  "ko": "끊김: 추가 출력"
+ },
+ {
+  "ja": "音切れ：追いつけなかった",
+  "en": "Dropouts: Fell Behind",
+  "ko": "끊김: 처리 지연"
+ },
+ {
+  "ja": "音切れ：間に合わなかった",
+  "en": "Dropouts: Too Late",
+  "ko": "끊김: 시간 초과"
+ },
+ {
+  "ja": "音割れ防止が強く掛かっているので、これ以上は上げません（今 ",
+  "en": "Clipping protection is working hard, so it won't go higher (now ",
+  "ko": "클리핑 방지가 강하게 걸려 있어 더 이상 올리지 않습니다(현재 "
+ },
+ {
+  "ja": "音量",
+  "en": "Volume",
+  "ko": "음량"
+ },
+ {
+  "ja": "音量の自動調整",
+  "en": "Auto Level",
+  "ko": "자동 음량"
+ },
+ {
+  "ja": "音量の自動調整の設定ウィンドウ（目標ラウドネス・ON/OFF・最初の音量の測定）を開きます",
+  "en": "Opens the Auto Level settings window (Target Loudness, ON/OFF, starting level measurement)",
+  "ko": "자동 음량 설정 창(목표 라우드니스·ON/OFF·처음 음량 측정)을 엽니다"
+ },
+ {
+  "ja": "音量の自動調整：配信の音が目標ラウドネス（LUFS）に近づくように、音量をゆっくり上げ下げします。内蔵リミッターが ON のときだけ使えます。「設定」で ON にしたときだけ動きます",
+  "en": "Auto Level: slowly raises and lowers the volume so the stream approaches the Target Loudness (LUFS). Only available when the Built-in Limiter is ON. Runs only when turned ON in \"Edit\"",
+  "ko": "자동 음량: 방송 소리가 목표 라우드니스(LUFS)에 가까워지도록 음량을 천천히 올리고 내립니다. 내장 리미터가 ON일 때만 쓸 수 있습니다. \"설정\"에서 ON으로 했을 때만 작동합니다"
+ },
+ {
+  "ja": "音量テスト",
+  "en": "Level Test",
+  "ko": "음량 테스트"
+ },
+ {
+  "ja": "順に",
+  "en": "In Order",
+  "ko": "순서대로"
+ },
+ {
+  "ja": "飾りは 64 枚まで（",
+  "en": "Decor max 64 (",
+  "ko": "장식은 64개까지 ("
+ },
+ {
+  "ja": "黄",
+  "en": "Yellow",
+  "ko": "노랑"
+ },
+ {
+  "ja": "黄緑",
+  "en": "Lime",
+  "ko": "연두"
+ },
+ {
+  "ja": "（",
+  "en": " (",
+  "ko": " ("
+ },
+ {
+  "ja": "（Windows の時刻で読んでいます）",
+  "en": " (read by Windows Clock)",
+  "ko": " (Windows 시각으로 읽는 중)"
+ },
+ {
+  "ja": "（オケはここから聞こえます）",
+  "en": " (your music plays here)",
+  "ko": " (반주는 여기서 들립니다)"
+ },
+ {
+  "ja": "（ステレオ）",
+  "en": " (Stereo)",
+  "ko": " (스테레오)"
+ },
+ {
+  "ja": "（モノ）",
+  "en": " (Mono)",
+  "ko": " (모노)"
+ },
+ {
+  "ja": "（作った人：",
+  "en": " (by ",
+  "ko": " (제작자: "
+ },
+ {
+  "ja": "（保存する前の録音）",
+  "en": "(before saving)",
+  "ko": "(저장 전의 녹음)"
+ },
+ {
+  "ja": "（右）",
+  "en": " (R)",
+  "ko": " (우)"
+ },
+ {
+  "ja": "（声だけ）",
+  "en": " (Voice Only)",
+  "ko": " (목소리만)"
+ },
+ {
+  "ja": "（左）",
+  "en": " (L)",
+  "ko": " (좌)"
+ },
+ {
+  "ja": "（書けませんでした）",
+  "en": " (couldn't write)",
+  "ko": " (저장하지 못함)"
+ },
+ {
+  "ja": "（残量で読んでいます）",
+  "en": " (read by buffer level)",
+  "ko": " (버퍼 잔량으로 읽는 중)"
+ },
+ {
+  "ja": "（状態：",
+  "en": " (states: ",
+  "ko": " (상태: "
+ },
+ {
+  "ja": "（読み込み）",
+  "en": " (Imported)",
+  "ko": " (불러옴)"
+ },
+ {
+  "ja": "（起動していません）",
+  "en": " (not running)",
+  "ko": " (실행 중 아님)"
+ },
+ {
+  "ja": "（部品の地図）",
+  "en": " (parts map)",
+  "ko": " (부품 지도)"
+ },
+ {
+  "ja": "）",
+  "en": ")",
+  "ko": ")"
+ },
+ {
+  "ja": "）。ウィンドウが出たら答えてください",
+  "en": "). Answer any pop-up window",
+  "ko": "). 창이 뜨면 응답해 주세요"
+ },
+ {
+  "ja": "）。本体を起動し直してください",
+  "en": "). Restart Unleashing",
+  "ko": "). 프로그램을 다시 시작하세요"
+ },
+ {
+  "ja": "）で作った設定です。一部が読めないことがあります。",
+  "en": "). Some parts may not load.",
+  "ko": ")에서 만든 설정입니다. 일부를 읽지 못할 수 있습니다."
+ },
+ {
+  "ja": "）で使っています",
+  "en": ") uses this",
+  "ko": ")에서 사용 중"
+ },
+ {
+  "ja": "）にも出ているので、配信で二重になります。Windows の設定で、このアプリの出力先を変えてください",
+  "en": " (the PC Audio Playback Device), so the stream gets it twice. Change its output device in Windows settings",
+  "ko": ")에도 출력되고 있어서 방송에서 소리가 중복됩니다. Windows 설정에서 이 앱의 출력 장치를 바꿔 주세요"
+ },
+ {
+  "ja": "）も外れます。",
+  "en": ") is unlinked too. ",
+  "ko": ")도 해제됩니다. "
+ },
+ {
+  "ja": "）を開いて動き出すまでの間に終わりました。ASIO を開かずに開くと、上の ASIO の欄で別の機材を選び直せます。",
+  "en": ") was starting up when the app quit. Open without ASIO to choose another device in the ASIO box at the top.",
+  "ko": ")를 열고 작동을 시작하기 전에 종료되었습니다. ASIO 없이 열면 위쪽 ASIO 칸에서 다른 장치를 다시 고를 수 있습니다."
+ },
+ {
+  "ja": "＋",
+  "en": "+",
+  "ko": "+"
+ },
+ {
+  "ja": "＋ ",
+  "en": "+ ",
+  "ko": "+ "
+ },
+ {
+  "ja": "＋ OBS 以外の出力を増やす",
+  "en": "+ Add Other Output",
+  "ko": "+ 추가 출력 늘리기"
+ },
+ {
+  "ja": "＋ VST",
+  "en": "+ VST",
+  "ko": "+ VST"
+ },
+ {
+  "ja": "＋1",
+  "en": "+1",
+  "ko": "+1"
+ },
+ {
+  "ja": "＋10",
+  "en": "+10",
+  "ko": "+10"
+ },
+ {
+  "ja": "＋はこのトラックの音を配信で遅らせます（−300〜＋300 ms）。",
+  "en": "+ delays this track's audio in the stream (−300–+300 ms).",
+  "ko": "+는 이 트랙의 소리를 방송에서 늦춥니다(−300~+300 ms)."
+ },
+ {
+  "ja": "：",
+  "en": ": ",
+  "ko": ": "
+ },
+ {
+  "ja": "文字とトラック",
+  "en": "Text on track",
+  "ko": "글자와 트랙"
+ },
+ {
+  "ja": "文字と箱",
+  "en": "Text on box",
+  "ko": "글자와 상자"
+ },
+ {
+  "ja": "文字とウィンドウ",
+  "en": "Text on window",
+  "ko": "글자와 창"
+ },
+ {
+  "ja": "小さな文字とトラック",
+  "en": "Small text on track",
+  "ko": "작은 글자와 트랙"
+ },
+ {
+  "ja": "小さな文字と箱",
+  "en": "Small text on box",
+  "ko": "작은 글자와 상자"
+ },
+ {
+  "ja": "押したボタン",
+  "en": "Pressed button",
+  "ko": "눌린 버튼"
+ },
+ {
+  "ja": "モニターのボタン",
+  "en": "Monitor button",
+  "ko": "모니터 버튼"
+ },
+ {
+  "ja": "ON の文字",
+  "en": "ON text",
+  "ko": "ON 글자"
+ },
+ {
+  "ja": "注意の文字",
+  "en": "Warning text",
+  "ko": "주의 글자"
+ },
+ {
+  "ja": "＋ のボタン",
+  "en": "+ button",
+  "ko": "+ 버튼"
+ },
+ {
+  "ja": "ウィンドウの文字",
+  "en": "Popup text",
+  "ko": "팝업 글자"
+ },
+ {
+  "ja": "上の帯の文字",
+  "en": "Top bar text",
+  "ko": "위쪽 띠 글자"
+ },
+ {
+  "ja": "ミュートの文字",
+  "en": "Mute text",
+  "ko": "음소거 글자"
+ },
+ {
+  "ja": "この PC の VST の一覧にないので、次の VST は読み込みませんでした：",
+  "en": "These VSTs aren't in this PC's VST list, so they weren't loaded: ",
+  "ko": "이 PC의 VST 목록에 없어서 다음 VST는 불러오지 않았습니다: "
+ },
+ {
+  "ja": "。この PC に入れて調べ直すと読み込みます。",
+  "en": ". Install them on this PC and rescan to load them.",
+  "ko": ". 이 PC에 설치하고 다시 스캔하면 불러옵니다."
+ },
+ {
+  "ja": "ネットワークの場所の項目を ",
+  "en": "Removed ",
+  "ko": "네트워크 위치 항목 "
+ },
+ {
+  "ja": " 個外しました。読み込んだ設定のネットワークの場所は開きません。曲や効果音はこの PC のファイルを選び直してください。",
+  "en": " item(s) at network locations. Network locations in imported settings aren't opened. Choose the songs and sound effects again from files on this PC.",
+  "ko": "개를 제외했습니다. 불러온 설정의 네트워크 위치는 열지 않습니다. 곡과 효과음은 이 PC의 파일로 다시 선택해 주세요."
+ },
+ {
+  "ja": "前の測定の計算が終わるまでお待ちください",
+  "en": "Wait until the last measurement finishes calculating",
+  "ko": "이전 측정의 계산이 끝날 때까지 기다려 주세요"
+ },
+ {
+  "ja": "0 秒は今までどおり 0.3 秒で絞ります。ダブルクリックで ",
+  "en": "0 s still fades over 0.3 s as before. Double-click for ",
+  "ko": "0초는 이전처럼 0.3초에 걸쳐 줄입니다. 더블클릭하면 "
+ },
+ {
+  "ja": "」を外しますか？",
+  "en": "\": Remove?",
+  "ko": "\"을(를) 제거할까요?"
+ },
+ {
+  "ja": "中の設定も消えます。元に戻せません。",
+  "en": "Its settings are deleted too. This can't be undone.",
+  "ko": "안의 설정도 삭제됩니다. 되돌릴 수 없습니다."
+ },
+ {
+  "ja": "このトラックに入れるアプリを 1 つ選びます。選んだアプリの音をこのトラックで受け取ります。PC の音の再生先にも出していると二重になります",
+  "en": "Choose 1 app to put in this track. This track receives its audio. If the app also plays on the PC Audio playback device, the audio is doubled",
+  "ko": "이 트랙에 넣을 앱을 1개 선택합니다. 선택한 앱의 소리를 이 트랙에서 받습니다. PC 소리 재생 장치에도 내보내고 있으면 소리가 중복됩니다"
+ },
+ {
+  "ja": "音を出したことのあるアプリが並びます。選んだアプリの音をこのトラックで受け取ります。PC の音の再生先にも出していると二重になります",
+  "en": "Apps that have made sound are listed. This track receives the chosen app's audio. If the app also plays on the PC Audio playback device, the audio is doubled",
+  "ko": "소리를 낸 적이 있는 앱이 표시됩니다. 선택한 앱의 소리를 이 트랙에서 받습니다. PC 소리 재생 장치에도 내보내고 있으면 소리가 중복됩니다"
+ },
+ {
+  "ja": "押すとこの VST を戻します",
+  "en": "Click to turn this VST back on",
+  "ko": "누르면 이 VST를 다시 켭니다"
+ },
+ {
+  "ja": "押すとこの VST を止めます。もう一度押すと戻ります",
+  "en": "Click to turn this VST off. Click again to turn it back on",
+  "ko": "누르면 이 VST를 끕니다. 다시 누르면 돌아옵니다"
+ },
+ {
+  "ja": "この VST を外します（外す前に確かめます）",
+  "en": "Remove this VST (asks first)",
+  "ko": "이 VST를 제거합니다(제거 전에 확인합니다)"
+ },
+ {
+  "ja": "押すとこの VST をもう一度動かします",
+  "en": "Click to run this VST again",
+  "ko": "누르면 이 VST를 다시 실행합니다"
+ },
+ {
+  "ja": "押すとこの VST をもう一度読み込みます。上下に引くと並べ替えます",
+  "en": "Click to load this VST again. Drag up or down to reorder",
+  "ko": "누르면 이 VST를 다시 불러옵니다. 위아래로 드래그하면 순서를 바꿉니다"
+ },
+ {
+  "ja": "押すと VST の画面を開きます。上下に引くと並べ替えます",
+  "en": "Click to open the VST window. Drag up or down to reorder",
+  "ko": "누르면 VST 화면을 엽니다. 위아래로 드래그하면 순서를 바꿉니다"
+ },
+ {
+  "ja": "マイクの入力（Windows の録音デバイス）を選びます",
+  "en": "Choose the mic input (Windows recording device)",
+  "ko": "마이크 입력(Windows 녹음 장치)을 선택합니다"
+ },
+ {
+  "ja": "使う機材（ASIO のドライバーか USB マイクの接続）を選びます",
+  "en": "Choose the device to use (an ASIO driver or USB Mic)",
+  "ko": "사용할 장치(ASIO 드라이버 또는 USB 마이크 연결)를 선택합니다"
+ },
+ {
+  "ja": "Windows の音を入れ直せませんでした。PC の音が出ないときは PC を再起動してください",
+  "en": "Couldn't restart Windows audio. If there's no sound from your PC, restart your PC",
+  "ko": "Windows 소리를 다시 시작하지 못했습니다. PC 소리가 나오지 않으면 PC를 다시 시작하세요"
+ },
+ {
+  "ja": "つなぎました",
+  "en": "Connected",
+  "ko": "연결했습니다"
+ },
+ {
+  "ja": "つなぎ直しました",
+  "en": "Reconnected",
+  "ko": "다시 연결했습니다"
+ },
+ {
+  "ja": "外しました",
+  "en": "Disconnected",
+  "ko": "제거했습니다"
+ },
+ {
+  "ja": "空きが足りないので保存できませんでした",
+  "en": "Not enough free space, couldn't save",
+  "ko": "여유 공간이 부족해 저장하지 못했습니다"
+ },
+ {
+  "ja": "スキンは 100 個まで読み込めます",
+  "en": "You can import up to 100 skins",
+  "ko": "스킨은 100개까지 불러올 수 있습니다"
+ },
+ {
+  "ja": "読み込めませんでした（項目が多すぎます。全部で 3000 個までです）",
+  "en": "Couldn't load (too many entries: up to 3000 in total)",
+  "ko": "불러오지 못했습니다 (항목이 너무 많습니다. 전부 3000개까지입니다)"
+ },
+ {
+  "ja": "マイクの入力チャンネルを選びます",
+  "en": "Select the microphone input channel",
+  "ko": "마이크 입력 채널을 선택합니다"
+ },
+ {
+  "ja": "ヘッドホンをつないだ音声デバイスを選びます",
+  "en": "Select the audio device connected to your headphones",
+  "ko": "헤드폰이 연결된 오디오 장치를 선택합니다"
+ },
+ {
+  "ja": "音声デバイスを選ぶ",
+  "en": "Select audio device",
+  "ko": "오디오 장치 선택"
+ },
+ {
+  "ja": "マイクとヘッドホンに使う音声デバイスを選びます",
+  "en": "Select the audio device for your microphone and headphones",
+  "ko": "마이크와 헤드폰에 사용할 오디오 장치를 선택합니다"
+ },
+ {
+  "ja": "システム設定でマイクの使用を許可してください",
+  "en": "Allow microphone access in System Settings",
+  "ko": "시스템 설정에서 마이크 접근을 허용하세요"
+ },
+ {
+  "ja": "マイク入力とステレオ出力がある機材を選んでください",
+  "en": "Select a device with a microphone input and stereo output",
+  "ko": "마이크 입력과 스테레오 출력이 있는 장치를 선택하세요"
+ },
+ {
+  "ja": "マイクの使用を許可してください",
+  "en": "Allow microphone access",
+  "ko": "마이크 접근을 허용하세요"
+ },
+ {
+  "ja": "音声デバイスを選んでください",
+  "en": "Select an audio device",
+  "ko": "오디오 장치를 선택하세요"
+ },
+ {
+  "ja": "音声デバイスが停止しました",
+  "en": "The audio device stopped",
+  "ko": "오디오 장치가 중지되었습니다"
+ },
+ {
+  "ja": "モニター欄で配信の音をオンにしてください",
+  "en": "Turn on Stream Mix in the monitor column",
+  "ko": "모니터 열에서 방송 믹스를 켜세요"
+ }
+]

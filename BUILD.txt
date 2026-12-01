@@ -1,0 +1,43 @@
+How to build Unleashing from this source
+
+Needed
+  Windows 10 / 11 (x64)
+  Visual Studio 2022 (or Build Tools) with "Desktop development with C++"
+  CMake and Ninja (both come with Visual Studio)
+  OBS Studio 32 or later installed in C:\Program Files\obs-studio (only for the OBS plugin)
+
+Build
+  scripts\build-app.cmd      Unleashing.exe    -> build\app\Unleashing_artefacts\Release\
+  scripts\build-obs.cmd      unleashing-obs.dll -> build\obs\package\unleashing-obs\
+  scripts\build-tests.cmd    builds and runs the audio core tests
+
+The OBS plugin must be built with the libobs 32.0.0 headers in external\obs-studio.
+OBS refuses plugins built with a newer libobs (it compares the first two numbers of the version), and
+libobs 32.0 refuses an obs_source_info larger than its own, so this keeps it working on 32.0 and later.
+build-obs.cmd makes the import library from the installed obs.dll.
+
+Tests that use no audio hardware
+  scripts\run-ui-tests.ps1     screen tests, also makes pictures in build\snap
+  build\app\test_app_artefacts\Release\test_app.exe [a VST3 file]    the real app core: scan, add, save, switch
+  scripts\run-vst-tests.ps1    VST hosting tests (after scripts\build-vst-tests.cmd)
+  test_vst.exe --real-save <a save file> <seconds>    loads a real save: the modified mark and autosaves with audio
+  test_vst.exe --state-drift <a save file> [name]     shows which VSTs change by themselves with audio
+  scripts\run-obs-tests.ps1    audio core through the plugin into libobs (after scripts\build-obs.cmd). Close OBS first:
+                               a running OBS with the Unleashing source reads the same shared memory and its counts mix in
+  build\tests\test_core.exe --long 1    one simulated hour
+  scripts\run-soak.ps1 -Seconds 300     presses the real screen parts without moving the mouse, with a stand-in audio device
+
+Tests that use the audio device (close other ASIO apps first)
+  scripts\run-soak.ps1 -Seconds 3600 -Asio    the same with the real device. Sound goes to neither the headphones nor OBS
+  build\engine-runner\direct_check_artefacts\Release\direct_check.exe    how well "heard directly from the device" lines up.
+                               Needs the device's loopback on the channel it plays to
+
+JUCE 9.0.5 is in external\JUCE with two changes, each marked "Unleashing" in the file:
+  modules\juce_audio_devices\native\juce_ASIO_windows.cpp (2026-11-06): when the driver asks for a reset,
+    the device is reopened at the rate the driver runs at now, so a rate changed on the device's side is
+    not set back.
+  modules\juce_audio_processors\format_types\juce_VST3PluginFormat.cpp (2026-11-07): the window of a VST3
+    plug-in catches a C++ exception the plug-in throws while its view is taken down. An exception cannot
+    leave a destructor, so it ended the program.
+Put the same changes in again when you replace JUCE. Only the parts needed to build are included:
+modules, extras\Build, the top CMakeLists.txt and the license.

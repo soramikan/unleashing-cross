@@ -1,0 +1,4 @@
+// 試験用の係。管理者に上げずに動かして、指紋の確認や引数の確認だけを試す
+#include "micrelay_embed.rc"
+
+1 24 "micrelay_asinvoker.manifest"

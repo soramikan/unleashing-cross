@@ -1,0 +1,4 @@
+LIBRARY UnleashingMicRelay
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE

@@ -1,0 +1,10 @@
+﻿FST - Free Studio Technology
+https://git.iem.at/zmoelnig/FST
+commit 647af068765b75867e3a28b4dd8991ab9ed47f7c 2025-04-22
+License: GPL-3.0-or-later (see LICENSE)
+
+Only fst/fst.h, fst/aeffect.h and fst/aeffectx.h are copied here.
+Two changes in fst.h, both open arrays that JUCE's host code does not expect:
+- _fstMidiKeyName.keyName has the size kVstMaxNameLen, because MSVC rejects JUCE's use of it.
+- fstSpeakerArrangement_.speakers has the size 8, because JUCE allocates the struct assuming that much room. Without it every plugin corrupts the heap on load.
+JUCE looks for them under pluginterfaces/vst2.x, the same layout FST's own CMakeLists.txt makes with a link.

@@ -1,24 +1,38 @@
 # Unleashing Cross
 
-macOS / Linux port of **Unleashing - Extra Stream Mixer -**, a Windows streaming
-mixer that works with OBS Studio.
+Unleashing Cross is a port in development for macOS and Linux of **Unleashing -
+Extra Stream Mixer -**, a streaming mixer that works with OBS Studio.
 
 ## Original product
 
 - Name: Unleashing - Extra Stream Mixer - (v1.00)
 - Author: 毘沙門天ゆるいこ (YURUICO LAB)
-- Distribution: BOOTH https://booth.pm/ja/items/9196931 (free download)
+- Distribution: [BOOTH](https://booth.pm/ja/items/9196931) (free download)
 - Original platform: Windows 10 / 11 (64bit), OBS Studio 32.0+
 
-## License basis
+## Repository layout
 
-The original product is distributed under free software licenses, and this port
-is developed and distributed in accordance with them:
+| Path | Contents |
+| --- | --- |
+| `src/app/` | JUCE desktop app, UI, and audio device integration |
+| `src/core/` | Mixer, DSP, synchronization, and audio buffers |
+| `src/shared/` | Shared-memory protocol and helpers for the app and OBS plugin |
+| `src/obs-plugin/` | OBS audio source and its locale files |
+| `src/micrelay/` | Windows virtual microphone relay and setup helper |
+| `tests/`, `scripts/`, `tools/` | Upstream tests, build scripts, and development tools |
+| `external/` | JUCE, FST, and libobs headers from the upstream source archive |
+| `docs/`, `licenses/` | Porting assessment, sample skins, and upstream notices |
 
-- Unleashing itself: AGPLv3 / GPLv3
-- OBS plugin: GPLv2+
+## Build status
 
-## Status
+The Apple Silicon build supports microphone input, the original mixer and
+headphone monitoring over CoreAudio. See the [macOS proof](docs/macos-proof.md)
+for build and test steps, [BUILD.txt](BUILD.txt) for the upstream Windows build,
+and the [porting assessment](docs/portability.md) for the remaining work.
 
-Project kickoff. Investigation of the original distribution and port planning
-start on macOS (Mini), with Linux (Mado) to follow.
+## License
+
+Copyright (C) 2026 Yuruico Vaisravana. The upstream notice states that the app is
+licensed under AGPLv3, its ASIO component under GPLv3, and the OBS plugin under
+GPLv2 or later. See [the upstream notice](licenses/NOTICE.txt) for the component
+licenses and local dependency patches.

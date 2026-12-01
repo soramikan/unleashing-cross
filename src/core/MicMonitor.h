@@ -1,0 +1,55 @@
+#pragma once
+
+#include "MixerEngine.h"
+
+namespace unleashing {
+
+// Mono input and the original post-fader master monitor, with a fresh mute on device start.
+class MicMonitor {
+public:
+    MicMonitor()
+    {
+        auto& voice = mixer_.params.stripFx[static_cast<size_t>(stripFxOfVoice(0))];
+        voice.reverbOn.store(false);
+        voice.reverbAmount.store(kReverbStartAmount);
+        voice.limiterOn.store(true);
+        muteMonitor();
+    }
+
+    MixerEngine& mixer() { return mixer_; }
+
+    void prepare(const MixerEngine::Config& config)
+    {
+        muteMonitor();
+        mixer_.prepare(config);
+        capacity_ = config.maxBlock;
+    }
+
+    // The caller owns the device buffers and serializes prepare with the callback.
+    bool process(const float* mic, float* left, float* right, int frames, double seconds)
+    {
+        if (frames <= 0)
+            return false;
+        if (mic != nullptr && left != nullptr && right != nullptr && frames <= capacity_) {
+            mixer_.process(mic, mic, left, right, frames, seconds);
+            return true;
+        }
+        if (left != nullptr)
+            std::fill_n(left, frames, 0.0f);
+        if (right != nullptr)
+            std::fill_n(right, frames, 0.0f);
+        return false;
+    }
+
+private:
+    void muteMonitor()
+    {
+        for (auto& enabled : mixer_.params.monitorOn)
+            enabled.store(false, std::memory_order_relaxed);
+    }
+
+    MixerEngine mixer_;
+    int capacity_ = 0;
+};
+
+} // namespace unleashing

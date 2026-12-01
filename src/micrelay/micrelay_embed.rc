@@ -1,0 +1,4 @@
+// つなぐ係の exe に部品（DLL）を埋め込む。中身はビルド時にコピーした micrelay_embed.dll
+#include "micrelay_resource.h"
+
+IDR_MICRELAY_DLL RCDATA "micrelay_embed.dll"
