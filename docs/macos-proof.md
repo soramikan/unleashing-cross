@@ -1,6 +1,6 @@
 # macOS実証版
 
-既存のミキサー画面とDSPを使い、CoreAudio経由でマイクからヘッドホンに音を返す。Bundle IDは `io.github.soramikan.unleashing-cross`。起動時とデバイスを開き直した直後は、モニターをミュートする。
+既存のミキサー画面と DSP を使い、CoreAudio 経由でマイクからヘッドホンに音を返す。Bundle ID は `io.github.soramikan.unleashing-cross`。起動時とデバイスを開き直した直後はモニターをミュートする。現在の機能は [原版との比較](macos-feature-audit.md) を参照。
 
 ## ビルドとコアテスト
 
@@ -14,7 +14,9 @@ cmake --build build/macos-core
 ctest --test-dir build/macos-core --output-on-failure
 ```
 
-アプリは `build/macos-app/macos/UnleashingCross_artefacts/Release/Unleashing Cross.app` に生成される。Ninjaで作ったローカル検証用のアプリには、ビルド時にアドホック署名が付く。
+アプリは `build/macos-app/macos/UnleashingCross_artefacts/Release/Unleashing Cross.app` に生成される。CMake はキーチェーンから Mikanbox（Team ID `P3V2JS8K3N`）の有効な Apple Development 署名 ID を選び、リソースを含むバンドルに署名する。同じチームの有効な証明書が複数ある場合は `-DUNL_MACOS_SIGN_IDENTITY=<SHA-1>` で選ぶ。チーム証明書を持たない環境での検証には `-DUNL_MACOS_SIGN_IDENTITY=-` でアドホック署名を選べる。
+
+macOS はアプリの指定要件（Designated Requirement）でマイク許可を引き継ぐ。Mini ではコードハッシュの異なる 2 ビルドで Bundle ID と指定要件が一致し、再ビルド後に追加の許可操作なしでマイク入力を開けた。 [Apple の署名要件の解説](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements/)
 
 ## UR-22Cでの操作
 
@@ -34,7 +36,7 @@ app="$PWD/build/macos-app/macos/UnleashingCross_artefacts/Release/Unleashing Cro
 open "$app" --args --audio-report "$PWD/build/ur22c-audio.jsonl"
 ```
 
-## 実機検証結果
+## 初期の実証結果
 
 Apple M4のMac mini（macOS 27.2.1）で、`Steinberg UR22C DAW` の `UR22C Input 1` からマイクを取り込み、配信の音のモニターをUR-22Cのヘッドホンへ返した。画面のマイクとマスターのメーターに信号が出ることを確認した。
 
@@ -51,3 +53,40 @@ Apple M4のMac mini（macOS 27.2.1）で、`Steinberg UR22C DAW` の `UR22C Inpu
 連続性は10分間の診断値で、音色は試聴で確認した。入力ピークがフルスケールに達した計測区間が2回あった。Windows版のビルド、OBSとの同期、Linuxでの動作は未検証。
 
 コアの既存テスト1,138項目と `test_mic_monitor` が合格した。合成トーンのフェーダー半減は −6.021 dB、起動時・ミュート時・再準備直後のモニター出力はゼロ。128フレームのインパルス応答は左右とも単一のピークだった。
+
+
+## OBS 対応前の追加検証
+
+コアの既存 1,138 項目と `test_mic_monitor` を再実行し、全件合格した。アプリと同じ CoreAudio コールバックに合成信号を渡す統合試験は、実機の入出力を開かずに実行できる。
+
+```sh
+cmake -S src/app -B build/macos-app -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DUNL_MACOS_TESTS=ON
+cmake --build build/macos-app --target UnleashingCross test_macos_mixer
+ctest --test-dir build/macos-app --output-on-failure
+# 製品版の arm64 アプリで子プロセス検索と VST3 のロードを試す場合
+UNL_TEST_VST3="$HOME/Library/Audio/Plug-Ins/VST3/Cepstrix.vst3" \
+  ctest --test-dir build/macos-app --output-on-failure
+```
+
+Mini で Cepstrix を含む 48 項目が合格した。
+
+| 対応項目 | 検証と結果 |
+| --- | --- |
+| マイク・マスターのフェーダー、ミュート、モニター | `test_mic_monitor` でマイク半減 −6.021 dB、起動・ミュート・再準備直後の無音、インパルス応答の単一ピーク。統合試験でもマスターロック解除と半減 −6.021 dB |
+| 追加トラックと入出力 | 合成入力で 4 種類の追加、BGM 1 列制限、別入力の接続・切断、VST 処理チェーンなし／ありのセンド、左右別モードを確認。仮想の 4 出力バッファでマスター／声だけの追加出力とポート無効時の無音を確認 |
+| 内蔵エフェクト | マイクのリバーブ、マイクとマスターのリミッターを画面部品のクリックで切り替え、DSP のパラメーターが変化。PC 音 EQ は無効表示でクリック後も OFF。アプリ音声の追加も無効。DSP 自体はコア試験で確認 |
+| BGM、効果音、メディア | 生成 WAV を BGM と効果音に入れ、マスターのモニターに信号が到達。CoreAudio で M4A と ADTS の AAC-LC を開き、PCM を読み出せた |
+| 録音 | 合成入力で開始・停止・シーク・モニター再生。書き出したステレオ WAV は 48 kHz、14,464 フレームで、マスターの信号を含む |
+| 設定、セーブ、スキン | 設定画面を開き、名前付き保存・切替・改名・削除、バックアップの書き出し・取り込み、同梱スキンの取り込みと削除を確認。再起動で言語・倍率・スキン・トラック・マスターロックが復元された |
+| VST3 | arm64 アプリの子プロセスで Cepstrix を検出。ミキサーへ追加、処理コールバックの実行、バイパス、セッション再読み込みを確認。Mini の検索結果は 22 エフェクト |
+| arm64 ビルド | Apple Clang／Ninja の Release ビルドに成功。`file` で arm64、`codesign --verify --strict` で署名を確認。署名チームは Mikanbox、バンドルにライセンス 13 ファイルを収録 |
+| Windows | Windows 側の CMake、ライブラリ定義と配布スクリプトの経路は維持。共有コードの Windows 分岐を差分で確認。Windows 実機でのビルドは未実施 |
+
+### UR-22C と合成試験の範囲
+
+最終版を隔離データフォルダーで起動し、`Steinberg UR22C DAW` の `UR22C Input 1` を 48 kHz・128 フレームで開いた。モニターをオンにする前に入力信号と出力ゼロを確認した。最初の Mikanbox 署名ビルドから再ビルドした際に、マイク許可は引き継がれた。
+
+開き直した最終版の診断ログでは、97.137 秒の観測で 36,745 回のコールバックを記録した。モニター開始前の出力ピークは 0、開始後は入力ピーク 0.9093、出力ピーク 0.4417。タイムスタンプの不連続、デバイスエラー、無効ブロックは各 0。JUCE のオーバーロードカウンターは取得不可（`-1`）。利用者からマイクの返りとマスターミュートの確認報告があった。最終版のプロセスを特定できたログでは返り音までを計測し、マスターミュートの切替は合成試験で確認した。
+
+別入力・ステレオ・左右別の機器上の切り替え、追加出力の物理端子、レート変更、抜き差し、各種メディアの試聴、マイクからの録音と再生の実機確認は対象ごとに未検証。UR-22C の `DAW` デバイスはステレオ 1 組で、追加出力を検証するにはステレオ 2 組以上を公開するデバイスが必要。サードパーティー製 VST3 のエディターと互換性は製品ごとに確認が必要。

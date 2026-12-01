@@ -25,10 +25,11 @@ Extra Stream Mixer -**, a streaming mixer that works with OBS Studio.
 
 ## Build status
 
-The Apple Silicon build supports microphone input, the original mixer and
-headphone monitoring over CoreAudio. See the [macOS proof](docs/macos-proof.md)
-for build and test steps, [BUILD.txt](BUILD.txt) for the upstream Windows build,
-and the [porting assessment](docs/portability.md) for the remaining work.
+The Apple Silicon build supports CoreAudio monitoring, mixer tracks, VST3
+effects, recording and named sessions. See the [macOS build and verification
+results](docs/macos-proof.md), the [feature comparison](docs/macos-feature-audit.md),
+and [deferred features](docs/deferred-features.md). The [upstream build
+instructions](BUILD.txt) cover Windows.
 
 ## License
 
