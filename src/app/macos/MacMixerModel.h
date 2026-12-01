@@ -6,6 +6,7 @@
 #include "../PadBank.h"
 #include "../TapeMachine.h"
 #include "../VstWindow.h"
+#include "MacPcAudio.h"
 
 namespace unleashing {
 
@@ -41,12 +42,21 @@ public:
 
     juce::var audioReport(); // Message thread. Contains levels and counters only.
 
-    bool okeDirect() override { return false; }
-    void setOkeDirect(bool) override {}
+    bool supportsPcAudio() const override;
+    bool okeDirect() override { return pcDesktop_; }
+    void setOkeDirect(bool) override;
     ui::SettingsChoice okeInputs() override { return {}; }
     void selectOkeInput(int) override {}
     void refreshOkeInputs() override {}
-    juce::String okeStatus() override { return {}; }
+    juce::String okeStatus() override;
+    bool pcAppsOnly() override { return pcOnly_; }
+    void setPcAppsOnly(bool) override;
+    std::vector<ui::PcAppView> pcApps() override;
+    void setPcAppOn(const juce::String&, bool) override;
+    void pcAppVolumeMoved(const juce::String&) override;
+    void setPcAppsPanelOpen(bool) override;
+    ui::AppColumnView appColumn(int) override;
+    void setAppColumnApp(int, const juce::String&, const juce::String&) override;
 
     std::vector<ui::SendInfo> sends() override;
     void addSlot(int) override;
@@ -185,6 +195,24 @@ private:
     MixerEngine& engine() { return monitor_.mixer(); }
     void timerCallback() override;
     void applySlots();
+    void refreshPcAudio();
+    void updatePcRoutes();
+    void savePcMix();
+    void restorePcMix(const MixerController::PcSource&);
+    struct PcApp {
+        juce::String name;
+        std::vector<uint32_t> processes;
+        std::shared_ptr<MacPcAudio::Level> level = std::make_shared<MacPcAudio::Level>();
+        int slot = MacPcAudio::desktop;
+        bool selected = false;
+        bool runningOutput = false;
+    };
+    MacPcAudio pcAudio_;
+    std::map<juce::String, PcApp> pcApps_;
+    std::vector<uint32_t> pcSelf_;
+    juce::String pcDiscoveryError_;
+    double pcRefreshAt_ = 0.0;
+    bool pcDesktop_ = false, pcOnly_ = false, pcPanelOpen_ = false;
     void applyExtraOutput();
     void songsChanged(bool replaced);
     void loadSettings();
@@ -252,7 +280,7 @@ private:
     uint64_t previousHostTime_ = 0;
     int previousFrames_ = 0;
     double nanosecondsPerFrame_ = 0.0;
-    PeakMeter diagnosticInput_, diagnosticOutput_;
+    PeakMeter diagnosticInput_, diagnosticOutput_, diagnosticPc_, diagnosticApp_;
 };
 
 } // namespace unleashing

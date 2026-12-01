@@ -1013,6 +1013,12 @@ inline constexpr Entry kTable[] = {
     {"VST2 と VST3 を探すフォルダです。AU は macOS に登録されたものを検索します", "Folders scanned for VST2 and VST3. Audio Units are discovered through macOS.", "VST2 및 VST3를 검색하는 폴더입니다. Audio Unit은 macOS에서 검색합니다."},
     {"VST のフォルダを選ぶ", "Choose a VST folder", "VST 폴더 선택"},
     {"一覧から外した VST / AU", "Excluded VST / AU", "제외된 VST / AU"},
+    {"取り込まない", "Capture off", "캡처 끄기"},
+    {"デスクトップ音声を取り込むかを選びます", "Choose whether to capture desktop audio", "데스크톱 오디오를 캡처할지 선택합니다"},
+    {"PC の音を取り込めません", "Could not capture PC audio", "PC 오디오를 캡처할 수 없습니다"},
+    {"PC の音の取り込み元を確認できません", "Could not find the PC audio sources", "PC 오디오 소스를 찾을 수 없습니다"},
+    {"PC の音は元の出力先でも鳴ります。モニターをオンにすると二重に聞こえることがあります", "PC audio still plays at its original output. Monitoring may make it audible twice.", "PC 오디오는 기존 출력에서도 재생됩니다. 모니터링을 켜면 소리가 겹쳐 들릴 수 있습니다."},
+    {"デスクトップ音声を取り込んでいます。アプリごとのスライダーでミックス内の音量を調整できます", "Capturing desktop audio. Use each app's slider to adjust its volume in the mix.", "데스크톱 오디오를 캡처하고 있습니다. 앱별 슬라이더로 믹스에서의 볼륨을 조절할 수 있습니다."},
 };
 
 }  // namespace unleashing::lang

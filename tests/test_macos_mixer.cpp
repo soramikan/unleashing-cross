@@ -245,13 +245,82 @@ int main(int argc, char** argv)
     check(decodeAac(tone, folder.getChildFile("tone.aac"), "adts"), "CoreAudio decodes ADTS AAC-LC");
 
     {
+        using Capture = MacPcAudio;
+        const auto first = std::make_shared<Capture::Level>();
+        const auto second = std::make_shared<Capture::Level>();
+        std::vector<Capture::App> apps{
+            {{10, 11}, first, Capture::desktop, true, false},
+            {{20}, second, Capture::desktop, false, false}
+        };
+        const std::vector<uint32_t> self{1, 2};
+        const auto plan = [&](bool desktop, bool only) {
+            return Capture::plan(48000.0, 128, desktop, only, self, apps).routes;
+        };
+        check(plan(true, false) == std::vector<Capture::Route>{{true, self, Capture::desktop, {}}},
+              "whole system uses one tap excluding the mixer");
+        first->gain.store(0.5f);
+        check(plan(true, false) == std::vector<Capture::Route>{
+                  {false, {10, 11}, Capture::desktop, first}, {true, {1, 2, 10, 11}, Capture::desktop, {}}},
+              "custom app gain takes the whole app group out of the global tap");
+        check(plan(true, true) == std::vector<Capture::Route>{{false, {10, 11}, Capture::desktop, first}},
+              "only checked apps enter the PC mix");
+        first->gain.store(0.0f);
+        check(plan(true, false) == std::vector<Capture::Route>{{true, {1, 2, 10, 11}, Capture::desktop, {}}},
+              "muted app stays excluded from whole-system audio");
+        apps[0].slot = 3;
+        check(plan(true, false) == std::vector<Capture::Route>{
+                  {false, {10, 11}, 3, first}, {true, {1, 2, 10, 11}, Capture::desktop, {}}},
+              "dedicated app track is removed from the desktop mix");
+        check(plan(false, true) == std::vector<Capture::Route>{{false, {10, 11}, 3, first}},
+              "desktop capture off leaves dedicated app track running");
+        check(Capture::plan(48000.0, 128, true, false, {}, apps).routes.empty(),
+              "no taps start if the mixer cannot identify itself");
+    }
+
+    if (MacProcessTap::supported()) {
+        const auto settings = folder.getChildFile("pc-mix");
+        const auto key = "mac.bundle.example.player";
+        check(settings.createDirectory().wasOk() &&
+            settings.getChildFile("session.xml").replaceWithText(
+                "<UNLEASHING pcDirect=\"1\" pcEndpoint=\"coreaudio-taps\" pcAppsOnly=\"1\">"
+                "<PC_APPS><APP key=\"mac.bundle.example.player\" name=\"Player\"/></PC_APPS>"
+                "<PC_APP_VOLUMES><APP key=\"mac.bundle.example.player\" volume=\"0.25\"/></PC_APP_VOLUMES>"
+                "</UNLEASHING>"), "PC capture settings fixture");
+        {
+            auto model = std::make_shared<MacMixerModel>(settings);
+            const auto apps = model->pcApps();
+            const auto player = std::find_if(apps.begin(), apps.end(), [&](const auto& app) { return app.key == key; });
+            check(model->okeDirect() && model->pcAppsOnly() && player != apps.end() && player->on
+                      && player->volume->load() == 0.25f, "PC routing and gain restore at start");
+            model->addSlot(SlotApp);
+            const auto sends = model->sends();
+            const auto track = std::find_if(sends.begin(), sends.end(), [](const auto& s) { return s.kind == SlotApp; });
+            check(track != sends.end(), "app track can be created");
+            if (track != sends.end())
+                model->setAppColumnApp(track->index, key, "Player");
+            model->setOkeDirect(false);
+        }
+        {
+            auto model = std::make_shared<MacMixerModel>(settings);
+            const auto sends = model->sends();
+            const auto track = std::find_if(sends.begin(), sends.end(), [](const auto& s) { return s.kind == SlotApp; });
+            check(!model->okeDirect() && track != sends.end() && model->appColumn(track->index).key == key,
+                  "app-track assignment survives restart independently of desktop capture");
+        }
+    }
+
+    {
         auto model = std::make_shared<MacMixerModel>(folder);
         MacMixerTest audio(*model);
         ui::MainComponent ui(*model);
-        check(!ui.master().eq().isEnabled() && ui.master().limiter().isEnabled()
-              && !ui.addSendButton().allowApp, "unsupported PC EQ/app track shown disabled");
+        const bool capture = model->supportsPcAudio();
+        check(ui.master().eq().isEnabled() == capture && ui.master().limiter().isEnabled()
+              && ui.addSendButton().allowApp == capture && !ui.master().obsLamp().isEnabled(),
+              "desktop EQ and app track reflect capture availability");
+        const bool eqOn = model->params().eqOn.load();
         click(ui.master().eq());
-        check(!model->params().eqOn.load(), "disabled PC EQ ignores clicks");
+        check((model->params().eqOn.load() != eqOn) == capture, "PC EQ toggle reflects capture availability");
+        click(ui.master().eq());
         auto& voiceFx = model->params().stripFx[stripFxOfVoice(0)];
         click(ui.voiceStrip(0).reverb().power());
         check(voiceFx.reverbOn.load(), "voice reverb UI toggles DSP");
@@ -288,7 +357,6 @@ int main(int argc, char** argv)
         model->addSlot(SlotSend);
         model->addSlot(SlotPad);
         model->addSlot(SlotJukebox);
-        model->addSlot(SlotApp);
         model->addSlot(SlotJukebox);
         const auto sends = model->sends();
         check(sends.size() == 4 && sends[0].kind == SlotInput && sends[1].kind == SlotSend

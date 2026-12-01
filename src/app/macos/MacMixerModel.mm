@@ -15,7 +15,12 @@ MacMixerModel::MacMixerModel(juce::File folder)
     controller_.marker().markRunning();
     catalog_.load(folder_.getChildFile("plugins.xml"));
     controller_.findMovedPlugin = [this](const auto& wanted, auto& found) { return catalog_.findMoved(wanted, found); };
-    controller_.onSlotsChanged = [this] { applySlots(); };
+    controller_.onSlotsChanged = [this] {
+        applySlots();
+        updatePcRoutes();
+    };
+    controller_.onPcSourceAtStart = [this](const auto& source) { restorePcMix(source); };
+    controller_.onPcSourceLoaded = [this](const auto& source) { restorePcMix(source); };
     controller_.onSongsChanged = [this](bool replaced) { songsChanged(replaced); };
     controller_.mutesToKeep = [this] { return mutesToKeep(); };
     controller_.load(safeLoad_ ? MixerController::LoadMode::Safe : MixerController::LoadMode::Load);
@@ -44,6 +49,10 @@ void MacMixerModel::timerCallback()
     const auto now = juce::Time::getMillisecondCounterHiRes() * 0.001;
     controller_.pump(now);
     padBank_.collect(now);
+    if (now >= pcRefreshAt_) {
+        pcRefreshAt_ = now + 0.5;
+        refreshPcAudio();
+    }
     if (tape_.recordingStarted()) {
         const auto folder = tape_.tapeFile().getParentDirectory();
         if (folder != juce::File() && folder != lastTapeFolder_) {
@@ -360,6 +369,8 @@ ui::MeterPeaks MacMixerModel::readMeters()
         peaks.sendR[i] = mixer.meterSendR[i].readAndReset();
         peaks.slotIn[i] = mixer.meterSlotIn[i].readAndReset();
     }
+    peaks.okeL = mixer.meterOkeL.readAndReset();
+    peaks.okeR = mixer.meterOkeR.readAndReset();
     peaks.bgmL = mixer.meterBgmL.readAndReset();
     peaks.bgmR = mixer.meterBgmR.readAndReset();
     peaks.masterL = mixer.meterMasterL.readAndReset();
@@ -427,6 +438,10 @@ juce::var MacMixerModel::audioReport()
     report->setProperty("timestampDiscontinuities", static_cast<juce::int64>(timestampDiscontinuities_.load(std::memory_order_relaxed)));
     report->setProperty("inputPeak", diagnosticInput_.readAndReset());
     report->setProperty("outputPeak", diagnosticOutput_.readAndReset());
+    report->setProperty("pcCapture", pcAudio_.ready());
+    report->setProperty("pcPeak", diagnosticPc_.readAndReset());
+    report->setProperty("appTrackPeak", diagnosticApp_.readAndReset());
+    report->setProperty("pcProblem", okeStatus());
     report->setProperty("problem", topInfo().problem);
     return juce::var(report.release());
 }
@@ -439,6 +454,7 @@ void MacMixerModel::audioDeviceAboutToStart(juce::AudioIODevice* device)
 
 void MacMixerModel::prepareAudio(double sampleRate, int block, int inputLatency, int outputLatency)
 {
+    pcAudio_.configure({});
     controller_.setAudioRunning(false);
     if (rate_ != sampleRate || block_ != block)
         controller_.reconfigure(sampleRate, block);
@@ -464,6 +480,7 @@ void MacMixerModel::prepareAudio(double sampleRate, int block, int inputLatency,
 void MacMixerModel::audioDeviceStopped()
 {
     running_.store(false);
+    pcAudio_.configure({});
     controller_.setAudioRunning(false);
     tape_.setDeviceRate(0.0);
     for (auto& monitor : params().monitorOn)
@@ -501,6 +518,9 @@ void MacMixerModel::audioDeviceIOCallbackWithContext(const float* const* inputs,
     auto* left = nOut > 0 ? outputs[0] : nullptr;
     auto* right = nOut > 1 ? outputs[1] : nullptr;
     if (monitor_.validFrames(frames)) {
+        pcAudio_.render(engine(), frames, seconds);
+        diagnosticPc_.update(engine().okeInputBuffer()[0], frames);
+        diagnosticPc_.update(engine().okeInputBuffer()[1], frames);
         engine().setSplitRightInput(splitRight != nullptr ? splitRight : input);
         for (int i = 0; i < kMaxSends; ++i) {
             const auto index = static_cast<size_t>(i);
@@ -509,7 +529,12 @@ void MacMixerModel::audioDeviceIOCallbackWithContext(const float* const* inputs,
                 liveSerials_[index] = serial;
                 liveRoutes_[index] = inputRoutes_[index].load();
             }
-            if (MixerEngine::slotFeed(engine().slotKindNow(i), params().slotKind[index].load()) != MixerEngine::SlotFeed::Input)
+            const auto feed = MixerEngine::slotFeed(engine().slotKindNow(i), params().slotKind[index].load());
+            if (feed == MixerEngine::SlotFeed::App) {
+                diagnosticApp_.update(engine().slotInputBuffer(i)[0], frames);
+                diagnosticApp_.update(engine().slotInputBuffer(i)[1], frames);
+            }
+            if (feed != MixerEngine::SlotFeed::Input)
                 continue;
             const int route = liveRoutes_[index];
             const int channel = route / 2 - 1;
@@ -522,7 +547,7 @@ void MacMixerModel::audioDeviceIOCallbackWithContext(const float* const* inputs,
             }
         }
     }
-    const bool processed = monitor_.process(input, stereoRight != nullptr ? stereoRight : input, left, right, frames, seconds);
+    const bool processed = monitor_.process(input, stereoRight != nullptr ? stereoRight : input, left, right, frames, seconds, true);
     if (processed) {
         diagnosticInput_.update(input, frames);
         diagnosticOutput_.update(left, frames);

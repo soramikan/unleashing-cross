@@ -95,8 +95,7 @@ public:
         monitor_.recorder().onRecord = [this] { requestRecord(); };
         monitor_.recorder().onDiscard = [this] { requestDiscard(); };
         monitor_.recorder().onSave = [this] { showRecordingSaver(); };
-        if (model_.audioBackend().isNotEmpty())
-            addSend_.allowApp = false;
+        addSend_.allowApp = model_.supportsPcAudio();
         setSize(kMinWidth, kHeight);
         syncStructure(true);
         lastTick_ = juce::Time::getMillisecondCounterHiRes();

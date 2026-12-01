@@ -6,10 +6,13 @@ juce_add_gui_app(UnleashingCross
     BUNDLE_ID io.github.soramikan.unleashing-cross
     PLUGINHOST_AU TRUE
     MICROPHONE_PERMISSION_ENABLED TRUE
-    MICROPHONE_PERMISSION_TEXT "Unleashing Cross uses your microphone for the mixer and headphone monitoring.")
+    MICROPHONE_PERMISSION_TEXT "Unleashing Cross uses your microphone for the mixer and headphone monitoring."
+    PLIST_TO_MERGE "<plist version=\"1.0\"><dict><key>NSAudioCaptureUsageDescription</key><string>Unleashing Cross captures desktop and application audio for your mixer.</string></dict></plist>")
 function(configure_mixer_target target)
     juce_generate_juce_header(${target})
-    target_sources(${target} PRIVATE MacMixerModel.mm MacMixerFeatures.cpp MacMixerSettings.cpp MacMixerPlugins.cpp)
+    target_sources(${target} PRIVATE
+        MacMixerModel.mm MacMixerFeatures.cpp MacMixerSettings.cpp MacMixerPlugins.cpp
+        MacMixerPcAudio.cpp MacPcAudio.cpp MacProcessTap.mm)
     target_compile_definitions(${target} PRIVATE
         JUCE_MODAL_LOOPS_PERMITTED=1
         JUCE_PLUGINHOST_VST3=1
@@ -27,7 +30,8 @@ function(configure_mixer_target target)
         juce::juce_audio_formats
         juce::juce_audio_processors
         juce::juce_gui_basics
-        "-framework AVFoundation")
+        "-framework AVFoundation"
+        "-framework CoreAudio")
 endfunction()
 
 configure_mixer_target(UnleashingCross)

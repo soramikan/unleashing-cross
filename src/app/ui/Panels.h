@@ -3340,7 +3340,6 @@ private:
 
 // --- アプリの列（仕様書 2.114）---------------------------------------------------
 // 上から、名前の行・「音を入れるアプリを選択」・＋ VST・線・内蔵 EQ・内蔵リミッター・線・音量（PC の音の列と同じ）。
-// 選んだアプリの音だけを、PC の音とは別に受け取る。ミュートは配信だけ（アプリの音は Windows からそのまま耳に届くため）
 class AppStrip final : public SlotStrip {
 public:
     AppStrip(MixerModel& model, int slot)
@@ -3580,9 +3579,13 @@ public:
         // 声の列と同じ畳むボタン（仕様書 2.98）
         okeFold_.onClick = [this] { toggleFold(kOkeFoldId); };
         masterFold_.onClick = [this] { toggleFold(kMasterFoldId); };
-        mode_.items = [] { return juce::StringArray{ja("デスクトップ音声を直接"), ja("別の再生先から取る")}; };
+        const bool coreAudio = model_.audioBackend().isNotEmpty();
+        mode_.items = [coreAudio] {
+            return juce::StringArray{ja("デスクトップ音声を直接"), coreAudio ? ja("取り込まない") : ja("別の再生先から取る")};
+        };
         mode_.selected = [this] { return model_.okeDirect() ? 0 : 1; };   // 欄の字は短くしているので番号で印を付ける（仕様書 2.146）
-        mode_.setTooltip(ja("PC の音をどう取り込むかを選びます（デスクトップ音声を直接・別の再生先から取る）"));   // 仕様書 2.105
+        mode_.setTooltip(coreAudio ? ja("デスクトップ音声を取り込むかを選びます")
+                                   : ja("PC の音をどう取り込むかを選びます（デスクトップ音声を直接・別の再生先から取る）"));
         endpoint_.setTooltip(ja("PC の音を取る再生先（仮想ケーブルなど）を選びます"));
         mode_.onSelect = [this](int i) {
             model_.setOkeDirect(i == 0);
@@ -3593,9 +3596,11 @@ public:
             return model_.okeInputs().items;
         };
         endpoint_.onSelect = [this](int i) { model_.selectOkeInput(i); };
-        if (model_.audioBackend().isNotEmpty()) {
+        if (coreAudio)
+            disableControl(obsLamp_);
+        if (!model_.supportsPcAudio()) {
             for (auto* c : std::initializer_list<juce::Component*>{&mode_, &endpoint_, &apps_, &okeSwatch_, &okeSlots_, &eq_,
-                    &okeFader_, &okeValue_, &okeMute_, &okeFold_, &obsLamp_})
+                    &okeFader_, &okeValue_, &okeMute_, &okeFold_})
                 disableControl(*c);
         }
         syncMode();
@@ -3771,8 +3776,9 @@ private:
     {
         const bool direct = model_.okeDirect();
         // 細い列に「デスクトップ音声を直接」は入らないので、欄の中だけ短くする。選ぶ一覧はそのまま（仕様書 2.98）
-        mode_.setText(direct ? ja("デスクトップ音声") : ja("別の再生先から取る"));
-        if (!direct) {
+        const bool coreAudio = model_.audioBackend().isNotEmpty();
+        mode_.setText(direct ? ja("デスクトップ音声") : coreAudio ? ja("取り込まない") : ja("別の再生先から取る"));
+        if (!direct && !coreAudio) {
             const auto choice = model_.okeInputs();
             endpoint_.setText(juce::isPositiveAndBelow(choice.selected, choice.items.size()) ? choice.items[choice.selected] : ja("選んでください"));
         }
@@ -3843,7 +3849,7 @@ private:
             okeLineY_ = bandTop - OnOffRow::kHeight * 2 - 9;
             const int sourceY = okeLineY_ + 5;
             const int sourceH = eq_.getY() - 3 - sourceY;
-            endpoint_.setVisible(!direct_);
+            endpoint_.setVisible(!direct_ && model_.audioBackend().isEmpty());
             apps_.setVisible(direct_);
             apps_.setBounds(left, sourceY, inner, sourceH);
             endpoint_.setBounds(left, sourceY, inner, sourceH);
@@ -3934,7 +3940,7 @@ public:
         }
     }
 
-    // デスクトップ音声を直接流している間は押せない（仕様書 7.5）。状態は変えない
+    // 操作を止めても保存された状態は変えない
     void setBlocked(bool blocked)
     {
         if (blocked != blocked_) {
@@ -4393,7 +4399,7 @@ private:
     static constexpr float kPadX = 12.0f;
     static constexpr int kNoChoice = 9999;   // 「選べるものがありません」
 
-    enum class Note { None, MasterHeard, Direct };
+    enum class Note { None, MasterHeard, Direct, DesktopMonitor };
 
     struct Row {
         std::unique_ptr<MonitorButton> button;
@@ -4427,7 +4433,11 @@ private:
             g.drawRoundedRectangle(box.reduced(0.5f), 6.0f, 1.0f);
             g.setColour(warn ? colour::warnText : skinStyle().gradientRing ? colour::off : colour::muted);
             g.setFont(uiFont(10.0f));
-            const auto text = warn ? ja("配信の音でPC の音を聞いて歌うと、ずれが残ります。歌うときはPC の音の行を聞いてください。") : ja("デスクトップ音声はそのまま聞こえています。二重になる音は選べません");
+            auto text = ja("デスクトップ音声はそのまま聞こえています。二重になる音は選べません");
+            if (warn)
+                text = ja("配信の音でPC の音を聞いて歌うと、ずれが残ります。歌うときはPC の音の行を聞いてください。");
+            else if (owner_.noteKind_ == Note::DesktopMonitor)
+                text = ja("PC の音は元の出力先でも鳴ります。モニターをオンにすると二重に聞こえることがあります");
             fitFittedText(g, text, owner_.noteBounds_.reduced(6, 3), juce::Justification::topLeft, 3, 1.0f);
         }
 
@@ -4451,7 +4461,7 @@ private:
     Note wantedNote() const
     {
         if (model_.audioBackend().isNotEmpty())
-            return Note::None;
+            return model_.okeDirect() ? Note::DesktopMonitor : Note::None;
         if (model_.okeDirect())
             return Note::Direct;
         return model_.params().monitorOn[MasterOut].load(std::memory_order_relaxed) ? Note::MasterHeard : Note::None;
@@ -4473,8 +4483,9 @@ private:
             row.button->setBounds(0, y, 84, 28);
             row.slider->setBounds(90, y + 6, w - 84 - 6 - 36, 16);
             row.value->setBounds(w - 30, y + 6, 30, 16);
-            const bool blocked = coreAudio ? point == OkePre || point == OkePost || outputUnavailable_
-                : direct && (point == OkePre || point == OkePost || point == MasterOut);
+            const bool pc = point == OkePre || point == OkePost;
+            const bool blocked = coreAudio ? outputUnavailable_ || (!direct && pc)
+                : direct && (pc || point == MasterOut);
             row.button->setBlocked(blocked);
             row.slider->setEnabled(!blocked);
             row.slider->setAlpha(blocked ? 0.35f : 1.0f);
@@ -4504,7 +4515,7 @@ private:
             rows_[i].value->setVisible(shown[i]);
         }
         noteKind_ = wantedNote();
-        noteBounds_ = {0, y + 2, w, noteKind_ == Note::MasterHeard ? 44 : 34};
+        noteBounds_ = {0, y + 2, w, noteKind_ == Note::Direct ? 34 : 44};
         return noteKind_ == Note::None ? y - 6 : noteBounds_.getBottom() + 2;
     }
 

@@ -4,7 +4,6 @@
 
 namespace unleashing {
 
-// Mono input and the original post-fader master monitor, with a fresh mute on device start.
 class MicMonitor {
 public:
     MicMonitor()
@@ -33,12 +32,15 @@ public:
 
     bool validFrames(int frames) const { return frames > 0 && frames <= capacity_; }
 
-    bool process(const float* micL, const float* micR, float* left, float* right, int frames, double seconds)
+    bool process(const float* micL, const float* micR, float* left, float* right, int frames, double seconds, bool inputsReady = false)
     {
         if (frames <= 0)
             return false;
         if (micL != nullptr && micR != nullptr && left != nullptr && right != nullptr && validFrames(frames)) {
-            mixer_.process(micL, micR, left, right, frames, seconds);
+            if (inputsReady)
+                mixer_.processWithOke(micL, micR, left, right, frames, seconds);
+            else
+                mixer_.process(micL, micR, left, right, frames, seconds);
             return true;
         }
         if (left != nullptr)

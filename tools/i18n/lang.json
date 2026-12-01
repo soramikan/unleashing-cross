@@ -5033,5 +5033,35 @@
   "ja": "一覧から外した VST / AU",
   "en": "Excluded VST / AU",
   "ko": "제외된 VST / AU"
+ },
+ {
+  "ja": "取り込まない",
+  "en": "Capture off",
+  "ko": "캡처 끄기"
+ },
+ {
+  "ja": "デスクトップ音声を取り込むかを選びます",
+  "en": "Choose whether to capture desktop audio",
+  "ko": "데스크톱 오디오를 캡처할지 선택합니다"
+ },
+ {
+  "ja": "PC の音を取り込めません",
+  "en": "Could not capture PC audio",
+  "ko": "PC 오디오를 캡처할 수 없습니다"
+ },
+ {
+  "ja": "PC の音の取り込み元を確認できません",
+  "en": "Could not find the PC audio sources",
+  "ko": "PC 오디오 소스를 찾을 수 없습니다"
+ },
+ {
+  "ja": "PC の音は元の出力先でも鳴ります。モニターをオンにすると二重に聞こえることがあります",
+  "en": "PC audio still plays at its original output. Monitoring may make it audible twice.",
+  "ko": "PC 오디오는 기존 출력에서도 재생됩니다. 모니터링을 켜면 소리가 겹쳐 들릴 수 있습니다."
+ },
+ {
+  "ja": "デスクトップ音声を取り込んでいます。アプリごとのスライダーでミックス内の音量を調整できます",
+  "en": "Capturing desktop audio. Use each app's slider to adjust its volume in the mix.",
+  "ko": "데스크톱 오디오를 캡처하고 있습니다. 앱별 슬라이더로 믹스에서의 볼륨을 조절할 수 있습니다."
  }
 ]

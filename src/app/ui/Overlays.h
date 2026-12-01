@@ -704,7 +704,7 @@ public:
         when_.setTooltip(ja("PC の音ミュートで再生：PC の音のミュートで流れ始めて、解除すると止まります\n常に：再生ボタンを押すと、PC 音声の状態に関係なく再生し続けます"));
         loop_.sync();
         when_.sync();
-        if (model_.audioBackend().isNotEmpty())
+        if (!model_.supportsPcAudio())
             disableControl(when_);
         crossfade_.sync();
         addAndMakeVisible(close_);
@@ -972,7 +972,8 @@ public:
         addAndMakeVisible(close_);
         close_.setFontSize(11.0f);
         close_.onClick = [this] { close(); };
-        addAndMakeVisible(mixer_);
+        addChildComponent(mixer_);
+        mixer_.setVisible(model_.audioBackend().isEmpty());
         mixer_.setFontSize(11.0f);
         mixer_.onClick = [this] { model_.openVolumeMixer(); };
         close_.setTooltip(closeTip());
@@ -1120,6 +1121,8 @@ private:
         bool familyOfColumn() const { return family_; }
         void toggle()
         {
+            if (model_.audioBackend().isNotEmpty() && !model_.pcAppsOnly())
+                return;
             on = !on;
             shownOn_ = on;
             model_.setPcAppOn(key, on);
@@ -1256,6 +1259,7 @@ private:
         }
         const bool only = model_.pcAppsOnly();
         all_.set(!only);
+        const bool coreAudio = model_.audioBackend().isNotEmpty();
         // アプリの列で使っているアプリは PC の音に入らない（仕様書 2.114）。行を薄くして押せなくする
         std::map<juce::String, juce::String> usedByColumns;
         for (const auto& s : model_.sends())
@@ -1266,11 +1270,12 @@ private:
             const auto found = usedByColumns.find(row->key);
             row->setUsedBy(found != usedByColumns.end() ? found->second : juce::String());
             // アプリのトラックと親子の行も PC の音に入らないので、薄くして押せなくする（仕様書 2.127）
-            row->setEnabled(only && found == usedByColumns.end() && !row->familyOfColumn());
+            row->setEnabled((coreAudio || only) && found == usedByColumns.end() && !row->familyOfColumn());
         }
         juce::String note;
         if (!only)
-            note = ja("Windows の音を全部 PC の音に入れています。アプリを選ぶときはチェックを外してください");
+            note = coreAudio ? ja("デスクトップ音声を取り込んでいます。アプリごとのスライダーでミックス内の音量を調整できます")
+                             : ja("Windows の音を全部 PC の音に入れています。アプリを選ぶときはチェックを外してください");
         else if (std::none_of(views.begin(), views.end(), [](const PcAppView& v) { return v.on; }))
             note = ja("チェックした音だけが PC の音に入ります。今は何も選んでいないので PC の音は流れません");
         else

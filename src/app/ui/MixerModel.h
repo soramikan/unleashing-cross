@@ -349,12 +349,13 @@ public:
     virtual void setVoiceSplit(bool split) = 0;
 
     // PC の音の流し方と再生先（仕様書 7.1・7.5）
+    virtual bool supportsPcAudio() const { return true; }
     virtual bool okeDirect() = 0;
     virtual void setOkeDirect(bool direct) = 0;
     virtual SettingsChoice okeInputs() = 0;
     virtual void selectOkeInput(int index) = 0;
     virtual void refreshOkeInputs() = 0;   // 選ぶ欄を開く直前に呼ぶ
-    virtual juce::String okeStatus() = 0;   // 再生先の異常の言葉。なければ空
+    virtual juce::String okeStatus() = 0;   // 取り込みの異常がなければ空
 
     // PC の音の「アプリ毎の選択」（仕様書 2.55）。デスクトップ音声を直接のときだけ効く
     virtual bool pcAppsOnly() { return false; }                 // true なら選んだ音だけ。false なら全部の音
@@ -363,7 +364,7 @@ public:
     virtual void setPcAppOn(const juce::String& key, bool on) { (void)key; (void)on; }
     virtual void openVolumeMixer() {}                            // Windows の音量ミキサーを開く。自分に聞こえる音も配信の音も変わる
     virtual void pcAppVolumeMoved(const juce::String& key) { (void)key; }   // 小窓のスライダーを動かした（仕様書 2.56）。保存は少し待ってから
-    virtual void setPcAppsPanelOpen(bool open) { (void)open; }   // 開いている間だけ一覧と音の大きさを読む
+    virtual void setPcAppsPanelOpen(bool open) { (void)open; }
     // アプリの列（仕様書 2.114）。アプリを選ぶ小窓は pcApps() の一覧を使う（開いている間は setPcAppsPanelOpen(true)）
     virtual AppColumnView appColumn(int slot) { (void)slot; return {}; }
     virtual void setAppColumnApp(int slot, const juce::String& key, const juce::String& name) { (void)slot; (void)key; (void)name; }

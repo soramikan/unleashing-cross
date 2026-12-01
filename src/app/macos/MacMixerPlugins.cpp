@@ -19,12 +19,14 @@ std::vector<std::pair<int, juce::String>> MacMixerModel::keySources()
         {KeyNone, ui::ja("なし")}, {KeyVoicePre, ui::ja("マイク") + " / " + ui::ja("VST 前")},
         {KeyVoicePost, ui::ja("マイク") + " / " + ui::ja("VST 後")}
     };
+    if (supportsPcAudio())
+        keys.push_back({KeyOke, ui::ja("PC の音")});
     if (voiceSplit()) {
         keys.push_back({KeyRightPre, "R / " + ui::ja("VST 前")});
         keys.push_back({KeyRightPost, "R / " + ui::ja("VST 後")});
     }
     for (const auto& s : sends())
-        if (s.kind == SlotSend || s.kind == SlotInput)
+        if (s.kind == SlotSend || s.kind == SlotInput || s.kind == SlotApp)
             keys.push_back({KeySend1 + s.index, s.name});
     return keys;
 }
@@ -157,7 +159,7 @@ ui::ScanProgress MacMixerModel::scanProgress()
 }
 void MacMixerModel::addPlugin(Column col, const juce::PluginDescription& description)
 {
-    if (col != Column::Oke && host_.formatNamed(description.pluginFormatName) != nullptr) {
+    if ((col != Column::Oke || supportsPcAudio()) && host_.formatNamed(description.pluginFormatName) != nullptr) {
         juce::String error;
         controller_.addPlugin(col, description, error);
         changed();

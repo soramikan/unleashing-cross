@@ -7,7 +7,7 @@ std::vector<ui::SendInfo> MacMixerModel::sends()
     std::vector<ui::SendInfo> result;
     for (int i : controller_.slotOrder()) {
         const auto& send = controller_.send(i);
-        if (send.kind != SlotApp)
+        if (send.kind != SlotApp || supportsPcAudio())
             result.push_back({i, send.name, send.kind, send.fromVoice, send.fromSlot});
     }
     return result;
@@ -15,7 +15,7 @@ std::vector<ui::SendInfo> MacMixerModel::sends()
 
 void MacMixerModel::addSlot(int kind)
 {
-    if (kind == SlotSend || kind == SlotInput || kind == SlotPad || kind == SlotJukebox)
+    if (kind == SlotSend || kind == SlotInput || kind == SlotPad || kind == SlotJukebox || (kind == SlotApp && supportsPcAudio()))
         controller_.addSlot(kind);
 }
 void MacMixerModel::moveSlotColumn(int slot, int position) { controller_.moveSlotColumn(slot, position); }
@@ -86,10 +86,8 @@ void MacMixerModel::applySlots()
             padBank_.setFile(i, pad, isPad ? send.padFiles[static_cast<size_t>(pad)] : juce::String());
     }
     params().bgmDest.store(MixerEngine::kDestStream);
-    params().bgmAuto.store(false);
-    params().eqOn.store(false);
-    params().monitorOn[OkePre].store(false);
-    params().monitorOn[OkePost].store(false);
+    if (!supportsPcAudio())
+        params().bgmAuto.store(false);
 }
 
 ui::PadView MacMixerModel::padView(int slot, int pad)
