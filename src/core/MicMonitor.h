@@ -17,10 +17,10 @@ public:
 
     MixerEngine& mixer() { return mixer_; }
 
-    void prepare(const MixerEngine::Config& config)
+    void prepare(const MixerEngine::Config& config, SharedAudio* obs = nullptr)
     {
         muteMonitor();
-        mixer_.prepare(config);
+        mixer_.prepare(config, obs);
         capacity_ = config.maxBlock;
     }
 

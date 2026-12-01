@@ -3126,7 +3126,6 @@ public:
     const juce::String& shownName() const { return name_; }
     const juce::String& shownProblem() const { return problem_; }
 
-    // OBS とつながっているかは上の帯のランプで分かるので、ここには出さない（v0.27・2.16）。
     // モニターのいちばん下に幅いっぱいで置く。選ぶ前は「＋ VST」と同じ足すボタンの形（仕様書 2.98・2026-11-15 ゆるいこ「少し大きくわかりやすく」）
     void paint(juce::Graphics& g) override
     {
@@ -3138,7 +3137,7 @@ public:
                 drawDashedBox(g, r, 8.0f, colour::addEdge);
             g.setColour(colour::addText);
             g.setFont(uiFont(13.0f, true));
-            fitFittedText(g, model_.audioBackend().isEmpty() ? ja("＋ OBS 以外の出力を増やす") : ja("出力を増やす"), r.reduced(6.0f, 0.0f).toNearestInt(), juce::Justification::centred, 1, 0.8f);
+            fitFittedText(g, ja("＋ OBS 以外の出力を増やす"), r.reduced(6.0f, 0.0f).toNearestInt(), juce::Justification::centred, 1, 0.8f);
             return;
         }
         drawWhiteBox(g, r, 8.0f);
@@ -3157,7 +3156,7 @@ public:
     {
         const auto outputs = model_.extraOutputs();
         juce::PopupMenu menu;
-        menu.addSectionHeader(model_.audioBackend().isEmpty() ? ja("OBS と同時に出す先") : ja("出力する場所"));
+        menu.addSectionHeader(ja("OBS と同時に出す先"));
         for (int i = 0; i < outputs.items.size(); ++i)
             menu.addItem(kFirstOutput + i, outputs.items[i], true, i == outputs.selected);
         const auto mics = model_.micOutputs();
@@ -3596,8 +3595,6 @@ public:
             return model_.okeInputs().items;
         };
         endpoint_.onSelect = [this](int i) { model_.selectOkeInput(i); };
-        if (coreAudio)
-            disableControl(obsLamp_);
         if (!model_.supportsPcAudio()) {
             for (auto* c : std::initializer_list<juce::Component*>{&mode_, &endpoint_, &apps_, &okeSwatch_, &okeSlots_, &eq_,
                     &okeFader_, &okeValue_, &okeMute_, &okeFold_})

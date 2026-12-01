@@ -27,7 +27,7 @@ struct SharedHeader {
 
     std::atomic<uint64_t> writeFrame;   // 通し番号。巻き戻らない
 
-    // ある番号のサンプルが書かれた時刻（QueryPerformanceCounter の値）
+    // Windows は QPC の tick、macOS は CLOCK_UPTIME_RAW のナノ秒
     std::atomic<uint32_t> anchorSeq;    // 奇数の間は書き換え中
     std::atomic<uint64_t> anchorFrame;
     std::atomic<int64_t> anchorQpc;

@@ -1,4 +1,3 @@
-// OBS へ渡す部分（仕様書 8.1 と 8.2）。ASIO の時計と PC の時計の差をゆっくり吸収して、共有メモリへ書く。
 #pragma once
 
 #include <algorithm>
@@ -41,8 +40,11 @@ public:
         ring_ = juce_ring_limit(static_cast<uint32_t>(sampleRate) * kRingSeconds);
         if (shared_) {
             SharedHeader& h = shared_->header;
-            h.magic = kSharedMagic;
-            h.version = kSharedVersion;
+            if (h.magic != kSharedMagic || h.version != kSharedVersion) {
+                h.magic = kSharedMagic;
+                h.version = kSharedVersion;
+            }
+            beginAnchorUpdate(h);
             h.sampleRate.store(static_cast<uint32_t>(sampleRate), std::memory_order_relaxed);
             h.ringFrames.store(ring_, std::memory_order_relaxed);
             // 古い音を読ませないように、世代を進めてから書き始める
@@ -101,8 +103,7 @@ public:
             start_ = nowSeconds;
             error_ = 0.0;
             correction_ = integral_;
-            writeAnchor(h, baseFrame_, nowSeconds);
-            h.generation.fetch_add(1, std::memory_order_acq_rel);
+            writeAnchor(h, baseFrame_, nowSeconds, true);
         }
 
         float* out[2] = {out_[0].data(), out_[1].data()};
@@ -134,14 +135,21 @@ public:
     }
 
 private:
-    // 前の本体が書きかけで落ちていても、奇数のまま残さない
-    void writeAnchor(SharedHeader& h, uint64_t frame, double nowSeconds)
+    static uint32_t beginAnchorUpdate(SharedHeader& h)
     {
-        const uint32_t seq = h.anchorSeq.load(std::memory_order_relaxed) & ~1u;
-        h.anchorSeq.store(seq + 1, std::memory_order_release);
+        const uint32_t odd = h.anchorSeq.load(std::memory_order_relaxed) | 1u;
+        h.anchorSeq.exchange(odd, std::memory_order_acq_rel);
+        return odd;
+    }
+
+    void writeAnchor(SharedHeader& h, uint64_t frame, double nowSeconds, bool newGeneration = false)
+    {
+        const uint32_t odd = beginAnchorUpdate(h);
         h.anchorFrame.store(frame, std::memory_order_relaxed);
         h.anchorQpc.store(static_cast<int64_t>(nowSeconds * ticksPerSecond_), std::memory_order_relaxed);
-        h.anchorSeq.store(seq + 2, std::memory_order_release);
+        if (newGeneration)
+            h.generation.fetch_add(1, std::memory_order_acq_rel);
+        h.anchorSeq.store(odd == UINT32_MAX ? 2 : odd + 1, std::memory_order_release);
     }
 
     // OBS は 70 ms 未満の時刻の変化を吸収して、変化を反映しない。数え直しはそれより大きいときだけにする。

@@ -9,11 +9,11 @@ struct MacMixerTest {
     static constexpr double rate = 48000.0;
     static constexpr int block = 128;
 
-    explicit MacMixerTest(MacMixerModel& model) : model(model)
+    explicit MacMixerTest(MacMixerModel& model, int inputLatency = 0, int outputLatency = 0) : model(model)
     {
         model.inputNames_ = {"One", "Two", "Three", "Four"};
         model.deviceName_ = "Test CoreAudio";
-        model.prepareAudio(rate, block, 0, 0);
+        model.prepareAudio(rate, block, inputLatency, outputLatency);
     }
 
     void tick(float mic = 0.0f, float other = 0.0f)
@@ -72,6 +72,7 @@ struct MacMixerTest {
     }
 
     void setSendChain(int slot, AudioChain* chain) { model.engine().setChainBeforeStart(sendColumn(slot), chain); }
+    void updateUi() { model.timerCallback(); }
 
     void stop()
     {
@@ -245,6 +246,74 @@ int main(int argc, char** argv)
     check(decodeAac(tone, folder.getChildFile("tone.aac"), "adts"), "CoreAudio decodes ADTS AAC-LC");
 
     {
+        const auto ipc = folder.getChildFile("obs-ipc");
+        const auto config = folder.getChildFile("obs-mixer");
+        const char* previous = std::getenv("UNLEASHING_OBS_IPC_DIR");
+        const std::optional<std::string> savedIpc = previous != nullptr
+            ? std::optional<std::string>(previous) : std::nullopt;
+        const bool isolated = ipc.createDirectory().wasOk()
+            && chmod(ipc.getFullPathName().toRawUTF8(), 0700) == 0
+            && setenv("UNLEASHING_OBS_IPC_DIR", ipc.getFullPathName().toRawUTF8(), 1) == 0;
+        check(isolated, "isolated OBS mapping directory");
+        if (isolated) {
+            MacObsMapping reader;
+            check(!reader.openReader(), "OBS can start before the mixer creates shared memory");
+            uint64_t previousFrame = 0, previousGeneration = 0;
+            {
+                auto model = std::make_shared<MacMixerModel>(config, true);
+                MacMixerTest audio(*model, 480, 240);
+                MacObsMapping otherWriter;
+                check(otherWriter.openWriter() == MacObsMapping::Result::InUse, "a second mixer cannot write to OBS");
+                const bool readerOpened = reader.openReader();
+                check(readerOpened, "mixer exposes the OBS mapping");
+                if (readerOpened) {
+                    const auto* shared = reader.audio();
+                    check((shared->header.anchorSeq.load() & 1u) != 0, "no OBS anchor until the first device block");
+                    check(audio.settled(0.1f) == 0.0f, "OBS does not require headphone monitoring");
+                    previousFrame = shared->header.writeFrame.load();
+                    previousGeneration = shared->header.generation.load();
+                    const auto anchor = shared->header.anchorQpc.load();
+                    check((shared->header.anchorSeq.load() & 1u) == 0 && anchor > 995000000 && anchor < 997000000,
+                          "OBS anchor uses callback time with CoreAudio output lead removed");
+                    const auto peak = [&](uint64_t start, uint64_t end) {
+                        float value = 0.0f;
+                        for (auto frame = start; frame < end; ++frame)
+                            value = std::max(value, std::abs(shared->samples[0][frame % shared->header.ringFrames.load()]));
+                        return value;
+                    };
+                    const auto level = peak(previousFrame - 1024, previousFrame);
+                    check(level > 0.04f, "master audio reaches OBS PCM");
+                    model->params().masterMute.store(true);
+                    audio.settled(0.1f);
+                    previousFrame = shared->header.writeFrame.load();
+                    check(peak(previousFrame - 1024, previousFrame) == 0.0f, "master mute silences OBS PCM");
+                    check(!model->topInfo().obsConnected, "no OBS connection before a reader heartbeat");
+                    reader.audio()->header.readerBeat.fetch_add(1);
+                    audio.updateUi();
+                    check(model->topInfo().obsConnected, "OBS connection follows reader heartbeat");
+                    check(static_cast<double>(model->audioReport().getProperty("obsSyncMs", 0.0)) >= 10.0,
+                          "OBS sync includes CoreAudio input latency");
+                }
+                audio.stop();
+            }
+            if (reader.audio() != nullptr) {
+                auto model = std::make_shared<MacMixerModel>(config, true);
+                MacMixerTest audio(*model);
+                audio.settled(0.1f);
+                const auto& header = reader.audio()->header;
+                check(header.generation.load() == previousGeneration + 1 && header.writeFrame.load() > previousFrame,
+                      "the same OBS reader sees a restarted mixer advance the generation");
+                check(!model->topInfo().obsConnected, "a saved heartbeat does not light a restarted mixer's lamp");
+                audio.stop();
+            }
+            if (savedIpc)
+                setenv("UNLEASHING_OBS_IPC_DIR", savedIpc->c_str(), 1);
+            else
+                unsetenv("UNLEASHING_OBS_IPC_DIR");
+        }
+    }
+
+    {
         using Capture = MacPcAudio;
         const auto first = std::make_shared<Capture::Level>();
         const auto second = std::make_shared<Capture::Level>();
@@ -315,7 +384,7 @@ int main(int argc, char** argv)
         ui::MainComponent ui(*model);
         const bool capture = model->supportsPcAudio();
         check(ui.master().eq().isEnabled() == capture && ui.master().limiter().isEnabled()
-              && ui.addSendButton().allowApp == capture && !ui.master().obsLamp().isEnabled(),
+              && ui.addSendButton().allowApp == capture && ui.master().obsLamp().isEnabled(),
               "desktop EQ and app track reflect capture availability");
         const bool eqOn = model->params().eqOn.load();
         click(ui.master().eq());

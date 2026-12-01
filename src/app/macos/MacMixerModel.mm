@@ -3,12 +3,19 @@
 #include "MacMixerModel.h"
 #include "../ui/Controls.h"
 
+#include <time.h>
+
 namespace unleashing {
 
-MacMixerModel::MacMixerModel(juce::File folder)
+MacMixerModel::MacMixerModel(juce::File folder, bool sendToObs)
     : folder_(std::move(folder)),
+      obsMappingResult_(sendToObs ? std::optional(obsMapping_.openWriter()) : std::nullopt),
       deviceType_(juce::AudioIODeviceType::createAudioIODeviceType_CoreAudio())
 {
+    if (const auto* shared = obsMapping_.audio()) {
+        obsReaderBeat_ = shared->header.readerBeat.load(std::memory_order_relaxed);
+        obsOverrunsAtOpen_ = shared->header.readerOverruns.load(std::memory_order_relaxed);
+    }
     AppLog::instance().open(folder_.getChildFile("app.log"));
     loadSettings();
     safeLoad_ = controller_.marker().inspectLastRun().wasUnclean;
@@ -49,6 +56,7 @@ void MacMixerModel::timerCallback()
     const auto now = juce::Time::getMillisecondCounterHiRes() * 0.001;
     controller_.pump(now);
     padBank_.collect(now);
+    updateObsConnection(now);
     if (now >= pcRefreshAt_) {
         pcRefreshAt_ = now + 0.5;
         refreshPcAudio();
@@ -382,11 +390,20 @@ ui::TopInfo MacMixerModel::topInfo()
 {
     ui::TopInfo info;
     info.driver = deviceName_;
+    info.obsConnected = obsConnected_ && running_.load();
     if (device_ != nullptr && running_.load()) {
         info.format = ui::formatSampleRate(device_->getCurrentSampleRate()) + ui::ja("・")
             + juce::String(device_->getCurrentBufferSizeSamples()) + ui::ja(" サンプル");
-        if (!params().monitorOn[MasterOut].load())
+        bool bufferLimited = false;
+        const double videoLag = obsVideoLag(bufferLimited);
+        if (videoLag >= 5.0) {
+            const auto lag = juce::String(juce::roundToInt(videoLag));
+            info.notice = bufferLimited
+                ? ui::ja("OBS の音声バッファの設定で、配信の音が映像より ") + lag + ui::ja(" ms 遅れます")
+                : ui::ja("配信の音が映像より ") + lag + ui::ja(" ms 遅れます。VST の遅れを減らしてください");
+        } else if (!info.obsConnected && !params().monitorOn[MasterOut].load()) {
             info.notice = ui::ja("モニター欄で配信の音をオンにしてください");
+        }
     } else if (requestingPermission_) {
         info.notice = ui::ja("マイクの使用を許可してください");
     } else {
@@ -401,16 +418,62 @@ ui::TopInfo MacMixerModel::topInfo()
         info.problem = ui::ja("保存できませんでした");
     if (info.problem.isEmpty() && device_ != nullptr && !running_.load())
         info.problem = ui::ja("音声デバイスが停止しました");
+    if (info.problem.isEmpty() && obsMappingResult_) {
+        if (*obsMappingResult_ == MacObsMapping::Result::InUse)
+            info.problem = ui::ja("別の Unleashing Cross が OBS に音を送っています");
+        else if (*obsMappingResult_ == MacObsMapping::Result::Unavailable)
+            info.problem = ui::ja("OBS の共有メモリを開けません");
+        else if (running_.load() && rate_ > kMaxSampleRate)
+            info.problem = ui::ja("OBS へ送るには 192 kHz 以下のサンプルレートを選んでください");
+    }
     return info;
+}
+
+void MacMixerModel::updateObsConnection(double now)
+{
+    if (const auto* shared = obsMapping_.audio()) {
+        const auto beat = shared->header.readerBeat.load(std::memory_order_relaxed);
+        if (beat != obsReaderBeat_) {
+            obsReaderBeat_ = beat;
+            obsReaderSeenAt_ = now;
+        }
+        obsConnected_ = running_.load() && rate_ <= kMaxSampleRate
+            && obsReaderSeenAt_ >= 0.0 && now - obsReaderSeenAt_ < 1.0;
+    }
+}
+
+double MacMixerModel::obsVideoLag(bool& bufferLimited)
+{
+    bufferLimited = false;
+    const auto* shared = obsMapping_.audio();
+    if (shared == nullptr || !obsConnected_ || !running_.load())
+        return 0.0;
+    const auto latency = engine().latencyInfo();
+    const auto cap = shared->header.readerXCapMicros.load(std::memory_order_relaxed) * 0.001;
+    const auto overBuffer = std::max(0.0, latency.xMs - cap);
+    bufferLimited = overBuffer >= 5.0 && latency.xOverCapMs < 5.0;
+    return std::max(0.0, latency.xOverCapMs) + overBuffer;
 }
 
 std::vector<ui::DetailLine> MacMixerModel::details()
 {
-    if (device_ == nullptr)
-        return {};
-    return {{ui::ja("サンプルレート"), ui::formatSampleRate(device_->getCurrentSampleRate())},
-            {ui::ja("バッファ"), juce::String(device_->getCurrentBufferSizeSamples())},
-            {ui::ja("音切れ：間に合わなかった"), juce::String(device_->getXRunCount())}};
+    std::vector<ui::DetailLine> result;
+    if (device_ != nullptr) {
+        result = {{ui::ja("サンプルレート"), ui::formatSampleRate(device_->getCurrentSampleRate())},
+                  {ui::ja("バッファ"), juce::String(device_->getCurrentBufferSizeSamples())},
+                  {ui::ja("音切れ：間に合わなかった"), juce::String(device_->getXRunCount())}};
+    }
+    if (const auto* shared = obsMapping_.audio()) {
+        result.push_back({"OBS", obsConnected_ && running_.load() ? ui::ja("接続中") : ui::ja("未接続")});
+        const auto overruns = shared->header.readerOverruns.load(std::memory_order_relaxed) - obsOverrunsAtOpen_;
+        result.push_back({ui::ja("音切れ：OBS"), juce::String(overruns) + ui::ja(" 回")});
+        const auto sync = engine().latencyInfo().xMs;
+        result.push_back({ui::ja("映像と揃えるために引く時間"), juce::String(sync, 1) + " ms"});
+        bool bufferLimited = false;
+        if (const auto lag = obsVideoLag(bufferLimited); lag >= 1.0)
+            result.push_back({ui::ja("映像より遅れる分"), juce::String(lag, 1) + " ms"});
+    }
+    return result;
 }
 
 juce::var MacMixerModel::audioReport()
@@ -442,6 +505,13 @@ juce::var MacMixerModel::audioReport()
     report->setProperty("pcPeak", diagnosticPc_.readAndReset());
     report->setProperty("appTrackPeak", diagnosticApp_.readAndReset());
     report->setProperty("pcProblem", okeStatus());
+    report->setProperty("obsConnected", obsConnected_ && running_.load());
+    report->setProperty("obsSyncMs", engine().latencyInfo().xMs);
+    if (const auto* shared = obsMapping_.audio()) {
+        report->setProperty("obsFrames", static_cast<juce::int64>(shared->header.writeFrame.load()));
+        report->setProperty("obsGeneration", static_cast<juce::int64>(shared->header.generation.load()));
+        report->setProperty("obsOverruns", static_cast<juce::int64>(shared->header.readerOverruns.load() - obsOverrunsAtOpen_));
+    }
     report->setProperty("problem", topInfo().problem);
     return juce::var(report.release());
 }
@@ -464,7 +534,8 @@ void MacMixerModel::prepareAudio(double sampleRate, int block, int inputLatency,
     padBank_.setRate(rate_);
     tape_.setDeviceRate(rate_);
     applySlots();
-    monitor_.prepare({sampleRate, block, inputLatency, outputLatency});
+    monitor_.prepare({sampleRate, block, inputLatency, outputLatency, 1.0e9},
+                     sampleRate <= kMaxSampleRate ? obsMapping_.audio() : nullptr);
     controller_.applyBeforeStart();
     controller_.setAudioRunning(true);
     liveSerials_.fill(-1);
@@ -495,6 +566,7 @@ void MacMixerModel::audioDeviceError(const juce::String&)
 void MacMixerModel::audioDeviceIOCallbackWithContext(const float* const* inputs, int nIn, float* const* outputs,
                                                      int nOut, int frames, const juce::AudioIODeviceCallbackContext& context)
 {
+    const double callbackSeconds = static_cast<double>(clock_gettime_nsec_np(CLOCK_UPTIME_RAW)) * 1.0e-9;
     const auto inputAt = [&](int channel) -> const float* {
         return juce::isPositiveAndBelow(channel, nIn) ? inputs[channel] : nullptr;
     };
@@ -514,7 +586,11 @@ void MacMixerModel::audioDeviceIOCallbackWithContext(const float* const* inputs,
     previousHostTime_ = hostTime;
     previousFrames_ = frames;
 
-    const double seconds = hostTime != 0 ? static_cast<double>(hostTime) * 1.0e-9 : juce::Time::getMillisecondCounterHiRes() * 0.001;
+    const double seconds = hostTime != 0 ? static_cast<double>(hostTime) * 1.0e-9 : callbackSeconds;
+    // JUCE supplies the DAC time in duplex mode. The OBS sender subtracts the input and DSP delays from the callback time.
+    const double obsSeconds = hostTime != 0
+        ? seconds - engine().outputLatencyNow() * nanosecondsPerFrame_ * 1.0e-9
+        : callbackSeconds;
     auto* left = nOut > 0 ? outputs[0] : nullptr;
     auto* right = nOut > 1 ? outputs[1] : nullptr;
     if (monitor_.validFrames(frames)) {
@@ -547,7 +623,7 @@ void MacMixerModel::audioDeviceIOCallbackWithContext(const float* const* inputs,
             }
         }
     }
-    const bool processed = monitor_.process(input, stereoRight != nullptr ? stereoRight : input, left, right, frames, seconds, true);
+    const bool processed = monitor_.process(input, stereoRight != nullptr ? stereoRight : input, left, right, frames, obsSeconds, true);
     if (processed) {
         diagnosticInput_.update(input, frames);
         diagnosticOutput_.update(left, frames);

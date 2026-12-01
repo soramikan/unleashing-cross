@@ -1,5 +1,8 @@
 # Unleashing の本体（仕様書 4 章）
 cmake_minimum_required(VERSION 3.22)
+if(CMAKE_HOST_APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "13.0")
+endif()
 project(UnleashingApp VERSION 1.00 LANGUAGES C CXX)   # 版は仕様書の版と揃える。設定画面の下に出る
 
 set(CMAKE_CXX_STANDARD 20)

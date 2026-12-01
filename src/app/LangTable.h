@@ -1003,8 +1003,6 @@ inline constexpr Entry kTable[] = {
     {"VST を読み込まずに開きました", "Opened with VSTs unloaded", "VST를 로드하지 않고 열었습니다"},
     {"調べ終わりました", "Scan complete", "스캔 완료"},
     {"サンプルレートを選びます", "Choose the sample rate", "샘플 레이트를 선택합니다"},
-    {"出力を増やす", "Add output", "출력 추가"},
-    {"出力する場所", "Destination", "출력 대상"},
     {"＋ VST / AU", "+ VST / AU", "+ VST / AU"},
     {"VST または AU をこのトラックに追加します", "Add a VST or AU to this track", "이 트랙에 VST 또는 AU를 추가합니다"},
     {" に VST / AU を追加", " · Add VST / AU", "에 VST / AU 추가"},
@@ -1019,6 +1017,9 @@ inline constexpr Entry kTable[] = {
     {"PC の音の取り込み元を確認できません", "Could not find the PC audio sources", "PC 오디오 소스를 찾을 수 없습니다"},
     {"PC の音は元の出力先でも鳴ります。モニターをオンにすると二重に聞こえることがあります", "PC audio still plays at its original output. Monitoring may make it audible twice.", "PC 오디오는 기존 출력에서도 재생됩니다. 모니터링을 켜면 소리가 겹쳐 들릴 수 있습니다."},
     {"デスクトップ音声を取り込んでいます。アプリごとのスライダーでミックス内の音量を調整できます", "Capturing desktop audio. Use each app's slider to adjust its volume in the mix.", "데스크톱 오디오를 캡처하고 있습니다. 앱별 슬라이더로 믹스에서의 볼륨을 조절할 수 있습니다."},
+    {"別の Unleashing Cross が OBS に音を送っています", "Another Unleashing Cross instance is sending audio to OBS", "다른 Unleashing Cross 인스턴스가 OBS에 오디오를 보내고 있습니다"},
+    {"OBS の共有メモリを開けません", "Could not open the shared memory for OBS", "OBS 공유 메모리를 열 수 없습니다"},
+    {"OBS へ送るには 192 kHz 以下のサンプルレートを選んでください", "Choose a sample rate of 192 kHz or lower to send audio to OBS", "OBS에 오디오를 보내려면 192 kHz 이하의 샘플 레이트를 선택하세요"},
 };
 
 }  // namespace unleashing::lang

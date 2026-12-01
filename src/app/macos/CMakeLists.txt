@@ -49,4 +49,5 @@ if(UNL_MACOS_TESTS)
     set_tests_properties(test_macos_mixer PROPERTIES TIMEOUT 60)
 endif()
 
-include(Signing.cmake)
+include("${UNL_ROOT}/cmake/SignMacBundle.cmake")
+unl_sign_macos_bundle(UnleashingCross)

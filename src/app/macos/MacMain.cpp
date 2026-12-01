@@ -73,7 +73,7 @@ public:
         const auto folder = MacMixerModel::dataFolder(args);
         lang::setCurrent(lang::chooseAtStart(args, folder));
         ui::loadImportedSkins(folder.getChildFile("skins"));
-        model_ = std::make_shared<MacMixerModel>(folder);
+        model_ = std::make_shared<MacMixerModel>(folder, true);
         ui::applySkin(model_->skin());
         look_.applyColours();
         juce::LookAndFeel::setDefaultLookAndFeel(&look_);

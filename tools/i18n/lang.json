@@ -4985,16 +4985,6 @@
   "ko": "샘플 레이트를 선택합니다"
  },
  {
-  "ja": "出力を増やす",
-  "en": "Add output",
-  "ko": "출력 추가"
- },
- {
-  "ja": "出力する場所",
-  "en": "Destination",
-  "ko": "출력 대상"
- },
- {
   "ja": "＋ VST / AU",
   "en": "+ VST / AU",
   "ko": "+ VST / AU"
@@ -5063,5 +5053,20 @@
   "ja": "デスクトップ音声を取り込んでいます。アプリごとのスライダーでミックス内の音量を調整できます",
   "en": "Capturing desktop audio. Use each app's slider to adjust its volume in the mix.",
   "ko": "데스크톱 오디오를 캡처하고 있습니다. 앱별 슬라이더로 믹스에서의 볼륨을 조절할 수 있습니다."
+ },
+ {
+  "ja": "別の Unleashing Cross が OBS に音を送っています",
+  "en": "Another Unleashing Cross instance is sending audio to OBS",
+  "ko": "다른 Unleashing Cross 인스턴스가 OBS에 오디오를 보내고 있습니다"
+ },
+ {
+  "ja": "OBS の共有メモリを開けません",
+  "en": "Could not open the shared memory for OBS",
+  "ko": "OBS 공유 메모리를 열 수 없습니다"
+ },
+ {
+  "ja": "OBS へ送るには 192 kHz 以下のサンプルレートを選んでください",
+  "en": "Choose a sample rate of 192 kHz or lower to send audio to OBS",
+  "ko": "OBS에 오디오를 보내려면 192 kHz 이하의 샘플 레이트를 선택하세요"
  }
 ]

@@ -2,6 +2,7 @@
 
 #include "../ui/MixerModel.h"
 #include "../../core/MicMonitor.h"
+#include "../../shared/MacObsMapping.h"
 #include "../MixerController.h"
 #include "../PadBank.h"
 #include "../TapeMachine.h"
@@ -15,7 +16,7 @@ class MacMixerModel final : public ui::MixerModel,
                             private juce::Timer,
                             public std::enable_shared_from_this<MacMixerModel> {
 public:
-    explicit MacMixerModel(juce::File folder);
+    explicit MacMixerModel(juce::File folder, bool sendToObs = false);
     ~MacMixerModel() override;
 
     static juce::File dataFolder(const juce::StringArray& args);
@@ -194,6 +195,8 @@ private:
     friend struct MacMixerTest;
     MixerEngine& engine() { return monitor_.mixer(); }
     void timerCallback() override;
+    void updateObsConnection(double now);
+    double obsVideoLag(bool& bufferLimited);
     void applySlots();
     void refreshPcAudio();
     void updatePcRoutes();
@@ -231,6 +234,12 @@ private:
                                           const juce::AudioIODeviceCallbackContext&) override;
 
     juce::File folder_;
+    MacObsMapping obsMapping_;
+    const std::optional<MacObsMapping::Result> obsMappingResult_;
+    uint64_t obsReaderBeat_ = 0;
+    uint32_t obsOverrunsAtOpen_ = 0;
+    double obsReaderSeenAt_ = -1.0;
+    bool obsConnected_ = false;
     MicMonitor monitor_;
     PluginHost host_;
     PluginCatalog catalog_;
