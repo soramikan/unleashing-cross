@@ -19,17 +19,27 @@ namespace {
 // 環境変数に自分の名前が入っていたら、壊れた動きをする
 bool namedIn(const char* variable)
 {
+   #if JUCE_WINDOWS
     char value[128] = {};
     GetEnvironmentVariableA(variable, value, sizeof value);
     return std::strcmp(value, JucePlugin_Name) == 0;
+   #else
+    const auto* value = std::getenv(variable);
+    return value != nullptr && std::strcmp(value, JucePlugin_Name) == 0;
+   #endif
 }
 
 // 作るときの動きの指定。VST は C ランタイムを別に持つので、プロセスの環境変数を直接読む
 juce::String configFromEnvironment()
 {
+   #if JUCE_WINDOWS
     char value[512] = {};
     GetEnvironmentVariableA("UNL_TEST_CONFIG", value, sizeof value);
     return juce::String(value);
+   #else
+    const auto* value = std::getenv("UNL_TEST_CONFIG");
+    return value != nullptr ? juce::String::fromUTF8(value) : juce::String();
+   #endif
 }
 
 [[noreturn]] void crashNow()
@@ -49,7 +59,7 @@ struct LoadTimeBehaviour {
             crashNow();
         if (namedIn("UNL_TEST_HANG_ON_SCAN")) {
             for (;;)
-                Sleep(1000);
+                juce::Thread::sleep(1000);
         }
     }
 } loadTimeBehaviour;

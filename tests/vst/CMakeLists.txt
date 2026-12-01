@@ -10,13 +10,13 @@ set(UNL_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 add_subdirectory("${UNL_ROOT}/external/JUCE" "${CMAKE_BINARY_DIR}/juce" EXCLUDE_FROM_ALL)
 
 # 試験用の VST3。調べる段階の試験のために、moduleinfo は作らない（必ず DLL を読ませる）
-function(add_test_plugin target name code)
+function(add_test_plugin target name code format)
     juce_add_plugin(${target}
         VERSION 0.0.1
         COMPANY_NAME "UnleashingTest"
         PLUGIN_MANUFACTURER_CODE UnlT
         PLUGIN_CODE ${code}
-        FORMATS VST3
+        FORMATS ${format}
         PRODUCT_NAME "${name}"
         IS_SYNTH FALSE
         NEEDS_MIDI_INPUT FALSE
@@ -33,17 +33,28 @@ function(add_test_plugin target name code)
         JUCE_VST3_CAN_REPLACE_VST2=0
         NOMINMAX
         ${ARGN})
-    target_compile_options(${target} PRIVATE /utf-8)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /utf-8)
+    endif()
     target_link_libraries(${target} PRIVATE juce::juce_audio_processors juce::juce_audio_utils)
 endfunction()
 
-add_test_plugin(UnlTestFx "UnlTestFx" UtFx)
-add_test_plugin(UnlTestByp "UnlTestByp" UtBy UNL_TEST_HAS_BYPASS=1)
-add_test_plugin(UnlTestMono "UnlTestMono" UtMo UNL_TEST_MONO_ONLY=1)
-add_test_plugin(UnlTestSide "UnlTestSide" UtSd UNL_TEST_SIDECHAIN=1)
-add_test_plugin(UnlTestSideOff "UnlTestSideOff" UtSf UNL_TEST_SIDECHAIN=2)
-add_test_plugin(UnlTestMove "UnlTestMove" UtMv UNL_TEST_SELF_MOVING=1)
-add_test_plugin(UnlTestMulti "UnlTestMulti" UtMu UNL_TEST_MULTI_OUT=1)
+if(APPLE)
+    juce_set_vst2_sdk_path("${UNL_ROOT}/external/FST")
+    add_test_plugin(UnlTestLegacy "UnlTestLegacy" UtLg VST FST_DONT_DEPRECATE_UNKNOWN=1)
+    add_custom_command(TARGET UnlTestLegacy_VST POST_BUILD
+        COMMAND /usr/bin/codesign --force --sign - "$<TARGET_BUNDLE_DIR:UnlTestLegacy_VST>"
+        VERBATIM)
+    return()
+endif()
+
+add_test_plugin(UnlTestFx "UnlTestFx" UtFx VST3)
+add_test_plugin(UnlTestByp "UnlTestByp" UtBy VST3 UNL_TEST_HAS_BYPASS=1)
+add_test_plugin(UnlTestMono "UnlTestMono" UtMo VST3 UNL_TEST_MONO_ONLY=1)
+add_test_plugin(UnlTestSide "UnlTestSide" UtSd VST3 UNL_TEST_SIDECHAIN=1)
+add_test_plugin(UnlTestSideOff "UnlTestSideOff" UtSf VST3 UNL_TEST_SIDECHAIN=2)
+add_test_plugin(UnlTestMove "UnlTestMove" UtMv VST3 UNL_TEST_SELF_MOVING=1)
+add_test_plugin(UnlTestMulti "UnlTestMulti" UtMu VST3 UNL_TEST_MULTI_OUT=1)
 
 # 試験の本体
 juce_add_console_app(test_vst PRODUCT_NAME "test_vst")
