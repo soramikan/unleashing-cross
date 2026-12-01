@@ -41,9 +41,4 @@ if(UNL_MACOS_TESTS)
     set_tests_properties(test_macos_mixer PROPERTIES TIMEOUT 60)
 endif()
 
-# Give local command-line builds a bundle signature for macOS microphone permission.
-if(NOT CMAKE_GENERATOR STREQUAL "Xcode")
-    add_custom_command(TARGET UnleashingCross POST_BUILD
-        COMMAND /usr/bin/codesign --force --sign - "$<TARGET_BUNDLE_DIR:UnleashingCross>"
-        VERBATIM)
-endif()
+include(Signing.cmake)
