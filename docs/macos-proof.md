@@ -69,7 +69,7 @@ UNL_TEST_VST3="$HOME/Library/Audio/Plug-Ins/VST3/Cepstrix.vst3" \
   ctest --test-dir build/macos-app --output-on-failure
 ```
 
-Mini で Cepstrix を含む 48 項目が合格した。
+初回の統合試験では、Mini で Cepstrix を含む 48 項目が合格した。
 
 | 対応項目 | 検証と結果 |
 | --- | --- |
@@ -90,3 +90,21 @@ Mini で Cepstrix を含む 48 項目が合格した。
 開き直した最終版の診断ログでは、97.137 秒の観測で 36,745 回のコールバックを記録した。モニター開始前の出力ピークは 0、開始後は入力ピーク 0.9093、出力ピーク 0.4417。タイムスタンプの不連続、デバイスエラー、無効ブロックは各 0。JUCE のオーバーロードカウンターは取得不可（`-1`）。利用者からマイクの返りとマスターミュートの確認報告があった。最終版のプロセスを特定できたログでは返り音までを計測し、マスターミュートの切替は合成試験で確認した。
 
 別入力・ステレオ・左右別の機器上の切り替え、追加出力の物理端子、レート変更、抜き差し、各種メディアの試聴、マイクからの録音と再生の実機確認は対象ごとに未検証。UR-22C の `DAW` デバイスはステレオ 1 組で、追加出力を検証するにはステレオ 2 組以上を公開するデバイスが必要。サードパーティー製 VST3 のエディターと互換性は製品ごとに確認が必要。
+
+
+### VST2、VST3、Audio Unit v2
+
+各トラックの **＋ VST / AU** からエフェクトを追加する。形式は一覧の右側に表示する。**設定 → VST / AU** で VST の検索フォルダを追加したり、プラグインを調べ直したりできる。VST2 は arm64 対応の `.vst` バンドルを読み込む。Audio Unit v2 は macOS に登録されたエフェクトを検索する。 [JUCE のプラグイン検索](https://docs.juce.com/master/classjuce_1_1AudioPluginFormat.html)
+
+Mini の Mikanbox 署名版で、Cepstrix の VST3、試験用の VST2、Apple の AULowpass を含む統合試験 64 項目が合格した。VST2 と AUv2 は製品版の子プロセス検索、ミキサーへの追加、合成信号へのエフェクト適用、バイパス、バックアップの取り込み、再起動後の設定復元を確認した。通常起動では VST2 が 1 件、VST3 が 22 件、AUv2 が 45 件登録された。件数はインストールされているプラグインと検索フォルダで変わる。
+
+```sh
+cmake -S tests/vst -B build/macos-vst2-fixture -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+cmake --build build/macos-vst2-fixture --target UnlTestLegacy_VST
+UNL_TEST_VST2="$PWD/build/macos-vst2-fixture/UnlTestLegacy_artefacts/Release/VST/UnlTestLegacy.vst" \
+UNL_TEST_VST3="$HOME/Library/Audio/Plug-Ins/VST3/Cepstrix.vst3" \
+  ctest --test-dir build/macos-app --output-on-failure
+```
+
+他製品のエディターや副入力バスの動作はプラグインごとに確認が必要。AUv3 と他の OS や CPU 向け VST2 の扱いは [見送り記録](deferred-features.md) を参照。
