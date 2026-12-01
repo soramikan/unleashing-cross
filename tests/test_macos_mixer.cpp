@@ -1,0 +1,295 @@
+#include "../src/app/macos/MacMixerModel.h"
+#include "../src/app/ui/MainComponent.h"
+
+#include <cstdio>
+
+namespace unleashing {
+
+struct MacMixerTest {
+    static constexpr double rate = 48000.0;
+    static constexpr int block = 128;
+
+    explicit MacMixerTest(MacMixerModel& model) : model(model)
+    {
+        model.inputNames_ = {"One", "Two", "Three", "Four"};
+        model.deviceName_ = "Test CoreAudio";
+        model.prepareAudio(rate, block, 0, 0);
+    }
+
+    void tick(float mic = 0.0f, float other = 0.0f)
+    {
+        for (int i = 0; i < block; ++i) {
+            const auto angle = (frame + i) * (6.283185307179586 / 48.0);
+            inputs[0][i] = mic * static_cast<float>(std::sin(angle));
+            inputs[2][i] = other * static_cast<float>(std::sin(angle));
+        }
+        const float* in[] = {inputs[0].data(), inputs[1].data(), inputs[2].data(), inputs[3].data()};
+        float* out[] = {outputs[0].data(), outputs[1].data(), outputs[2].data(), outputs[3].data()};
+        const auto time = static_cast<juce::uint64>(1e9 * (1.0 + frame / rate));
+        model.audioDeviceIOCallbackWithContext(in, 4, out, 4, block, {&time});
+        frame += block;
+    }
+
+    float settled(float mic = 0.0f, float other = 0.0f, int channel = 0)
+    {
+        for (int i = 0; i < 100; ++i)
+            tick(mic, other);
+        return peak(channel);
+    }
+
+    float peak(int channel) const
+    {
+        float result = 0;
+        for (float sample : outputs[static_cast<size_t>(channel)])
+            result = std::max(result, std::abs(sample));
+        return result;
+    }
+
+    void runFor(double seconds)
+    {
+        for (int i = 0; i * block < seconds * rate; ++i) {
+            tick(0.1f);
+            if (i % 10 == 0) {
+                model.timerCallback();
+                juce::MessageManager::getInstance()->runDispatchLoopUntil(3);
+            }
+        }
+    }
+
+    void extra(bool enabled)
+    {
+        model.extraChannel_.store(enabled ? 2 : -1);
+        model.params().extraActive.store(enabled);
+    }
+
+    bool padReady() const { return model.padBank_.idle(); }
+    bool songReady() const { return model.bgmReader_.songStatus(0) == BgmReader::Status::Ready; }
+    bool recording() const { return model.tape_.recordingStarted(); }
+
+    void setSendChain(int slot, AudioChain* chain) { model.engine().setChainBeforeStart(sendColumn(slot), chain); }
+
+    void stop()
+    {
+        model.audioDeviceStopped();
+        model.stopScan();
+    }
+
+    MacMixerModel& model;
+    std::array<std::array<float, block>, 4> inputs{}, outputs{};
+    int64_t frame = 0;
+};
+
+} // namespace unleashing
+
+namespace {
+
+template<typename Predicate>
+bool waitFor(Predicate ready, int timeoutMs = 4000)
+{
+    const auto deadline = juce::Time::getMillisecondCounterHiRes() + timeoutMs;
+    while (!ready() && juce::Time::getMillisecondCounterHiRes() < deadline)
+        juce::MessageManager::getInstance()->runDispatchLoopUntil(15);
+    return ready();
+}
+
+void click(juce::Component& c)
+{
+    const auto at = c.getLocalBounds().getCentre().toFloat();
+    const auto now = juce::Time::getCurrentTime();
+    const juce::MouseEvent e(juce::Desktop::getInstance().getMainMouseSource(), at, {}, 1.0f, 0.0f,
+                             0.0f, 0.0f, 0.0f, &c, &c, now, at, now, 1, false);
+    c.mouseDown(e);
+    c.mouseUp(e);
+}
+
+class Passthrough final : public unleashing::AudioChain {
+public:
+    void process(float* const*, int) override {}
+    int latencySamples() const override { return 0; }
+    bool hasActiveProcessing() const override { return true; }
+};
+
+bool writeTone(const juce::File& file)
+{
+    const int frames = 48000;
+    juce::AudioBuffer<float> tone(1, frames);
+    for (int i = 0; i < frames; ++i)
+        tone.setSample(0, i, 0.1f * static_cast<float>(std::sin(i * (6.283185307179586 / 48.0))));
+    juce::WavAudioFormat wav;
+    std::unique_ptr<juce::OutputStream> output = file.createOutputStream();
+    auto writer = wav.createWriterFor(output, juce::AudioFormatWriterOptions{}
+        .withSampleRate(48000.0).withNumChannels(1).withBitsPerSample(24));
+    return writer != nullptr && writer->writeFromAudioSampleBuffer(tone, 0, frames);
+}
+
+} // namespace
+
+int main(int argc, char** argv)
+{
+    using namespace unleashing;
+    int failures = 0;
+    int checks = 0;
+    const auto check = [&](bool pass, const char* name) {
+        std::printf("%s  %s\n", pass ? "ok  " : "FAIL", name);
+        ++checks;
+        failures += pass ? 0 : 1;
+    };
+
+    const juce::ScopedJuceInitialiser_GUI gui;
+    if (argc == 4 && std::string_view(argv[1]) == "--scan-one")
+        return PluginHost().runScanChild(juce::String::fromUTF8(argv[2]), juce::File(juce::String::fromUTF8(argv[3])));
+
+    const juce::TemporaryFile temp(".unleashing");
+    const auto folder = temp.getFile();
+    if (folder.createDirectory().failed())
+        return 1;
+    const auto tone = folder.getChildFile("tone.wav");
+    check(writeTone(tone), "WAV fixture");
+
+    {
+        auto model = std::make_shared<MacMixerModel>(folder);
+        MacMixerTest audio(*model);
+        ui::MainComponent ui(*model);
+        check(!ui.master().eq().isEnabled() && ui.master().limiter().isEnabled()
+              && !ui.addSendButton().allowApp, "unsupported PC EQ/app track shown disabled");
+        click(ui.master().eq());
+        check(!model->params().eqOn.load(), "disabled PC EQ ignores clicks");
+        auto& voiceFx = model->params().stripFx[stripFxOfVoice(0)];
+        click(ui.voiceStrip(0).reverb().power());
+        check(voiceFx.reverbOn.load(), "voice reverb UI toggles DSP");
+        click(ui.voiceStrip(0).reverb().power());
+        click(ui.voiceStrip(0).limiter().power());
+        check(!voiceFx.limiterOn.load(), "voice limiter UI toggles DSP");
+        click(ui.voiceStrip(0).limiter().power());
+        click(ui.master().limiter());
+        check(!model->params().limiterOn.load(), "master limiter UI toggles DSP");
+        click(ui.master().limiter());
+        ui.showSettings();
+        check(dynamic_cast<ui::SettingsPanel*>(ui.overlay()) != nullptr, "settings overlay opens");
+        auto& p = model->params();
+        check(audio.settled(0.15f) == 0.0f, "CoreAudio callback starts silent");
+        check(model->masterLocked(), "master initially locked");
+        model->setMasterLocked(false);
+        check(!model->masterLocked(), "master unlock");
+        p.monitorOn[MasterOut].store(true);
+        const auto unity = audio.settled(0.15f);
+        p.masterFader.store(0.5f);
+        const auto half = audio.settled(0.15f);
+        check(unity > 0.04f && std::abs(20.0 * std::log10(half / unity) + 6.0206) < 0.1, "master fader -6.02 dB");
+        std::printf("master unity %.6f, half %.6f (%+.3f dB)\n", unity, half, 20.0 * std::log10(half / unity));
+        p.masterFader.store(1.0f);
+        audio.extra(true);
+        const auto extra = audio.settled(0.15f, 0.0f, 2);
+        check(extra > unity && std::abs(audio.peak(0) - unity) < 0.001f, "extra stereo bus leaves monitor gain unchanged");
+        model->setExtraSend(ui::MixerModel::ExtraSend::Voice);
+        check(audio.settled(0.15f, 0.0f, 2) > unity, "voice-only extra bus");
+        audio.extra(false);
+        check(audio.settled(0.15f, 0.0f, 2) == 0.0f, "inactive extra channels cleared");
+
+        model->addSlot(SlotInput);
+        model->addSlot(SlotSend);
+        model->addSlot(SlotPad);
+        model->addSlot(SlotJukebox);
+        model->addSlot(SlotApp);
+        model->addSlot(SlotJukebox);
+        const auto sends = model->sends();
+        check(sends.size() == 4 && sends[0].kind == SlotInput && sends[1].kind == SlotSend
+              && sends[2].kind == SlotPad && sends[3].kind == SlotJukebox, "track creation and one BGM limit");
+        if (sends.size() != 4)
+            return 1;
+        model->selectSlotInput(sends[0].index, 3);
+        check(audio.settled(0.0f, 0.18f) > 0.05f, "second input enters master");
+        model->selectSlotInput(sends[0].index, 0);
+        check(audio.settled(0.0f, 0.18f) < 1e-6f, "disconnected input becomes silent");
+        const int send = sends[1].index;
+        audio.settled(0.15f);
+        check(model->readMeters().sendL[static_cast<size_t>(send)] == 0.0f, "empty send is silent");
+        Passthrough chain;
+        audio.setSendChain(send, &chain);
+        audio.settled(0.15f);
+        check(model->readMeters().sendL[static_cast<size_t>(send)] > 0.01f, "active send returns microphone signal");
+        audio.setSendChain(send, nullptr);
+        model->setVoiceSplit(true);
+        check(model->voiceSplit(), "split microphone mode");
+        model->setVoiceSplit(false);
+        model->setMatchLoudness(false);
+        model->setPadFile(sends[2].index, 0, tone.getFullPathName());
+        check(waitFor([&] { return audio.padReady(); }), "pad WAV loaded asynchronously");
+        model->togglePad(sends[2].index, 0);
+        check(audio.settled() > 0.01f, "pad reaches master monitor");
+        model->togglePad(sends[2].index, 0);
+        audio.settled();
+        model->setSong(0, tone.getFullPathName());
+        check(waitFor([&] { return audio.songReady(); }), "BGM WAV decoded");
+        model->setBgmTransport(BgmPlayer::Playing);
+        audio.runFor(0.2);
+        check(audio.peak(0) > 0.01f && model->songView(0).playing, "BGM reaches master monitor");
+        model->setBgmTransport(BgmPlayer::Stopped);
+
+        model->recorderRecord();
+        check(waitFor([&] { return audio.recording(); }), "recorder starts at device rate");
+        audio.runFor(0.3);
+        model->recorderStop();
+        check(waitFor([&] { return model->recorder().state == ui::RecorderView::Stopped; }), "recorder stops");
+        const auto target = folder.getChildFile("export.wav");
+        model->recorderSave(target);
+        check(waitFor([&] { return model->recorder().saved; }), "WAV save completes");
+        juce::WavAudioFormat wav;
+        std::unique_ptr<juce::AudioFormatReader> recorded(wav.createReaderFor(target.createInputStream().release(), true));
+        juce::AudioBuffer<float> captured(2, 8192);
+        const bool decoded = recorded != nullptr && recorded->numChannels == 2 && recorded->sampleRate == 48000.0
+            && recorded->lengthInSamples >= 8192 && recorded->read(&captured, 0, 8192, 0, true, true);
+        check(decoded && captured.getMagnitude(0, 8192) > 0.04f, "saved file contains stereo master audio");
+        if (decoded)
+            std::printf("recorded %lld frames at %.0f Hz\n", static_cast<long long>(recorded->lengthInSamples), recorded->sampleRate);
+
+        model->setLanguageChoice(static_cast<int>(lang::Lang::Ko));
+        model->setDisplayScale(0.75);
+        const int classic = ui::skinIndexOf("classic");
+        model->setSkin(ui::skinIndexOf("dark"));
+        check(model->saveAs("Test mix"), "named session saved");
+        const auto backup = folder.getChildFile("backup.unleashing");
+        check(model->backupSettings(backup) && model->readBackup(backup).ok && model->installBackup(backup, "Imported"),
+              "backup export/import");
+        model->removeSend(sends[0].index);
+        check(model->switchSave("Test mix") && model->sends().size() == 4, "named session restores track routing");
+        check(model->renameSave("Renamed") && model->saves().current == "Renamed", "named session renamed");
+        check(model->deleteSave() && model->saves().current.isEmpty(), "named session deleted");
+        check(model->skin() != classic, "selected skin changed");
+
+        if (const auto pluginPath = juce::SystemStats::getEnvironmentVariable("UNL_TEST_VST3", {}); argc >= 2 && pluginPath.isNotEmpty()) {
+            const auto result = PluginCatalog::scanInChildProcess(juce::File(juce::String::fromUTF8(argv[1])),
+                pluginPath, PluginCatalog::kDefaultTimeoutMs);
+            check(!result.plugins.empty(), "arm64 app scans a VST3 in a child process");
+            if (!result.plugins.empty()) {
+                model->addPlugin(Column::Voice, result.plugins.front());
+                auto slots = model->slots(Column::Voice);
+                check(slots.size() == 1 && slots.front().state == ui::SlotView::State::Normal, "VST3 instantiates in mixer");
+                for (int i = 0; i < 150; ++i)
+                    audio.tick(0.08f);
+                model->toggleSlot(Column::Voice, 0);
+                check(model->slots(Column::Voice).front().state == ui::SlotView::State::Off, "VST3 bypass");
+                model->toggleSlot(Column::Voice, 0);
+            }
+        }
+        const bool checkVstRestore = juce::SystemStats::getEnvironmentVariable("UNL_TEST_VST3", {}).isNotEmpty();
+        if (checkVstRestore)
+            check(!model->slots(Column::Voice).empty(), "plugin retained before session save");
+        check(model->saveAs("Retained"), "current session persisted");
+        audio.stop();
+    }
+    {
+        auto model = std::make_shared<MacMixerModel>(folder);
+        check(lang::chooseAtStart({}, folder) == lang::Lang::Ko && model->displayScale() == 0.75
+              && model->skin() == ui::skinIndexOf("dark"), "language, scale and skin survive restart");
+        check(model->saves().current == "Retained" && model->sends().size() == 4 && !model->masterLocked(),
+              "tracks and unlocked master survive restart");
+        check(!model->params().monitorOn[MasterOut].load(), "monitor stays muted after session restore");
+        if (juce::SystemStats::getEnvironmentVariable("UNL_TEST_VST3", {}).isNotEmpty())
+            check(model->slots(Column::Voice).size() == 1 &&
+                  model->slots(Column::Voice).front().state == ui::SlotView::State::Normal, "VST3 restored from session");
+    }
+    folder.deleteRecursively();
+    std::printf("%d checks, %d failures\n", checks, failures);
+    return failures == 0 ? 0 : 1;
+}

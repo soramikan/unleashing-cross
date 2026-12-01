@@ -12,6 +12,7 @@ file(TO_NATIVE_PATH "${UNL_ROOT_ABS}" UNL_ROOT_NATIVE)
 add_subdirectory("${UNL_ROOT}/external/JUCE" "${CMAKE_BINARY_DIR}/juce" EXCLUDE_FROM_ALL)
 
 if(APPLE)
+    enable_testing()
     add_subdirectory(macos)
     return()
 endif()
