@@ -12,6 +12,8 @@
 
 namespace unleashing {
 
+#if JUCE_WINDOWS
+
 // 止まっているスレッドの呼び出し履歴をたどる。読むのは別のスレッドの止まった後の値なので、
 // 途中で壊れた値に当たっても落ちないように SEH で守る。C++ の後片付けが要る物はここに置かない
 inline int walkStoppedStack(CONTEXT context, DWORD64* out, int max)
@@ -169,5 +171,12 @@ private:
     std::mutex mutex_;
     juce::String doing_;
 };
+
+#else
+class HangWatch {
+public:
+    struct Doing { explicit Doing(const juce::String&) {} };
+};
+#endif
 
 } // namespace unleashing

@@ -3,6 +3,7 @@
 
 #include <JuceHeader.h>
 
+#if JUCE_WINDOWS
 #include <windows.h>
 #include <dwmapi.h>
 
@@ -36,3 +37,8 @@ inline void tintTitleBar(juce::Component& window)
 }
 
 } // namespace unleashing
+#else
+namespace unleashing {
+inline void tintTitleBar(juce::Component&) {}
+}
+#endif

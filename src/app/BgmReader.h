@@ -14,7 +14,9 @@
 #include "../core/BgmPlayer.h"
 #include "../core/Common.h"
 #include "../core/VariableResampler.h"
+#if JUCE_WINDOWS
 #include "MediaFoundationFormat.h"
+#endif
 
 namespace unleashing {
 
@@ -39,12 +41,24 @@ public:
         formats.registerFormat(new juce::OggVorbisAudioFormat(), false);
         formats.registerFormat(new juce::OpusAudioFormat(), false);
         // m4a と aac（仕様書 2.41）。mp3 もこちらで先に読む（2.76）。開くときは登録した順に試すので、JUCE の mp3 より先に置く
+#if JUCE_WINDOWS
         formats.registerFormat(new MediaFoundationAudioFormat(), false);
+#elif JUCE_MAC
+        formats.registerFormat(new juce::CoreAudioFormat(), false);
+#endif
         formats.registerFormat(new juce::MP3AudioFormat(), false);   // Windows で読めない mp3（N エディションなど）
     }
 
     // Windows に読む部品がなくて読めないファイルか（N エディションで Media Feature Pack がない）
-    static bool needsMissingDecoder(const juce::File& file) { return MediaFoundationAudioFormat::handles(file) && !MediaFoundationAudioFormat::available(); }
+    static bool needsMissingDecoder(const juce::File& file)
+    {
+#if JUCE_WINDOWS
+        return MediaFoundationAudioFormat::handles(file) && !MediaFoundationAudioFormat::available();
+#else
+        juce::ignoreUnused(file);
+        return false;
+#endif
+    }
 
     // 曲ごとの大きさを揃える倍率（仕様書 2.65）。waitSeconds だけ測り終えるのを待ってよい。分からなければ 1 を返す
     using GainSource = std::function<float(const juce::String& path, double waitSeconds)>;

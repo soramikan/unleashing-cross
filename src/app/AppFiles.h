@@ -13,11 +13,15 @@
 #include <utility>
 #include <vector>
 
+#if JUCE_WINDOWS
 #define WIN32_LEAN_AND_MEAN
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
+#else
+#include <unistd.h>
+#endif
 
 namespace unleashing {
 
@@ -35,12 +39,16 @@ inline juce::File dataFolderFor(const juce::StringArray& args)
 // 同じフォルダーの中の名前の変更でも ERROR_NOT_SAME_DEVICE で失敗する（実機で確認）。そのときだけコピーになる
 inline bool replaceFileWith(const juce::File& temp, const juce::File& target)
 {
+#if JUCE_WINDOWS
     for (int attempt = 0; attempt < 20; ++attempt) {
         if (MoveFileExW(temp.getFullPathName().toWideCharPointer(), target.getFullPathName().toWideCharPointer(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED | MOVEFILE_WRITE_THROUGH))
             return true;
         Sleep(10);
     }
     return false;
+#else
+    return std::rename(temp.getFullPathName().toRawUTF8(), target.getFullPathName().toRawUTF8()) == 0;
+#endif
 }
 
 // JUCE の XmlElement::writeTo と File::replaceWithText は使わない。置き換える先があると ReplaceFileW を呼ぶが、
@@ -53,6 +61,7 @@ inline bool replaceFileWith(const juce::File& temp, const juce::File& target)
 // sync：電源が切れても残るように同期する。アプリが落ちるだけなら Windows のキャッシュに残るので、落ちたときの印には要らない
 inline bool writeTextFile(const juce::File& file, const juce::String& text, bool sync = true)
 {
+#if JUCE_WINDOWS
     HANDLE handle = CreateFileW(file.getFullPathName().toWideCharPointer(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (handle == INVALID_HANDLE_VALUE)
         return false;
@@ -63,6 +72,16 @@ inline bool writeTextFile(const juce::File& file, const juce::String& text, bool
         ok = FlushFileBuffers(handle) != FALSE;
     CloseHandle(handle);
     return ok;
+#else
+    auto* stream = std::fopen(file.getFullPathName().toRawUTF8(), "wb");
+    if (stream == nullptr)
+        return false;
+    const auto bytes = text.getNumBytesAsUTF8();
+    bool ok = std::fwrite(text.toRawUTF8(), 1, bytes, stream) == bytes && std::fflush(stream) == 0;
+    if (ok && sync)
+        ok = fsync(fileno(stream)) == 0;
+    return std::fclose(stream) == 0 && ok;
+#endif
 }
 
 // 途中で落ちても古いか新しいかのどちらかが残る
@@ -205,7 +224,7 @@ private:
                 writing_ = job.file.getFullPathName();
             }
             if (const int ms = delayMs_.load(); ms > 0)
-                Sleep(static_cast<DWORD>(ms));
+                juce::Thread::sleep(ms);
             bool ok = false;
             try {
                 ok = write(job);

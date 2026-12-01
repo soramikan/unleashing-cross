@@ -26,6 +26,12 @@
   #define WIN32_LEAN_AND_MEAN
  #endif
  #include <windows.h>
+#else
+ #include <cerrno>
+ #include <csignal>
+ #include <spawn.h>
+ #include <sys/wait.h>
+ extern char** environ;
 #endif
 
 namespace unleashing {
@@ -397,6 +403,7 @@ private:
 };
 
 // 子プロセスを起動して見張る。JUCE の ChildProcess はプロセス番号を教えてくれないので自前で持つ
+#if JUCE_WINDOWS
 class ChildRunner {
 public:
     ChildRunner() = default;
@@ -451,6 +458,66 @@ private:
     DWORD pid_ = 0;
 };
 
+#else
+class ChildRunner {
+public:
+    ~ChildRunner() { kill(); }
+    ChildRunner() = default;
+    ChildRunner(const ChildRunner&) = delete;
+    ChildRunner& operator=(const ChildRunner&) = delete;
+
+    bool start(const juce::StringArray& args)
+    {
+        std::vector<std::string> storage;
+        for (const auto& arg : args)
+            storage.push_back(arg.toStdString());
+        std::vector<char*> argv;
+        for (auto& arg : storage)
+            argv.push_back(arg.data());
+        argv.push_back(nullptr);
+        return posix_spawn(&pid_, argv.front(), nullptr, nullptr, argv.data(), environ) == 0;
+    }
+
+    bool waitFor(int milliseconds) const
+    {
+        const auto deadline = juce::Time::getMillisecondCounterHiRes() + milliseconds;
+        while (!reaped_) {
+            const auto result = waitpid(pid_, &status_, WNOHANG);
+            if (result == pid_ || (result < 0 && errno != EINTR)) {
+                if (result < 0)
+                    status_ = 1 << 8;
+                reaped_ = true;
+            } else if (juce::Time::getMillisecondCounterHiRes() >= deadline) {
+                break;
+            } else {
+                juce::Thread::sleep(5);
+            }
+        }
+        return reaped_;
+    }
+
+    void kill() const
+    {
+        if (pid_ <= 0 || reaped_ || waitFor(0))
+            return;
+        ::kill(pid_, SIGKILL);
+        while (waitpid(pid_, &status_, 0) < 0 && errno == EINTR) {}
+        reaped_ = true;
+    }
+
+    juce::uint32 exitCode() const
+    {
+        return static_cast<juce::uint32>(WIFEXITED(status_) ? WEXITSTATUS(status_) : 128 + WTERMSIG(status_));
+    }
+    juce::uint32 pid() const { return static_cast<juce::uint32>(pid_); }
+
+private:
+    pid_t pid_ = 0;
+    mutable int status_ = 0;
+    mutable bool reaped_ = false;
+};
+#endif
+
 // 調べた結果の一覧。ファイルの日付が変わっていなければ調べ直さない
 class PluginCatalog {
 public:
@@ -504,9 +571,14 @@ private:
         e.path = pluginPath;
         e.modified = changedAt(juce::File(pluginPath));
         // 4 つのスレッドから作るので、同じ乱数で同じ名前になることがある。プロセスの番号と通し番号で必ず別の名前にする（検査・2026-11-12）
+#if JUCE_WINDOWS
         static std::atomic<juce::uint32> serial{0};
         const auto out = juce::File::getSpecialLocation(juce::File::tempDirectory)
                              .getChildFile("unleashing-scan-" + juce::String(static_cast<juce::int64>(GetCurrentProcessId())) + "-" + juce::String(++serial) + ".xml");
+#else
+        const juce::TemporaryFile result(".xml");
+        const auto out = result.getFile();
+#endif
         out.deleteFile();
         juce::StringArray args;
         args.add(thisExe.getFullPathName());
@@ -682,8 +754,13 @@ public:
     static juce::int64 changedAt(const juce::File& file)
     {
         auto time = file.getLastModificationTime().toMilliseconds();
+#if JUCE_MAC
+        if (file.isDirectory())
+            for (const auto& inner : file.getChildFile("Contents").getChildFile("MacOS").findChildFiles(juce::File::findFiles, false))
+#else
         if (file.isDirectory())
             for (const auto& inner : file.getChildFile("Contents").getChildFile("x86_64-win").findChildFiles(juce::File::findFiles, false, "*.vst3"))
+#endif
                 time = std::max(time, inner.getLastModificationTime().toMilliseconds());
         return time;
     }
