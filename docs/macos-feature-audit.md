@@ -19,7 +19,7 @@
 | 追加出力 | ASIO／Windows 再生先に配信ミックスまたは声だけを送る。重複・ループを防止 | 出力先と設定が空 | 選択中の機材の第 2 ペア以降。配信ミックス／声だけ。ステレオ 1 組の機材では無効。別の機材は D02 |
 | BGM・効果音トラックの個別出力先 | マスターまたは固有の ASIO ペア／Windows 出力。個別モニター可 | 未接続 | マスターとヘッドホンのミックス。個別の物理出力先は無効。D05 |
 | 通話アプリ向けマイク | MicRelay APO の接続・切断・修復、物理マイクのフォールバックとループ監視 | 該当サービスなし | D06 |
-| 遅延・同期・測定 | ASIO／WASAPI の遅延補正、スイープ／ループバック計測、PC 直接音のトリム、OBS 映像同期 | CoreAudio の遅延を報告。UI 計測はスタブ | コアの遅延整合と入力トリム。外部との同期・計測は D07、OBS は D08 |
+| 遅延・同期・測定 | ASIO／WASAPI の遅延補正、スイープ／ループバック計測、PC 直接音のトリム、OBS 映像同期 | CoreAudio の遅延を報告。UI 計測はスタブ | コアの遅延整合と入力トリム。OBS向けに機材とDSPの遅延を補正。スイープ測定・外部機材は D07 |
 | デバイス停止・復帰・障害診断 | 停止・手戻り・ASIO 自動リセット／WASAPI 選び直し、遅延、ジッター、音切れと負荷 | 再準備時のモニター無音、停止通知、`--audio-report` | JUCE の再準備を使用。失敗時の表示と CoreAudio 診断を維持。原版同等の復帰・負荷診断は D09 |
 
 参照 [AppCore](../src/app/AppCore.h) · [MixerEngine](../src/core/MixerEngine.h) · [PcCapture](../src/app/PcCapture.h) · [PcApps](../src/app/PcApps.h) · [PcRender](../src/app/PcRender.h) · [MicRelay](../src/micrelay/MicRelayApo.cpp) · [OBS ソース](../src/obs-plugin/unleashing-obs.cpp)
@@ -62,7 +62,7 @@
 | 起動時動作 | 初回セットアップ、前回のデバイス・セーブ復元、Windows ログイン時起動 | 毎回デバイスを手動選択 | デバイスとセッションを復元、モニターをミュート。初回セットアップ・ログイン時起動は D10 |
 | グローバルキー | マイク／PC 音／列のミュート、リバーブ、モニター、効果音、BGM、修飾キーや競合・共有の管理 | 登録・キーキャプチャのスタブ | 設定タブと BGM・効果音の割当を無効。D11 |
 | 制作者情報とライセンス | 連絡先表示、関連リンク、コピー、同梱ライセンスを開く | 原作者クレジット表示のみ | 制作者情報タブとリソースのライセンスを表示 |
-| OBS ソース | 共有 PCM、サンプル時刻・映像同期補正、OBS 側の接続状態、プラグインの配置 | 無効表示のみ | D08 |
+| OBS ソース | 共有 PCM、サンプル時刻・映像同期補正、OBS 側の接続状態、プラグインの配置 | 無効表示のみ | 共有PCM、映像同期補正、再接続、接続ランプ、署名済みプラグインを実装。[OBS連携](macos-obs.md) |
 | 診断・画像出力と配布 | スナップショット、スキンプレビュー・マップ、ログ、外部テスト、Windows 用インストール／パッケージング | 音声診断 JSON、ローカル arm64 アプリ | 診断 JSON と Apple Development 署名。画像出力と配布・公証は D17、D18 |
 
 参照 [Windows 起動とウィンドウ](../src/app/Main.cpp) · [設定・補助画面](../src/app/ui/Overlays.h) · [セーブデータ](../src/app/MixerController.h) · [PluginHost](../src/app/PluginHost.h) · [VstChain](../src/app/VstChain.h) · [Saves](../src/app/AppFiles.h) · [キーフック](../src/app/KeyHook.h) · [ログイン時起動](../src/app/StartupShortcut.h) · [配布手順](../BUILD.txt)

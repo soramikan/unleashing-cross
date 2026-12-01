@@ -1,6 +1,6 @@
 # macOS実証版
 
-既存のミキサー画面と DSP を使い、CoreAudio 経由でマイクからヘッドホンに音を返す。Bundle ID は `io.github.soramikan.unleashing-cross`。起動時とデバイスを開き直した直後はモニターをミュートする。現在の機能は [原版との比較](macos-feature-audit.md) を参照。
+既存のミキサー画面と DSP を使い、CoreAudio 経由でマイクからヘッドホンに音を返す。Bundle ID は `io.github.soramikan.unleashing-cross`。起動時とデバイスを開き直した直後はモニターをミュートする。現在の機能は [原版との比較](macos-feature-audit.md) を参照。OBSソースの導入と録画試験は [macOSのOBS連携](macos-obs.md) を参照。
 
 ## ビルドとコアテスト
 
@@ -108,6 +108,12 @@ UNL_TEST_VST3="$HOME/Library/Audio/Plug-Ins/VST3/Cepstrix.vst3" \
 ```
 
 他製品のエディターや副入力バスの動作はプラグインごとに確認が必要。AUv3 と他の OS や CPU 向け VST2 の扱いは [見送り記録](deferred-features.md) を参照。
+
+### プラグイン探索とDock
+
+macOS版はVST2・VST3・AUv2を、アプリ内の署名済み `Unleashing Plugin Scanner.app` で探索する。探索用ヘルパーは `LSUIElement` を設定してDockから外し、本体は通常どおり表示する。 [AppleのLSUIElement仕様](https://developer.apple.com/documentation/bundleresources/information-property-list/lsuielement)
+
+署名済み本体のコールド起動で観測した探索子プロセス9件と、UnlTestLegacy、Cepstrix、AULowpassの個別探索をAppKitから確認した。いずれの探索プロセスも `accessory`、本体は `regular` だった。
 
 ### PC 音の取り込みとアプリ別ミキサー
 

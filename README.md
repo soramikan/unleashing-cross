@@ -27,7 +27,8 @@ Extra Stream Mixer -**, a streaming mixer that works with OBS Studio.
 
 The Apple Silicon build supports CoreAudio monitoring, mixer tracks, VST2, VST3
 and Audio Unit v2 effects, recording and named sessions. Desktop capture and per-app mixing require
-macOS 14.2 or later. See the [macOS build and verification
+macOS 14.2 or later. The macOS [OBS plugin](docs/macos-obs.md) sends the master mix
+to OBS Studio. See the [macOS build and verification
 results](docs/macos-proof.md), the [feature comparison](docs/macos-feature-audit.md),
 and [deferred features](docs/deferred-features.md). The [upstream build
 instructions](BUILD.txt) cover Windows.
