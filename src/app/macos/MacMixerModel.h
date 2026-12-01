@@ -98,7 +98,8 @@ public:
     void addPlugin(Column, const juce::PluginDescription&) override;
     juce::StringArray vstFolders() override;
     void addVstFolder(const juce::File&) override;
-    void removeVstFolder(int) override;
+    bool canRemoveVstFolder(int index) override;
+    void removeVstFolder(int index) override;
     void rescan() override;
     juce::StringArray excludedPlugins() override;
     ui::SettingsChoice sampleRates() override;

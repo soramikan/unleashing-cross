@@ -169,10 +169,15 @@ void MacMixerModel::addVstFolder(const juce::File& folder)
         startScan(false);
     }
 }
-void MacMixerModel::removeVstFolder(int index)
+bool MacMixerModel::canRemoveVstFolder(int index)
 {
     const int custom = index - host_.vst3Format()->getDefaultLocationsToSearch().getNumPaths();
-    if (juce::isPositiveAndBelow(custom, vstFolders_.size())) {
+    return juce::isPositiveAndBelow(custom, vstFolders_.size());
+}
+void MacMixerModel::removeVstFolder(int index)
+{
+    if (canRemoveVstFolder(index)) {
+        const int custom = index - host_.vst3Format()->getDefaultLocationsToSearch().getNumPaths();
         vstFolders_.remove(custom);
         saveSettings();
         startScan(false);

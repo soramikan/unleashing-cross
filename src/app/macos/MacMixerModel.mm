@@ -19,7 +19,6 @@ MacMixerModel::MacMixerModel(juce::File folder)
     controller_.onSongsChanged = [this](bool replaced) { songsChanged(replaced); };
     controller_.mutesToKeep = [this] { return mutesToKeep(); };
     controller_.load(safeLoad_ ? MixerController::LoadMode::Safe : MixerController::LoadMode::Load);
-    params().eqOn.store(false);
     applySlots();
     for (auto& monitor : params().monitorOn)
         monitor.store(false);

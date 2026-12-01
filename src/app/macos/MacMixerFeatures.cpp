@@ -87,6 +87,9 @@ void MacMixerModel::applySlots()
     }
     params().bgmDest.store(MixerEngine::kDestStream);
     params().bgmAuto.store(false);
+    params().eqOn.store(false);
+    params().monitorOn[OkePre].store(false);
+    params().monitorOn[OkePost].store(false);
 }
 
 ui::PadView MacMixerModel::padView(int slot, int pad)
